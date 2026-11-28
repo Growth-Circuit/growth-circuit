@@ -205,6 +205,7 @@ describe("Profound Agent Analytics", () => {
     expect(ingest).toHaveBeenCalledOnce();
     const [url, init] = ingest.mock.calls[0];
     expect(url).toBe("https://artemis.api.tryprofound.com/v1/logs/cloudflare_worker");
+    expect(init?.redirect).toBe("manual");
     expect(new Headers(init?.headers).get("x-api-key")).toBe("test-log-token");
     expect(JSON.parse(String(init?.body))).toEqual([{
       timestamp: expect.any(Number),
