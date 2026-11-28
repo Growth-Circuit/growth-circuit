@@ -3,7 +3,8 @@ import type { CommunityPostView, CommunityReplyView } from "@/lib/community";
 
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || "https://growthcircuit.club";
 
-export const SITE_DESCRIPTION = "Growth Circuit is a global community of marketing engineers.";
+export const SITE_DESCRIPTION =
+  "Growth Circuit is a global community of marketing engineers, started by Nick Lafferty (Profound) and Lucy Hoyle (Carta) as a place to gather talented builders in marketing and growth.";
 
 /** Square 800x800 PNG of the header mark (`/growth-circuit-icon.svg`). */
 const organizationLogoPath = "/growth-circuit-icon-800.png";
@@ -54,6 +55,48 @@ export function websiteJsonLd() {
     name: "Growth Circuit",
     url: siteUrl,
     description: SITE_DESCRIPTION,
+  };
+}
+
+const growthCircuitOrganization = {
+  "@type": "Organization" as const,
+  name: "Growth Circuit",
+  url: siteUrl,
+};
+
+export function aboutPageJsonLd(page: { name: string; description: string; path: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    url: canonical(page.path),
+    name: page.name,
+    description: page.description,
+    about: growthCircuitOrganization,
+    mainEntity: { ...growthCircuitOrganization },
+  };
+}
+
+export function personJsonLd(person: {
+  name: string;
+  jobTitle: string;
+  worksFor: string;
+  url?: string;
+  sameAs: readonly string[];
+  image: string;
+}) {
+  const image = person.image.startsWith("http") ? person.image : canonical(person.image);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: person.name,
+    jobTitle: person.jobTitle,
+    worksFor: {
+      "@type": "Organization",
+      name: person.worksFor,
+    },
+    image,
+    sameAs: [...person.sameAs],
+    ...(person.url ? { url: person.url } : {}),
   };
 }
 

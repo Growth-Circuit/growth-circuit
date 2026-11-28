@@ -1,0 +1,17 @@
+---
+import type { AboutPart } from "@/data/about";
+
+interface Props {
+  parts: AboutPart[];
+}
+
+const { parts } = Astro.props;
+---
+
+{
+  parts.map((part) => {
+    if (part.kind === "link") return <a href={part.href}>{part.label}</a>;
+    if (part.kind === "strong") return <strong>{part.value}</strong>;
+    return part.value;
+  })
+}
