@@ -20,6 +20,17 @@ const DEAD_LETTER_QUEUE = "growth-circuit-submission-alerts-dlq";
 const CRM_SYNC_QUEUE = "growth-circuit-crm-sync";
 const CRM_SYNC_DEAD_LETTER_QUEUE = "growth-circuit-crm-sync-dlq";
 
+const CONCIERGE_ENDPOINT = "https://concierge.tryprofound.com/v1/concierge";
+const CONCIERGE_ASSISTANTS =
+  /duckassistbot|chatgpt-user|gemini-deep-research|perplexity-user|amzn-user|mistralai-user|claude-user|claude-code|codex/i;
+const CONCIERGE_HEADERS = ["user-agent", "accept", "accept-encoding", "accept-language"];
+const CONCIERGE_FAILOVER_STATUSES = new Set([400, 401, 403, 500, 502, 503, 504]);
+const CONCIERGE_TIMEOUT_MS = 2_000;
+
+interface WorkerEnv extends Env {
+  PROFOUND_CONCIERGE_KEY?: string;
+}
+
 function deliveredKey(notionPageId: string) {
   return `delivered:${notionPageId}`;
 }
@@ -191,14 +202,68 @@ export async function consumeCrmSync(message: Message<unknown>, env: Env) {
 }
 
 export default {
-  async fetch(request, env, ctx) {
-    if (new URL(request.url).pathname === "/api/notion/webhook") {
+  async fetch(request: Request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/notion/webhook") {
       return handleNotionWebhook(request, env);
     }
-    if (new URL(request.url).pathname === "/api/supabase/auth-email-hook") {
+    if (url.pathname === "/api/supabase/auth-email-hook") {
       return handleSupabaseAuthEmailHook(request, env);
     }
-    return handle(request, env, ctx);
+
+    const key = env.PROFOUND_CONCIERGE_KEY;
+    // Start with the canonical public homepage. Query variants have separate publications.
+    if (
+      !key ||
+      url.hostname !== "growthcircuit.club" ||
+      url.pathname !== "/" ||
+      url.search ||
+      request.method !== "GET" ||
+      request.headers.has("x-concierge-request") ||
+      request.headers.has("cookie") ||
+      request.headers.has("authorization") ||
+      !CONCIERGE_ASSISTANTS.test(request.headers.get("user-agent") ?? "")
+    ) {
+      return handle(request, env, ctx);
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), CONCIERGE_TIMEOUT_MS);
+    try {
+      const headers = new Headers({
+        "x-concierge-api-key": key,
+        "x-concierge-host": url.hostname,
+        "x-concierge-url": url.pathname,
+      });
+      for (const name of CONCIERGE_HEADERS) {
+        const value = request.headers.get(name);
+        if (value !== null) headers.set(name, value);
+      }
+
+      const upstream = await fetch(CONCIERGE_ENDPOINT, {
+        method: "GET",
+        headers,
+        cache: "no-store",
+        redirect: "manual",
+        signal: controller.signal,
+      });
+      if (!CONCIERGE_FAILOVER_STATUSES.has(upstream.status)) {
+        const response = new Response(upstream.body, upstream);
+        response.headers.set("cache-control", "no-store");
+        return response;
+      }
+      controller.abort();
+    } catch {
+      // Fetch and header validation failures use the same origin fallback.
+    } finally {
+      clearTimeout(timer);
+    }
+
+    const origin = await handle(request, env, ctx);
+    const response = new Response(origin.body, origin);
+    response.headers.set("x-concierge-cdn-failover", "1");
+    response.headers.set("cache-control", "no-store");
+    return response;
   },
 
   async queue(batch, env) {
@@ -229,4 +294,4 @@ export default {
       console.log(JSON.stringify({ event: "crm_reconciliation_completed", ...result }));
     }));
   },
-} satisfies ExportedHandler<Env>;
+} satisfies ExportedHandler<WorkerEnv>;
