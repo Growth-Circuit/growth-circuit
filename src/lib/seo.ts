@@ -3,7 +3,8 @@ import type { CommunityPostView, CommunityReplyView } from "@/lib/community";
 
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || "https://growthcircuit.club";
 
-export const SITE_DESCRIPTION = "Growth Circuit is a global community of marketing engineers.";
+export const SITE_DESCRIPTION =
+  "Growth Circuit is a global community of marketing engineers, started by Nick Lafferty (Profound) and Lucy Hoyle (Carta) as a place to gather talented builders in marketing and growth.";
 
 /** Square 800x800 PNG of the header mark (`/growth-circuit-icon.svg`). */
 const organizationLogoPath = "/growth-circuit-icon-800.png";
