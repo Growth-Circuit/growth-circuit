@@ -1,14 +1,14 @@
 import { test, expect } from '@playwright/test';
 
 test('public pages use the site design, shared footer, and stay indexable', async ({ page }) => {
-  for (const route of ['/newsletter/', '/blog', '/events', '/people/', '/people/contribute', '/ship-or-skip']) {
+  for (const route of ['/about', '/newsletter/', '/blog', '/events', '/people/', '/people/contribute', '/ship-or-skip']) {
     const response = await page.goto(route);
     expect(response?.status(), route).toBe(200);
     await expect(page.locator('body')).toHaveId('gc-site');
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('.brand')).toHaveAttribute('href', '/');
     const footer = page.getByRole('navigation', { name: 'Explore Growth Circuit' });
-    for (const [name, href] of [['Newsletter', '/newsletter'], ['Events', '/events'], ['Blog', '/blog'], ['Member projects', '/people'], ['Ship or Skip', '/ship-or-skip']]) {
+    for (const [name, href] of [['About', '/about'], ['Newsletter', '/newsletter'], ['Events', '/events'], ['Blog', '/blog'], ['Member projects', '/people'], ['Ship or Skip', '/ship-or-skip']]) {
       await expect(footer.getByRole('link', { name, exact: true }), `${route} ${name}`).toHaveAttribute('href', href);
     }
     expect(await page.locator('body').evaluate(el => getComputedStyle(el).fontFamily), route).toContain('Parkinsans');

@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { ABOUT_DESCRIPTION, aboutFaq, aboutFounders } from "@/data/about";
 import { homepageFaq } from "@/data/homepage-faq";
 import {
   ORGANIZATION_SAME_AS,
   SITE_DESCRIPTION,
+  aboutPageJsonLd,
   blogPostingJsonLd,
   faqPageJsonLd,
   jobsIssueJsonLd,
   newsletterIssueJsonLd,
   organizationJsonLd,
+  personJsonLd,
   serializeJsonLd,
   websiteJsonLd,
 } from "@/lib/seo";
@@ -40,6 +43,79 @@ describe("JSON-LD serialization", () => {
     });
     expect(website).not.toHaveProperty("potentialAction");
     expect(JSON.parse(serializeJsonLd(website))["@type"]).toBe("WebSite");
+  });
+
+  it("describes the about page and its people without changing the shared site description", () => {
+    const page = aboutPageJsonLd({
+      name: "About Growth Circuit",
+      description: ABOUT_DESCRIPTION,
+      path: "/about",
+    });
+    const nick = aboutFounders.find((person) => person.name === "Nick Lafferty");
+    const lucy = aboutFounders.find((person) => person.name === "Lucy Hoyle");
+    if (!nick || !lucy) throw new Error("missing founders");
+    const nickLd = personJsonLd({
+      name: nick.name,
+      jobTitle: nick.jobTitle,
+      worksFor: nick.worksFor,
+      url: nick.url,
+      sameAs: nick.sameAs,
+      image: nick.photo,
+    });
+    const lucyLd = personJsonLd({
+      name: lucy.name,
+      jobTitle: lucy.jobTitle,
+      worksFor: lucy.worksFor,
+      sameAs: lucy.sameAs,
+      image: lucy.photo,
+    });
+    const faq = faqPageJsonLd(aboutFaq);
+
+    expect(SITE_DESCRIPTION).toBe("Growth Circuit is a global community of marketing engineers.");
+    expect(ABOUT_DESCRIPTION).not.toBe(SITE_DESCRIPTION);
+    expect(organizationJsonLd().description).toBe(SITE_DESCRIPTION);
+    expect(JSON.parse(serializeJsonLd(page))).toEqual({
+      "@context": "https://schema.org",
+      "@type": "AboutPage",
+      url: "https://growthcircuit.club/about",
+      name: "About Growth Circuit",
+      description: ABOUT_DESCRIPTION,
+      about: {
+        "@type": "Organization",
+        name: "Growth Circuit",
+        url: "https://growthcircuit.club",
+      },
+      mainEntity: {
+        "@type": "Organization",
+        name: "Growth Circuit",
+        url: "https://growthcircuit.club",
+      },
+    });
+    expect(nickLd).toEqual({
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: "Nick Lafferty",
+      jobTitle: "Founding Marketing Engineer",
+      url: "https://nicklafferty.com",
+      image: "https://growthcircuit.club/community/members/nick-lafferty.jpeg",
+      sameAs: ["https://nicklafferty.com", "https://www.linkedin.com/in/nicklafferty/"],
+      worksFor: { "@type": "Organization", name: "Profound" },
+    });
+    expect(lucyLd).toEqual({
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: "Lucy Hoyle",
+      jobTitle: "Senior Content Engineer",
+      image: "https://growthcircuit.club/community/members/lucy-hoyle.png",
+      sameAs: ["https://www.linkedin.com/in/lucyjanehoyle/"],
+      worksFor: { "@type": "Organization", name: "Carta" },
+    });
+    expect(lucyLd).not.toHaveProperty("url");
+    expect(faq.mainEntity).toHaveLength(aboutFaq.length);
+    expect(faq.mainEntity.map((item) => item.name)).toEqual(aboutFaq.map((item) => item.question));
+    expect(faq.mainEntity.map((item) => item.acceptedAnswer.text)).toEqual(aboutFaq.map((item) => item.answer));
+    expect(serializeJsonLd(page)).not.toContain("<");
+    expect(serializeJsonLd(page)).not.toContain("—");
   });
 
   it("builds the homepage FAQ page from the visible FAQ copy", () => {

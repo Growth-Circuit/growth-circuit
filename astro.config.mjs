@@ -5,6 +5,7 @@ import cloudflare from "@astrojs/cloudflare";
 import { unified } from "@astrojs/markdown-remark";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
+import { includeInSitemap } from "./src/lib/public-sitemap.mjs";
 
 function pngSize(filePath) {
   const buf = readFileSync(filePath);
@@ -119,8 +120,8 @@ export default defineConfig({
     }),
   },
   integrations: [react(), sitemap({
-    // /blog and /blog/<slug> stay in the sitemap. The RSS feed is not a page.
-    filter: (page) => ![/\/homepage-preview(?:\/|$)/, /\/auth(?:\/|$)/, /\/newsletter\/confirm(?:\/|$)/, /\/community(?:\/|$)/, /\/people\/(?:claim|edit|admin)(?:\/|$)/, /\/(?:apply|myspace|submit|builds|questions|tags|challenges)(?:\/|$)/, /\/blog\/rss\.xml$/].some((pattern) => pattern.test(new URL(page).pathname)),
+    // /blog, /blog/<slug>, and /about stay in the sitemap. The RSS feed is not a page.
+    filter: includeInSitemap,
   })],
   redirects: {
     "/blog/grok-bot-front-door.png": {
