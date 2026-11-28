@@ -268,7 +268,14 @@ async function serveRequest(
       response.headers.set("cache-control", "no-store");
       return response;
     }
-    console.warn(JSON.stringify({ event: "profound_render_fallback", status: upstream.status }));
+    const auth = upstream.headers.get("x-concierge-auth") ?? "";
+    console.warn(JSON.stringify({
+      event: "profound_render_fallback",
+      status: upstream.status,
+      auth: /^(missing-key|unknown-key|inactive-key)$/.test(auth) ? auth : undefined,
+      profoundReached: upstream.headers.has("x-concierge-request-id"),
+      originFallback: upstream.headers.get("x-concierge-failopen") === "1",
+    }));
     controller.abort();
   } catch (error) {
     console.warn(JSON.stringify({
