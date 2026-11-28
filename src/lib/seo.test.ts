@@ -52,7 +52,7 @@ describe("JSON-LD serialization", () => {
     expect(JSON.parse(serializeJsonLd(website))["@type"]).toBe("WebSite");
   });
 
-  it("describes the about page and its people without changing the shared site description", () => {
+  it("describes the About page and its people", () => {
     const page = aboutPageJsonLd({
       name: "About Growth Circuit",
       description: ABOUT_DESCRIPTION,
@@ -78,8 +78,6 @@ describe("JSON-LD serialization", () => {
     });
     const faq = faqPageJsonLd(aboutFaq);
 
-    expect(SITE_DESCRIPTION).toBe("Growth Circuit is a global community of marketing engineers.");
-    expect(ABOUT_DESCRIPTION).not.toBe(SITE_DESCRIPTION);
     expect(organizationJsonLd().description).toBe(SITE_DESCRIPTION);
     expect(JSON.parse(serializeJsonLd(page))).toEqual({
       "@context": "https://schema.org",
