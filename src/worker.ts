@@ -268,9 +268,13 @@ async function serveRequest(
       response.headers.set("cache-control", "no-store");
       return response;
     }
+    console.warn(JSON.stringify({ event: "profound_render_fallback", status: upstream.status }));
     controller.abort();
-  } catch {
-    // Fetch and header validation failures use the same origin fallback.
+  } catch (error) {
+    console.warn(JSON.stringify({
+      event: "profound_render_fallback",
+      reason: controller.signal.aborted ? "timeout" : error instanceof Error ? error.name : "unknown",
+    }));
   } finally {
     clearTimeout(timer);
   }
