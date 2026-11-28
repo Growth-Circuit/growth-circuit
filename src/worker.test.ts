@@ -64,7 +64,10 @@ describe("CRM queue consumer", () => {
 
 
 describe("Profound bot rendering", () => {
-  const env = { PROFOUND_CONCIERGE_KEY: "test-key" } as unknown as Env;
+  const env = {
+    ASSETS: { fetch: vi.fn(async () => new Response(null, { status: 404 })) },
+    PROFOUND_CONCIERGE_KEY: "test-key",
+  } as unknown as Env;
   const ctx = {} as ExecutionContext;
   const home = "https://growthcircuit.club/";
   const assistant = { "user-agent": "ChatGPT-User", accept: "text/html" };
@@ -163,5 +166,113 @@ describe("Profound bot rendering", () => {
 
     expect(response.status).toBe(status);
     expect(await response.text()).toBe("upstream");
+  });
+});
+
+
+describe("Profound Agent Analytics", () => {
+  const host = "https://growthcircuit.club";
+  const ctx = { waitUntil: vi.fn<(task: Promise<unknown>) => void>() } as unknown as ExecutionContext;
+  const analyticsEnv = {
+    ASSETS: { fetch: vi.fn<(request: Request) => Promise<Response>>() },
+    PROFOUND_LOG_INGESTION_TOKEN: "test-log-token",
+  } as unknown as Parameters<typeof worker.fetch>[1];
+
+  beforeEach(() => {
+    vi.mocked(analyticsEnv.ASSETS.fetch).mockImplementation(async () => new Response(null, { status: 404 }));
+    vi.mocked(handle).mockImplementation(async () => new Response("origin"));
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("sends public asset metadata in the background and returns the same response", async () => {
+    const asset = new Response(new TextEncoder().encode("words"), { headers: { "content-length": "5" } });
+    vi.mocked(analyticsEnv.ASSETS.fetch).mockResolvedValueOnce(asset);
+    const ingest = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 202 }));
+    vi.stubGlobal("fetch", ingest);
+    const request = new Request(host + "/llms.txt?utm_source=example&token=private", {
+      headers: {
+        "cf-connecting-ip": "192.0.2.9",
+        "user-agent": "ExampleBot",
+        referer: "https://example.com/page?access_token=private",
+        cookie: "session=private",
+      },
+    });
+
+    expect(await worker.fetch(request, analyticsEnv, ctx)).toBe(asset);
+    await vi.mocked(ctx.waitUntil).mock.calls[0][0];
+    expect(await asset.text()).toBe("words");
+    expect(ingest).toHaveBeenCalledOnce();
+    const [url, init] = ingest.mock.calls[0];
+    expect(url).toBe("https://artemis.api.tryprofound.com/v1/logs/cloudflare_worker");
+    expect(new Headers(init?.headers).get("x-api-key")).toBe("test-log-token");
+    expect(JSON.parse(String(init?.body))).toEqual([{
+      timestamp: expect.any(Number),
+      host: "growthcircuit.club",
+      method: "GET",
+      pathname: "/llms.txt",
+      query_params: { utm_source: "example" },
+      ip: "192.0.2.9",
+      userAgent: "ExampleBot",
+      referer: "https://example.com",
+      bytes: 24,
+      status: 200,
+    }]);
+  });
+
+  it("records the rendered response when the same assistant request uses both integrations", async () => {
+    const rendered = new Response("rendered", { headers: { "x-concierge-cache": "HIT" } });
+    const upstream = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(rendered)
+      .mockResolvedValueOnce(new Response(null, { status: 202 }));
+    vi.stubGlobal("fetch", upstream);
+    const request = new Request(host + "/", { headers: { "user-agent": "chatgpt-user" } });
+
+    const response = await worker.fetch(request, {
+      ...analyticsEnv,
+      PROFOUND_CONCIERGE_KEY: "test-concierge-key",
+    }, ctx);
+    await vi.mocked(ctx.waitUntil).mock.calls[0][0];
+
+    expect(await response.text()).toBe("rendered");
+    expect(response.headers.get("x-concierge-cache")).toBe("HIT");
+    expect(upstream).toHaveBeenCalledTimes(2);
+    const [url, init] = upstream.mock.calls[1];
+    expect(url).toBe("https://artemis.api.tryprofound.com/v1/logs/cloudflare_worker");
+    expect(JSON.parse(String(init?.body))).toEqual([
+      expect.objectContaining({ pathname: "/", status: 200, userAgent: "chatgpt-user" }),
+    ]);
+  });
+
+  it.each([
+    ["/api/newsletter", {}],
+    ["/%61uth/confirm", {}],
+    ["/people/claim", {}],
+    ["/people/edit", {}],
+    ["/newsletter/confirm", {}],
+    ["/media/community/private", {}],
+    ["/sitemap-community.xml", {}],
+    ["/", { "x-concierge-request": "1" }],
+    ["/", { authorization: "Bearer private" }],
+  ])("keeps excluded traffic out of Agent Analytics (%s)", async (path, headers) => {
+    const ingest = vi.fn();
+    vi.stubGlobal("fetch", ingest);
+
+    await worker.fetch(new Request(host + path, { headers }), analyticsEnv, ctx);
+
+    expect(ctx.waitUntil).not.toHaveBeenCalled();
+    expect(ingest).not.toHaveBeenCalled();
+  });
+
+  it("keeps serving the origin if analytics is unavailable", async () => {
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network failure")));
+    try {
+      const response = await worker.fetch(new Request(host), analyticsEnv, ctx);
+      await expect(vi.mocked(ctx.waitUntil).mock.calls[0][0]).resolves.toBeUndefined();
+      expect(await response.text()).toBe("origin");
+    } finally {
+      log.mockRestore();
+    }
   });
 });
