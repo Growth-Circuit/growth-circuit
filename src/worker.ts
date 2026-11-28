@@ -12,6 +12,7 @@ import {
   syncCrmPerson,
 } from "@/lib/crm-sync";
 import { handleNotionWebhook } from "@/lib/notion-webhook";
+import { isPrivateAnalyticsPath, sendProfoundAnalytics } from "@/lib/profound-agent-analytics";
 
 export { CrmPersonLock } from "@/lib/crm-person-lock";
 
@@ -29,6 +30,7 @@ const CONCIERGE_TIMEOUT_MS = 2_000;
 
 interface WorkerEnv extends Env {
   PROFOUND_CONCIERGE_KEY?: string;
+  PROFOUND_LOG_INGESTION_TOKEN?: string;
 }
 
 function deliveredKey(notionPageId: string) {
@@ -201,68 +203,103 @@ export async function consumeCrmSync(message: Message<unknown>, env: Env) {
   }
 }
 
+async function serveRequest(
+  request: Request,
+  env: WorkerEnv,
+  ctx: ExecutionContext,
+  url: URL,
+): Promise<Response> {
+  if (url.pathname === "/api/notion/webhook") {
+    return handleNotionWebhook(request, env);
+  }
+  if (url.pathname === "/api/supabase/auth-email-hook") {
+    return handleSupabaseAuthEmailHook(request, env);
+  }
+
+  // Keep Cloudflare's asset response, including redirects and conditional requests.
+  if (url.pathname !== "/") {
+    const asset = await env.ASSETS.fetch(new Request(request.url, {
+      method: request.method,
+      headers: request.headers,
+      redirect: "manual",
+    }));
+    if (asset.status !== 404) return asset;
+    void asset.body?.cancel().catch(() => {});
+  }
+
+  const key = env.PROFOUND_CONCIERGE_KEY;
+  // Start with the canonical public homepage. Query variants have separate publications.
+  if (
+    !key ||
+    url.hostname !== "growthcircuit.club" ||
+    url.pathname !== "/" ||
+    url.search ||
+    request.method !== "GET" ||
+    request.headers.has("x-concierge-request") ||
+    request.headers.has("cookie") ||
+    request.headers.has("authorization") ||
+    !CONCIERGE_ASSISTANTS.test(request.headers.get("user-agent") ?? "")
+  ) {
+    return handle(request, env, ctx);
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), CONCIERGE_TIMEOUT_MS);
+  try {
+    const headers = new Headers({
+      "x-concierge-api-key": key,
+      "x-concierge-host": url.hostname,
+      "x-concierge-url": url.pathname,
+    });
+    for (const name of CONCIERGE_HEADERS) {
+      const value = request.headers.get(name);
+      if (value !== null) headers.set(name, value);
+    }
+
+    const upstream = await fetch(CONCIERGE_ENDPOINT, {
+      method: "GET",
+      headers,
+      cache: "no-store",
+      redirect: "manual",
+      signal: controller.signal,
+    });
+    if (!CONCIERGE_FAILOVER_STATUSES.has(upstream.status)) {
+      const response = new Response(upstream.body, upstream);
+      response.headers.set("cache-control", "no-store");
+      return response;
+    }
+    controller.abort();
+  } catch {
+    // Fetch and header validation failures use the same origin fallback.
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const origin = await handle(request, env, ctx);
+  const response = new Response(origin.body, origin);
+  response.headers.set("x-concierge-cdn-failover", "1");
+  response.headers.set("cache-control", "no-store");
+  return response;
+}
+
 export default {
   async fetch(request: Request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/notion/webhook") {
-      return handleNotionWebhook(request, env);
-    }
-    if (url.pathname === "/api/supabase/auth-email-hook") {
-      return handleSupabaseAuthEmailHook(request, env);
-    }
-
-    const key = env.PROFOUND_CONCIERGE_KEY;
-    // Start with the canonical public homepage. Query variants have separate publications.
+    const privatePath = isPrivateAnalyticsPath(url.pathname);
+    const response = await serveRequest(request, env, ctx, url);
+    const token = env.PROFOUND_LOG_INGESTION_TOKEN;
     if (
-      !key ||
-      url.hostname !== "growthcircuit.club" ||
-      url.pathname !== "/" ||
-      url.search ||
-      request.method !== "GET" ||
-      request.headers.has("x-concierge-request") ||
-      request.headers.has("cookie") ||
-      request.headers.has("authorization") ||
-      !CONCIERGE_ASSISTANTS.test(request.headers.get("user-agent") ?? "")
+      token &&
+      (url.hostname === "growthcircuit.club" || url.hostname === "www.growthcircuit.club") &&
+      !privatePath &&
+      response.status !== 101 &&
+      !request.headers.has("authorization") &&
+      !request.headers.has("x-concierge-request")
     ) {
-      return handle(request, env, ctx);
+      ctx.waitUntil(sendProfoundAnalytics(request, url, response, token).catch(() => {
+        console.warn(JSON.stringify({ event: "profound_analytics_ingestion_failed" }));
+      }));
     }
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), CONCIERGE_TIMEOUT_MS);
-    try {
-      const headers = new Headers({
-        "x-concierge-api-key": key,
-        "x-concierge-host": url.hostname,
-        "x-concierge-url": url.pathname,
-      });
-      for (const name of CONCIERGE_HEADERS) {
-        const value = request.headers.get(name);
-        if (value !== null) headers.set(name, value);
-      }
-
-      const upstream = await fetch(CONCIERGE_ENDPOINT, {
-        method: "GET",
-        headers,
-        cache: "no-store",
-        redirect: "manual",
-        signal: controller.signal,
-      });
-      if (!CONCIERGE_FAILOVER_STATUSES.has(upstream.status)) {
-        const response = new Response(upstream.body, upstream);
-        response.headers.set("cache-control", "no-store");
-        return response;
-      }
-      controller.abort();
-    } catch {
-      // Fetch and header validation failures use the same origin fallback.
-    } finally {
-      clearTimeout(timer);
-    }
-
-    const origin = await handle(request, env, ctx);
-    const response = new Response(origin.body, origin);
-    response.headers.set("x-concierge-cdn-failover", "1");
-    response.headers.set("cache-control", "no-store");
     return response;
   },
 
