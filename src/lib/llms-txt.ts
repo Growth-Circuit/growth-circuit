@@ -1,3 +1,4 @@
+import { ABOUT_LLMS_DESCRIPTION, ABOUT_PATH } from "@/data/about";
 import { SITE_DESCRIPTION } from "@/lib/seo";
 import { NEWSLETTER_DESCRIPTION, PEOPLE_DESCRIPTION, SHIP_OR_SKIP_DESCRIPTION } from "@/lib/page-copy";
 
@@ -45,6 +46,7 @@ export function renderLlmsTxt(input: LlmsTxtInput) {
     "NYC-first events plus a global community, run by Nick Lafferty and Lucy Hoyle. The weekly NYC marketing events newsletter covers gatherings in New York and online.",
     "",
     ...section("Home", [{ title: "Home", path: "/", description: SITE_DESCRIPTION }]),
+    ...section("About", [{ title: "About", path: ABOUT_PATH, description: ABOUT_LLMS_DESCRIPTION }]),
     ...section("Events", [{ title: "Events", path: "/events", description: "Upcoming Growth Circuit events." }]),
     ...section("Newsletter", [
       { title: "Newsletter archive", path: "/newsletter", description: NEWSLETTER_DESCRIPTION },
@@ -59,6 +61,5 @@ export function renderLlmsTxt(input: LlmsTxtInput) {
 
   const body = `${lines.join("\n").replace(/\n+$/, "\n")}`;
   if (body.includes("—")) throw new Error("llms.txt contains an em dash.");
-  if (body.includes("/about")) throw new Error("llms.txt links to /about.");
   return body.endsWith("\n") ? body : `${body}\n`;
 }

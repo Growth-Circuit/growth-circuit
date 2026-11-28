@@ -10,6 +10,7 @@ import {
   type LlmsEntry,
 } from "@/lib/llms-txt";
 import { listPublishedNewsletterIssues } from "@/lib/newsletter-issues";
+import { ABOUT_LLMS_DESCRIPTION } from "@/data/about";
 import { SITE_DESCRIPTION } from "@/lib/seo";
 
 function blogEntries(): LlmsEntry[] {
@@ -53,7 +54,7 @@ describe("llms.txt", () => {
     expect(text).toContain("run by Nick Lafferty and Lucy Hoyle");
     expect(text).toContain("weekly NYC marketing events newsletter");
     expect(text).not.toContain("—");
-    expect(text).not.toContain("/about");
+    expect(text).toContain(`- [About](https://growthcircuit.club/about): ${ABOUT_LLMS_DESCRIPTION}`);
     expect(text).not.toContain("https://growthcircuit.club/rss.xml");
     expect(text).not.toContain("/community");
     expect(text).toContain("- [Home](https://growthcircuit.club/): " + SITE_DESCRIPTION);

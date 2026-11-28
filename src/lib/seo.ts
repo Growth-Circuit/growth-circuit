@@ -57,6 +57,48 @@ export function websiteJsonLd() {
   };
 }
 
+const growthCircuitOrganization = {
+  "@type": "Organization" as const,
+  name: "Growth Circuit",
+  url: siteUrl,
+};
+
+export function aboutPageJsonLd(page: { name: string; description: string; path: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    url: canonical(page.path),
+    name: page.name,
+    description: page.description,
+    about: growthCircuitOrganization,
+    mainEntity: { ...growthCircuitOrganization },
+  };
+}
+
+export function personJsonLd(person: {
+  name: string;
+  jobTitle: string;
+  worksFor: string;
+  url?: string;
+  sameAs: readonly string[];
+  image: string;
+}) {
+  const image = person.image.startsWith("http") ? person.image : canonical(person.image);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: person.name,
+    jobTitle: person.jobTitle,
+    worksFor: {
+      "@type": "Organization",
+      name: person.worksFor,
+    },
+    image,
+    sameAs: [...person.sameAs],
+    ...(person.url ? { url: person.url } : {}),
+  };
+}
+
 export function threadJsonLd(thread: Thread) {
   const url = canonical(
     thread.type === "question" ? `/questions/${thread.slug}` : `/builds/${thread.slug}`,

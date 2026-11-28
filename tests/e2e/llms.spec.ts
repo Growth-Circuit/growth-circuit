@@ -14,6 +14,6 @@ test("llms.txt is served as plain text", async ({ request }) => {
   expect(body).toContain("https://growthcircuit.club/blog/rss.xml");
   expect(body).toContain("https://growthcircuit.club/people");
   expect(body).toContain("https://growthcircuit.club/ship-or-skip");
-  expect(body).not.toContain("/about");
+  expect(body).toContain("- [About](https://growthcircuit.club/about): who runs Growth Circuit and what it does");
   expect(body).not.toContain("—");
 });

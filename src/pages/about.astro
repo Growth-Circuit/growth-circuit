@@ -1,0 +1,146 @@
+---
+import AboutInline from "@/components/AboutInline.astro";
+import {
+  ABOUT_DESCRIPTION,
+  ABOUT_PATH,
+  ABOUT_TITLE,
+  aboutFaq,
+  aboutFounders,
+  aboutIntro,
+  aboutSections,
+  type AboutFounder,
+} from "@/data/about";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { aboutPageJsonLd, breadcrumbJsonLd, faqPageJsonLd, personJsonLd } from "@/lib/seo";
+
+export const prerender = true;
+
+function founderJsonLd(person: AboutFounder) {
+  return personJsonLd({
+    name: person.name,
+    jobTitle: person.jobTitle,
+    worksFor: person.worksFor,
+    url: person.url,
+    sameAs: person.sameAs,
+    image: person.photo,
+  });
+}
+
+const nick = aboutFounders.find((person) => person.name === "Nick Lafferty");
+const lucy = aboutFounders.find((person) => person.name === "Lucy Hoyle");
+if (!nick || !lucy) throw new Error("About page needs Nick Lafferty and Lucy Hoyle.");
+
+const jsonLd = [
+  breadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "About", path: ABOUT_PATH },
+  ]),
+  aboutPageJsonLd({
+    name: ABOUT_TITLE,
+    description: ABOUT_DESCRIPTION,
+    path: ABOUT_PATH,
+  }),
+  faqPageJsonLd(aboutFaq),
+  founderJsonLd(nick),
+  founderJsonLd(lucy),
+];
+---
+
+<BaseLayout
+  title={ABOUT_TITLE}
+  description={ABOUT_DESCRIPTION}
+  path={ABOUT_PATH}
+  bodyClass="sky-page pivot-page"
+  jsonLd={jsonLd}
+>
+  <article>
+    <header class="shell listing-hero">
+      <h1>{ABOUT_TITLE}</h1>
+      <ul class="blog-author-list about-founders" aria-label="Created by">
+        {
+          aboutFounders.map((person) => (
+            <li class="blog-author">
+              <img class="blog-author-photo" src={person.photo} alt="" width="64" height="64" />
+              <div class="blog-author-copy">
+                <p class="blog-author-name-line">
+                  <a class="blog-author-name" href={person.href}>{person.name}</a>
+                </p>
+                <p class="blog-author-role">{person.role}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </header>
+    <div class="shell about-wrap">
+      <div class="about-body blog-post-body">
+        {aboutIntro.map((parts) => <p><AboutInline parts={parts} /></p>)}
+        {
+          aboutSections.map((section) => (
+            <section>
+              <h2>{section.heading}</h2>
+              {section.blocks.map((block) =>
+                block.type === "p" ? (
+                  <p>
+                    <AboutInline parts={block.parts} />
+                  </p>
+                ) : block.type === "ul" ? (
+                  <ul>
+                    {block.items.map((item) => (
+                      <li>
+                        <AboutInline parts={item} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ol>
+                    {block.items.map((item) => (
+                      <li>
+                        <AboutInline parts={item} />
+                      </li>
+                    ))}
+                  </ol>
+                ),
+              )}
+            </section>
+          ))
+        }
+        <section aria-label="FAQ">
+          <h2>FAQ</h2>
+          {
+            aboutFaq.map((item) => (
+              <p data-faq-item>
+                <strong>{item.question}</strong> {item.answer}
+              </p>
+            ))
+          }
+        </section>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .about-founders {
+    margin-top: 8px;
+  }
+
+  .about-founders .blog-author-photo {
+    width: 64px;
+    height: 64px;
+    flex-basis: 64px;
+  }
+
+  .about-wrap {
+    padding-top: 40px;
+    padding-bottom: 72px;
+  }
+
+  .about-body {
+    max-width: 760px;
+  }
+
+  .about-body :global([data-faq-item] + [data-faq-item]) {
+    margin-top: 0.85rem;
+  }
+</style>
