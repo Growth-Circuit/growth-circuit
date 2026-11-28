@@ -55,7 +55,7 @@ export async function sendProfoundAnalytics(
   const ingestion = await fetch(INGESTION_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-API-Key": token },
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(5_000),
     body: JSON.stringify([{
       timestamp: Date.now(),

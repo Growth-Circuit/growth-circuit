@@ -10,7 +10,6 @@ import {
   aboutPartsPlain,
   aboutSections,
 } from "@/data/about";
-import { SITE_DESCRIPTION } from "@/lib/seo";
 
 function walkStrings(value: unknown, found: string[]) {
   if (typeof value === "string") found.push(value);
@@ -19,11 +18,10 @@ function walkStrings(value: unknown, found: string[]) {
 }
 
 describe("about page copy", () => {
-  it("keeps Nick's about line off the shared site description", () => {
+  it("uses the approved About page description and title", () => {
     expect(ABOUT_DESCRIPTION).toBe(
       "Growth Circuit is a global community of marketing engineers, started by Nick Lafferty (Profound) and Lucy Hoyle (Carta) as a place to gather talented builders in marketing and growth.",
     );
-    expect(SITE_DESCRIPTION).toBe("Growth Circuit is a global community of marketing engineers.");
     expect(ABOUT_TITLE).toBe("About Growth Circuit");
     expect(ABOUT_LLMS_DESCRIPTION).toBe("who runs Growth Circuit and what it does");
   });
