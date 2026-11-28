@@ -28,10 +28,10 @@ describe("about page copy", () => {
     expect(ABOUT_LLMS_DESCRIPTION).toBe("who runs Growth Circuit and what it does");
   });
 
-  it("matches the supplied copy, including missing periods", () => {
+  it("matches the supplied copy, with the approved period and role fixes", () => {
     expect(aboutIntro.map(aboutPartsPlain)).toEqual([
-      "Growth Circuit is a community of marketing engineers to share what they're building and learn from each other. Created by Lucy Hoyle (Senior Content Engineer Carta) and Nick Lafferty (Founding Marketing Engineer at Profound)",
-      "Nick and Lucy started Growth Circuit in New York City in September 2026 with the goal of bringing marketing engineers together. They host in-person events in their Brooklyn home in Park Slope, run a newsletter curating weekly events in NYC and marketing engineer jobs",
+      "Growth Circuit is a community of marketing engineers to share what they're building and learn from each other. Created by Lucy Hoyle (Senior Content Engineer at Carta) and Nick Lafferty (Founding Marketing Engineer at Profound).",
+      "Nick and Lucy started Growth Circuit in New York City in September 2026 with the goal of bringing marketing engineers together. They host in-person events in their Brooklyn home in Park Slope, run a newsletter curating weekly events in NYC and marketing engineer jobs.",
       "Marketers who build tools and systems at their companies are often the only one like them on the team. People were building on their own, and they wanted to meet other people like them.",
     ]);
 
@@ -69,7 +69,7 @@ describe("about page copy", () => {
       "Why does Growth Circuit exist? Because marketers who build are often the only one like them at their company. They didn't have a place to share what they're working on and learn from each other. Nick and Lucy started Growth Circuit to be that place.",
       "What is a marketing engineer? A marketer who builds tools and systems.",
       "Who runs it? Nick Lafferty and Lucy Hoyle.",
-      "Do I have to live in New York? No. The in-person events are in NYC, but Show & Tell is online. If you're outside NYC, applying adds you to the global waitlist.",
+      "Do I have to live in New York? No. The in-person events are in NYC, but Show & Tell is online.",
       "What happens at Show & Tell? People each get 5 minutes to demo something they built with AI. It can be a half baked idea or something finished. It's remote, there are no sales pitches, and nobody has to present.",
       "How do I get invited to the supper club? Come to a public event. Nick and Lucy invite people they've met there.",
     ]);
@@ -77,7 +77,7 @@ describe("about page copy", () => {
 
   it("uses real photos and the roles from the copy, with no em dashes", () => {
     expect(aboutFounders.map((person) => [person.name, person.role, person.photo])).toEqual([
-      ["Lucy Hoyle", "Senior Content Engineer Carta", "/community/members/lucy-hoyle.png"],
+      ["Lucy Hoyle", "Senior Content Engineer at Carta", "/community/members/lucy-hoyle.png"],
       ["Nick Lafferty", "Founding Marketing Engineer at Profound", "/community/members/nick-lafferty.jpeg"],
     ]);
     for (const person of aboutFounders) {

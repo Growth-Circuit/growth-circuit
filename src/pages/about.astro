@@ -1,5 +1,6 @@
 ---
 import AboutInline from "@/components/AboutInline.astro";
+import BlogSidebar from "@/components/BlogSidebar.astro";
 import {
   ABOUT_DESCRIPTION,
   ABOUT_PATH,
@@ -30,6 +31,15 @@ const nick = aboutFounders.find((person) => person.name === "Nick Lafferty");
 const lucy = aboutFounders.find((person) => person.name === "Lucy Hoyle");
 if (!nick || !lucy) throw new Error("About page needs Nick Lafferty and Lucy Hoyle.");
 
+function headingSlug(text: string) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+const headings = [
+  ...aboutSections.map((section) => ({ slug: headingSlug(section.heading), text: section.heading, depth: 2 })),
+  { slug: "faq", text: "FAQ", depth: 2 },
+];
+
 const jsonLd = [
   breadcrumbJsonLd([
     { name: "Home", path: "/" },
@@ -50,7 +60,7 @@ const jsonLd = [
   title={ABOUT_TITLE}
   description={ABOUT_DESCRIPTION}
   path={ABOUT_PATH}
-  bodyClass="sky-page pivot-page"
+  bodyClass="sky-page pivot-page blog-page"
   jsonLd={jsonLd}
 >
   <article>
@@ -72,13 +82,13 @@ const jsonLd = [
         }
       </ul>
     </header>
-    <div class="shell about-wrap">
-      <div class="about-body blog-post-body">
+    <div class="shell blog-post-layout">
+      <div class="blog-post-body">
         {aboutIntro.map((parts) => <p><AboutInline parts={parts} /></p>)}
         {
           aboutSections.map((section) => (
             <section>
-              <h2>{section.heading}</h2>
+              <h2 id={headingSlug(section.heading)}>{section.heading}</h2>
               {section.blocks.map((block) =>
                 block.type === "p" ? (
                   <p>
@@ -106,7 +116,7 @@ const jsonLd = [
           ))
         }
         <section aria-label="FAQ">
-          <h2>FAQ</h2>
+          <h2 id="faq">FAQ</h2>
           {
             aboutFaq.map((item) => (
               <p data-faq-item>
@@ -116,6 +126,7 @@ const jsonLd = [
           }
         </section>
       </div>
+      <BlogSidebar headings={headings} />
     </div>
   </article>
 </BaseLayout>
@@ -131,16 +142,49 @@ const jsonLd = [
     flex-basis: 64px;
   }
 
-  .about-wrap {
-    padding-top: 40px;
-    padding-bottom: 72px;
+  .blog-post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 760px) 280px;
+    gap: 48px;
+    align-items: start;
+    padding-bottom: 48px;
   }
 
-  .about-body {
-    max-width: 760px;
+  .blog-post-layout :global(.blog-post-sidebar) {
+    align-self: stretch;
   }
 
-  .about-body :global([data-faq-item] + [data-faq-item]) {
+  /* The hero clip paints 30px past its box and covers this column. The sidebar stays put so its card can still overlap that edge. */
+  .blog-post-body {
+    padding-top: 32px;
+  }
+
+  .blog-post-body :global([data-faq-item] + [data-faq-item]) {
     margin-top: 0.85rem;
+  }
+
+  @media (max-width: 1100px) {
+    .blog-post-layout {
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 32px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .blog-post-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .blog-post-body {
+      padding-top: 0;
+    }
+
+    .blog-post-layout :global(.blog-post-sidebar) {
+      order: -1;
+    }
+
+    .blog-post-layout :global(.sidebar-email-cta) {
+      position: static;
+    }
   }
 </style>

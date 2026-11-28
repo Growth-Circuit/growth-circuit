@@ -55,7 +55,7 @@ export interface AboutFounder {
   photo: string;
 }
 
-const lucyRole = "Senior Content Engineer Carta";
+const lucyRole = "Senior Content Engineer at Carta";
 const nickRole = "Founding Marketing Engineer at Profound";
 
 export const aboutFounders: AboutFounder[] = [
@@ -98,14 +98,14 @@ export const aboutIntro: AboutPart[][] = [
     link("Lucy Hoyle", "https://www.linkedin.com/in/lucyjanehoyle/"),
     text(` (${lucyRole}) and `),
     link("Nick Lafferty", "https://nicklafferty.com"),
-    text(` (${nickRole})`),
+    text(` (${nickRole}).`),
   ],
   [
     text("Nick and Lucy started Growth Circuit in New York City in September 2026 with the goal of bringing marketing engineers together. They host in-person events in their Brooklyn home in Park Slope, run a "),
     link("newsletter", "/newsletter"),
     text(" curating "),
     link("weekly events in NYC", "/events"),
-    text(" and marketing engineer jobs"),
+    text(" and marketing engineer jobs."),
   ],
   [
     text("Marketers who build tools and systems at their companies are often the only one like them on the team. People were building on their own, and they wanted to meet other people like them."),
@@ -196,7 +196,7 @@ export const aboutFaq: AboutFaqItem[] = [
   },
   {
     question: "Do I have to live in New York?",
-    answer: "No. The in-person events are in NYC, but Show & Tell is online. If you're outside NYC, applying adds you to the global waitlist.",
+    answer: "No. The in-person events are in NYC, but Show & Tell is online.",
   },
   {
     question: "What happens at Show & Tell?",
