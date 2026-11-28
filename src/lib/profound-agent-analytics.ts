@@ -71,6 +71,9 @@ export async function sendProfoundAnalytics(
     }]),
   });
 
+  if (request.headers.get("x-growth-circuit-probe") === "analytics-status-a7ed923bce72") {
+    console.info(JSON.stringify({ event: "profound_analytics_probe", status: ingestion.status }));
+  }
   if (!ingestion.ok) {
     console.warn(JSON.stringify({ event: "profound_analytics_ingestion_rejected", status: ingestion.status }));
   }
