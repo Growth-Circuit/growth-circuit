@@ -13,6 +13,13 @@ import {
 } from "@/lib/seo";
 
 describe("JSON-LD serialization", () => {
+  it("keeps the shared site description on one exact sentence", () => {
+    expect(SITE_DESCRIPTION).toBe(
+      "Growth Circuit is a global community of marketing engineers, started by Nick Lafferty (Profound) and Lucy Hoyle (Carta) as a place to gather talented builders in marketing and growth.",
+    );
+    expect(SITE_DESCRIPTION).not.toContain("—");
+  });
+
   it("describes the organization and website without a site search action", () => {
     const organization = organizationJsonLd();
     const website = websiteJsonLd();

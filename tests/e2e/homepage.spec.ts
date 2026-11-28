@@ -7,8 +7,10 @@ test('homepage renders its scene and preserves logo member navigation', async ({
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://growthcircuit.club/');
   await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(3);
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Growth Circuit is a global community of marketing engineers.');
-  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', 'Growth Circuit is a global community of marketing engineers.');
+  const description = 'Growth Circuit is a global community of marketing engineers, started by Nick Lafferty (Profound) and Lucy Hoyle (Carta) as a place to gather talented builders in marketing and growth.';
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', description);
+  await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute('content', description);
   await expect(page).toHaveTitle('Growth Circuit | A Global Community Of Marketing Engineers');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find the best NYC events for marketers');
   await expect(page.locator('[data-bg]')).toHaveAttribute('width', /[1-9]\d+/);
@@ -23,6 +25,8 @@ test('homepage renders its scene and preserves logo member navigation', async ({
 
   const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((text) => JSON.parse(text));
   expect(blocks.map((block) => block['@type'])).toEqual(['Organization', 'WebSite', 'FAQPage']);
+  expect(blocks.find((block) => block['@type'] === 'Organization').description).toBe(description);
+  expect(blocks.find((block) => block['@type'] === 'WebSite').description).toBe(description);
   const visibleFaq = await page.locator('.faq details').evaluateAll((nodes) => nodes.map((node) => ({
     question: node.querySelector('summary')?.childNodes[0]?.textContent?.trim(),
     answer: node.querySelector('p')?.textContent?.trim(),
