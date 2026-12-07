@@ -38,6 +38,7 @@ test("the jobs archive stays reachable and off the events page", async ({ page, 
   const newsletter = await page.goto("/newsletter/");
   expect(newsletter?.ok()).toBe(true);
   await expect(page.getByRole("heading", { name: "The best jobs in growth and marketing – 11/3" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "NYC marketing events 12/7", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "NYC marketing events 11/30", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "NYC marketing events 11/21" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "NYC marketing events 11/13" })).toBeVisible();

@@ -9,6 +9,7 @@ test("the newsletter archive lists published issues and signup", async ({ page }
   await expect(page.locator(".listing-hero > p:not(.eyebrow)")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Read the jobs newsletter →" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "The best jobs in growth and marketing – 11/3" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "NYC marketing events 12/7", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "NYC marketing events 11/30", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "NYC marketing events 11/21" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "NYC marketing events 11/13" })).toBeVisible();
@@ -21,7 +22,7 @@ test("the newsletter archive lists published issues and signup", async ({ page }
   await expect(page.getByRole("heading", { name: "NYC marketing events 9/28" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "NYC marketing events 9/21" })).toBeVisible();
   const issueLinks = page.getByRole("link", { name: /Read this issue/ });
-  const issueHrefs = ["/newsletter/2026-11-30", "/newsletter/2026-11-21", "/newsletter/2026-11-13", "/newsletter/2026-11-08", "/jobs/2026-11-03", "/newsletter/2026-11-02", "/newsletter/2026-10-25", "/newsletter/2026-10-18", "/newsletter/2026-10-11", "/newsletter/2026-10-04", "/newsletter/2026-09-28", "/newsletter/2026-09-21"];
+  const issueHrefs = ["/newsletter/2026-12-07", "/newsletter/2026-11-30", "/newsletter/2026-11-21", "/newsletter/2026-11-13", "/newsletter/2026-11-08", "/jobs/2026-11-03", "/newsletter/2026-11-02", "/newsletter/2026-10-25", "/newsletter/2026-10-18", "/newsletter/2026-10-11", "/newsletter/2026-10-04", "/newsletter/2026-09-28", "/newsletter/2026-09-21"];
   await expect(issueLinks).toHaveCount(issueHrefs.length);
   for (const [index, href] of issueHrefs.entries()) {
     await expect(issueLinks.nth(index)).toHaveAttribute("href", href);
@@ -268,6 +269,36 @@ test("published issues render and unpublished slugs stay unpublished", async ({ 
   await expect(nov30LucyLinks.nth(1)).toHaveAttribute("href", "https://www.linkedin.com/in/lucyjanehoyle");
   await expect(nov30LucyLinks.nth(2)).toHaveAttribute("href", "https://www.linkedin.com/in/lucyjanehoyle");
 
+  const dec7 = await page.goto("/newsletter/2026-12-07/");
+  expect(dec7?.ok()).toBe(true);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("NYC marketing events 12/7");
+  await expect(page.getByText("Profound's Marketing Engineer Meetup on Wednesday", { exact: true })).toBeVisible();
+  await expect(page.getByText("From Nick and Lucy", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "NYC Events This Week", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Coming up", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Best thing I watched this week", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "AI at work survey" })).toHaveAttribute(
+    "href",
+    "https://tally.so/r/e5rbyx?source=newsletter",
+  );
+  const dec7MeetupLinks = page.getByRole("link", { name: "Marketing Engineer Meetup NYC (Holiday Edition)", exact: true });
+  await expect(dec7MeetupLinks).toHaveCount(2);
+  await expect(dec7MeetupLinks.nth(0)).toHaveAttribute("href", "https://luma.com/rt58bcqc");
+  await expect(dec7MeetupLinks.nth(1)).toHaveAttribute("href", "https://luma.com/rt58bcqc");
+  await expect(page.locator(".newsletter-issue-body")).toContainText("6-8:45pm -");
+  await expect(page.locator(".newsletter-issue-body")).toContainText("Profound(not me)");
+  const dec7Hrefs = await page.locator("a").evaluateAll((links) => links.map((link) => link.getAttribute("href") || ""));
+  expect(dec7Hrefs.join("\n")).not.toMatch(/chat\.whatsapp\.com|wa\.me|loops\.so|app\.loops/i);
+  await expect(page.locator(".newsletter-issue-body")).not.toContainText(/draft/i);
+  const dec7GrowthCircuitLinks = page.locator(".newsletter-issue-body").getByRole("link", { name: "Growth Circuit", exact: true });
+  await expect(dec7GrowthCircuitLinks).toHaveCount(1);
+  await expect(dec7GrowthCircuitLinks).toHaveAttribute("href", "https://growthcircuit.club/");
+  const dec7LucyLinks = page.locator(".newsletter-issue-body").getByRole("link", { name: "Lucy", exact: true });
+  await expect(dec7LucyLinks).toHaveCount(3);
+  await expect(dec7LucyLinks.nth(0)).toHaveAttribute("href", "https://www.linkedin.com/in/lucyjanehoyle");
+  await expect(dec7LucyLinks.nth(1)).toHaveAttribute("href", "https://www.linkedin.com/in/lucyjanehoyle");
+  await expect(dec7LucyLinks.nth(2)).toHaveAttribute("href", "https://www.linkedin.com/in/lucyjanehoyle");
+
   const missing = await page.goto("/newsletter/2099-01-01/");
   expect(missing?.status()).toBe(404);
 });
@@ -339,6 +370,7 @@ test("newsletter filters are shareable links and keep every issue without JavaSc
   await expect(signup.locator(".newsletter-consent span")).toHaveText("I want to receive emails from Growth Circuit");
 
   await page.goto("/newsletter?type=events");
+  await expect(page.getByRole("heading", { name: "NYC marketing events 12/7", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "NYC marketing events 11/30", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "NYC marketing events 11/21" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "NYC marketing events 11/13" })).toBeVisible();
@@ -354,6 +386,7 @@ test("newsletter filters are shareable links and keep every issue without JavaSc
 
   await page.goto("/newsletter?type=nope");
   await expect(page.getByRole("heading", { name: "The best jobs in growth and marketing – 11/3" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "NYC marketing events 12/7", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "NYC marketing events 11/30", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "NYC marketing events 11/21" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "NYC marketing events 11/13" })).toBeVisible();
@@ -366,6 +399,7 @@ test("newsletter filters are shareable links and keep every issue without JavaSc
   const plain = await context.newPage();
   await plain.goto("/newsletter?type=jobs");
   await expect(plain.getByRole("heading", { name: "The best jobs in growth and marketing – 11/3" })).toBeVisible();
+  await expect(plain.getByRole("heading", { name: "NYC marketing events 12/7", exact: true })).toBeVisible();
   await expect(plain.getByRole("heading", { name: "NYC marketing events 11/30", exact: true })).toBeVisible();
   await expect(plain.getByRole("heading", { name: "NYC marketing events 11/21" })).toBeVisible();
   await expect(plain.getByRole("heading", { name: "NYC marketing events 11/13" })).toBeVisible();
