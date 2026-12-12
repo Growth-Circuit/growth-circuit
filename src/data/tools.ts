@@ -100,6 +100,22 @@ export const tools: Tool[] = [
     source: "Favicon for wisprflow.ai via Google's favicon service (google.com/s2/favicons), downloaded into the repo. Wispr Flow has no Simple Icons entry.",
     license: "Mark © Wispr AI, Inc. Used only to identify the tool by name, unaltered. Fallback source approved by Nick.",
   },
+  {
+    slug: "loops",
+    name: "Loops",
+    url: "https://loops.so",
+    icon: "/tool-icons/loops.svg",
+    source: "Simple Icons (github.com/simple-icons/simple-icons, icons/loops.svg), recolored with Simple Icons' official hex (#FC5200).",
+    license: "SVG path released CC0 1.0 by Simple Icons; Loops brandmark © Loops. Used only to identify the tool by name.",
+  },
+  {
+    slug: "luma",
+    name: "Luma",
+    url: "https://luma.com",
+    icon: "/tool-icons/luma.png",
+    source: "Favicon for luma.com via Google's favicon service (google.com/s2/favicons), downloaded into the repo. Luma has no Simple Icons entry.",
+    license: "Mark © Luma. Used only to identify the tool by name, unaltered. Fallback source approved by Nick.",
+  },
 ];
 
 const toolsBySlug = new Map(tools.map((tool) => [tool.slug, tool]));

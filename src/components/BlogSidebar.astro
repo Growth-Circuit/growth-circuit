@@ -21,7 +21,9 @@ interface Props {
 const { headings, tools: toolSlugs = [], members: memberIds = [], isShowAndTell = false } = Astro.props;
 const tools = resolveTools(toolSlugs);
 const members = resolvePostMembers(memberIds);
-const hasShowAndTellContent = isShowAndTell && (tools.length > 0 || members.length > 0);
+const showTools = tools.length > 0;
+const showMembers = isShowAndTell && members.length > 0;
+const hasSidebarCards = showTools || showMembers;
 ---
 
 <aside class="blog-post-sidebar" aria-label="Article navigation and resources">
@@ -29,11 +31,11 @@ const hasShowAndTellContent = isShowAndTell && (tools.length > 0 || members.leng
     {headings.filter((h) => h.depth === 2).length > 0 && <TableOfContents headings={headings} />}
 
     {
-      hasShowAndTellContent && (
+      hasSidebarCards && (
         <div class="sidebar-show-tell">
-          {tools.length > 0 && (
+          {showTools && (
             <section class="sidebar-section">
-              <h2 class="sidebar-heading">Tools we talked about</h2>
+              <h2 class="sidebar-heading">{isShowAndTell ? "Tools we talked about" : "Tools"}</h2>
               <ul class="tool-icons" role="list">
                 {tools.map((tool) => (
                   <li>
@@ -46,7 +48,7 @@ const hasShowAndTellContent = isShowAndTell && (tools.length > 0 || members.leng
               </ul>
             </section>
           )}
-          {members.length > 0 && (
+          {showMembers && (
             <section class="sidebar-section">
               <h2 class="sidebar-heading">Who was there</h2>
               <ul class="post-members-list blog-author-list" role="list">

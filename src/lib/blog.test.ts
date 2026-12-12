@@ -24,6 +24,7 @@ import { blogPostSchema } from "./blog-schema";
 
 const postFile = new URL("../content/blog/how-we-run-growth-circuit-with-grok-bot.md", import.meta.url);
 const showAndTellFile = new URL("../content/blog/show-and-tell-proactive-agents.md", import.meta.url);
+const newsletterSystemFile = new URL("../content/blog/how-our-weekly-newsletter-system-works.md", import.meta.url);
 
 const validPost = {
   title: "How We Run Growth Circuit With Grok Bot",
@@ -144,6 +145,24 @@ describe("blog posts", () => {
     expect(data.members).not.toContain("andy-mccutcheon");
     expect(content.trimStart().startsWith("Show & Tell is our casual Friday call.")).toBe(true);
     expect(assertBlogBody("show-and-tell-proactive-agents", content)).toBeUndefined();
+  });
+
+  it("reads the weekly newsletter system post's tools and featured date", () => {
+    const source = readFileSync(newsletterSystemFile, "utf8");
+    const { frontmatter, content } = parseFrontmatter(source);
+    const data = blogPostSchema.parse(frontmatter);
+    expect(data.publishDate).toBe("2026-12-14");
+    expect(data.featured).toBe(true);
+    expect(data.tools).toEqual(["grok-bot", "jev", "notion", "loops", "luma"]);
+    expect(data.heroImage).toBe("/blog/how-our-weekly-newsletter-system-works/img/hero.png");
+    expect(assertBlogBody("how-our-weekly-newsletter-system-works", content)).toBeUndefined();
+    expect(resolveTools(data.tools ?? []).map((tool) => tool.name)).toEqual([
+      "Grok Bot",
+      "Jev",
+      "Notion",
+      "Loops",
+      "Luma",
+    ]);
   });
 
   it("features the newest post only when it is marked featured", () => {

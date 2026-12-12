@@ -28,6 +28,7 @@ test("the sidebar email CTA stays visible through the article on desktop", async
 
 test("the opening paragraph starts below the hero on every blog post", async ({ page }) => {
   const posts = [
+    "/blog/how-our-weekly-newsletter-system-works/",
     "/blog/show-and-tell-job-roundups-visitor-outreach-ai-editing/",
     "/blog/show-and-tell-proactive-agents/",
     "/blog/how-we-run-growth-circuit-with-grok-bot/",
@@ -85,7 +86,7 @@ test("the sidebar email CTA stays in normal flow on mobile", async ({ page }) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
-test("the blog lists posts newest-first without a featured hero when the newest post is not featured", async ({ page }) => {
+test("the blog features the newest post when it is marked featured", async ({ page }) => {
   const response = await page.goto("/blog");
 
   expect(response?.ok()).toBe(true);
@@ -100,14 +101,21 @@ test("the blog lists posts newest-first without a featured hero when the newest 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Community notes.");
   await expect(page.locator(".gc-nav").getByRole("link", { name: "Blog", exact: true })).toHaveAttribute("href", "/blog");
 
-  // No featured section when the newest post is not marked featured
+  const newsletterTitle = "How we write the weekly NYC marketing events newsletter";
   const featured = page.getByRole("region", { name: "Featured post" });
-  await expect(featured).toHaveCount(0);
+  await expect(featured).toBeVisible();
+  await expect(featured.getByRole("heading", { name: newsletterTitle })).toBeVisible();
+  await expect(featured.getByText("Featured · December 14, 2026")).toBeVisible();
+  await expect(featured.getByRole("link", { name: new RegExp(newsletterTitle) })).toHaveAttribute(
+    "href",
+    "/blog/how-our-weekly-newsletter-system-works",
+  );
 
-  // All posts appear in the list, newest first
+  // Older posts stay in the list, newest first, without repeating the featured post
   const listed = page.getByRole("region", { name: "All posts" });
   await expect(listed).toBeVisible();
   await expect(page.getByText("No posts yet.")).toHaveCount(0);
+  await expect(listed.getByRole("heading", { name: newsletterTitle })).toHaveCount(0);
 
   const latestShowAndTellTitle = "Show & Tell: LinkedIn Job Roundups, Website Visitor Outreach and an AI Content Editor";
   const showAndTellTitle = "Show & Tell: Proactive Agents, Jev and Agent Marketing";
@@ -117,7 +125,7 @@ test("the blog lists posts newest-first without a featured hero when the newest 
   await expect(listed.getByRole("heading", { name: showAndTellTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: grokBotTitle })).toBeVisible();
 
-  // Newest first: Nov 13 recap, then Oct 25 Show & Tell, then the Oct 7 Grok Bot post
+  // Newest remaining first: Nov 13 recap, then Oct 25 Show & Tell, then the Oct 7 Grok Bot post
   const cards = listed.locator(".blog-index-card");
   await expect(cards).toHaveCount(3);
   await expect(cards.first().getByRole("heading")).toHaveText(latestShowAndTellTitle);
@@ -133,6 +141,79 @@ test("the blog lists posts newest-first without a featured hero when the newest 
     "/blog/show-and-tell-proactive-agents",
   );
   await expect(listed.getByRole("link", { name: new RegExp(grokBotTitle) })).toHaveAttribute("href", postPath);
+});
+
+test("the weekly newsletter system post renders its images, tools, and byline", async ({ page, request }) => {
+  const newsletterPath = "/blog/how-our-weekly-newsletter-system-works";
+  const newsletterTitle = "How we write the weekly NYC marketing events newsletter";
+  const response = await page.goto(newsletterPath);
+
+  expect(response?.ok()).toBe(true);
+  await expect(page).toHaveTitle(`${newsletterTitle} | Growth Circuit`);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    "Every week about 560 marketers get our short list of NYC marketing events. Here's how we crawl roughly 900 listings, run them through our Jev classifier, and turn them into 12 events worth going to.",
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    `https://growthcircuit.club${newsletterPath}`,
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    `https://growthcircuit.club/og${newsletterPath}.png`,
+  );
+  await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute("content", "2026-12-14");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(newsletterTitle);
+  await expect(page.locator(".blog-post-category")).toHaveText("Community ops");
+  await expect(page.getByText("Updated December 14, 2026")).toBeVisible();
+
+  const authors = page.locator(".blog-post-header .blog-author");
+  await expect(authors).toHaveCount(1);
+  await expect(authors.getByRole("link", { name: "Nick Lafferty", exact: true })).toHaveAttribute(
+    "href",
+    "https://nicklafferty.com",
+  );
+
+  const images = [
+    ["jev-filter-funnel.png", "Funnel diagram from 892 events down to 859 skips, 19 for review and 14 includes", "1500", "690"],
+    ["jev-classifier-output.png", "Terminal style table of real classifier output showing include, review and skip decisions with reasons", "1500", "640"],
+    ["loops-draft.png", "Loops campaign editor showing the staged newsletter draft", "1440", "1072"],
+    ["archive-page.png", "The live archive page for the Dec 7 issue on growthcircuit.club", "1920", "1072"],
+  ] as const;
+  const rendered = page.locator(".blog-post-body img");
+  await expect(rendered).toHaveCount(images.length);
+  for (const [index, [file, alt, width, height]] of images.entries()) {
+    const image = rendered.nth(index);
+    await expect(image).toHaveAttribute("src", `${newsletterPath}/img/${file}`);
+    await expect(image).toHaveAttribute("alt", alt);
+    await expect(image).toHaveAttribute("width", width);
+    await expect(image).toHaveAttribute("height", height);
+    await expect(image).toHaveAttribute("loading", "lazy");
+  }
+
+  const sidebar = page.locator(".blog-post-sidebar");
+  await expect(sidebar.getByRole("heading", { name: "Tools", exact: true })).toBeVisible();
+  await expect(sidebar.locator(".sidebar-email-cta")).toBeVisible();
+  const toolIcons = sidebar.locator(".tool-icon");
+  const toolNames = ["Grok Bot", "Jev", "Notion", "Loops", "Luma"] as const;
+  await expect(toolIcons).toHaveCount(toolNames.length);
+  for (const [index, name] of toolNames.entries()) {
+    await expect(toolIcons.nth(index)).toHaveAccessibleName(name);
+    await expect(toolIcons.nth(index).locator("img")).toHaveAttribute("src", /^\/tool-icons\/.+\.(svg|png)$/);
+  }
+  await expect(sidebar.getByRole("link", { name: "Loops" })).toHaveAttribute("href", "https://loops.so");
+  await expect(sidebar.getByRole("link", { name: "Luma" })).toHaveAttribute("href", "https://luma.com");
+  await expect(sidebar.getByRole("link", { name: "Notion" })).toHaveAttribute("href", "https://www.notion.so");
+  await expect(page.getByRole("link", { name: "Growth-Circuit/newsletter-events" })).toHaveAttribute(
+    "href",
+    "https://github.com/Growth-Circuit/newsletter-events",
+  );
+
+  for (const file of ["hero.png", ...images.map(([file]) => file)]) {
+    const image = await request.get(`${newsletterPath}/img/${file}`);
+    expect(image.status(), file).toBe(200);
+    expect(image.headers()["content-type"], file).toContain("image/png");
+  }
 });
 
 test("the post renders the byline, formatting, and structured data", async ({ page }) => {
@@ -401,6 +482,8 @@ test("the blog feed and sitemap include the post", async ({ request }) => {
   expect(rss).toContain("<rss");
   expect(rss).toContain(title);
   expect(rss).toContain(postPath);
+  expect(rss).toContain("How we write the weekly NYC marketing events newsletter");
+  expect(rss).toContain("/blog/how-our-weekly-newsletter-system-works");
   expect(rss).toContain("Show &amp; Tell: LinkedIn Job Roundups, Website Visitor Outreach and an AI Content Editor");
   expect(rss).toContain("/blog/show-and-tell-job-roundups-visitor-outreach-ai-editing");
   expect(rss).toContain("Nick Lafferty");
@@ -418,6 +501,7 @@ test("the blog feed and sitemap include the post", async ({ request }) => {
     combined += await child.text();
   }
   expect(combined).toContain("/blog/how-we-run-growth-circuit-with-grok-bot");
+  expect(combined).toContain("/blog/how-our-weekly-newsletter-system-works");
   expect(combined).toContain("/blog/show-and-tell-proactive-agents");
   expect(combined).toContain("/blog/show-and-tell-job-roundups-visitor-outreach-ai-editing");
   expect(combined).toMatch(/\/blog\/?(<\/loc>)/);
