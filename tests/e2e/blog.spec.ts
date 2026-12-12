@@ -205,10 +205,11 @@ test("the weekly newsletter system post renders its images, tools, and byline", 
   await expect(sidebar.getByRole("link", { name: "Loops" })).toHaveAttribute("href", "https://loops.so");
   await expect(sidebar.getByRole("link", { name: "Luma" })).toHaveAttribute("href", "https://luma.com");
   await expect(sidebar.getByRole("link", { name: "Notion" })).toHaveAttribute("href", "https://www.notion.so");
-  await expect(page.getByRole("link", { name: "Growth-Circuit/newsletter-events" })).toHaveAttribute(
-    "href",
-    "https://github.com/Growth-Circuit/newsletter-events",
+  await expect(page.getByRole("heading", { level: 2, name: "Building one for your own city" })).toBeVisible();
+  await expect(page.locator(".blog-post-body")).toContainText(
+    "The pattern itself is simple enough to recreate for any city or niche",
   );
+  await expect(page.getByRole("link", { name: "Growth-Circuit/newsletter-events" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "growthcircuit.club/newsletter" })).toHaveAttribute(
     "href",
     "https://growthcircuit.club/newsletter",

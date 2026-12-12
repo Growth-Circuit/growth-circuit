@@ -119,10 +119,10 @@ I still read every line before it goes out, check dates and links, go through th
 
 That's the trade I want. Spending 15 minutes reviewing 14 solid events and a short maybe list beats clicking through 892 browser tabs.
 
-## Try it for your own city
+## Building one for your own city
 
-The whole setup is on GitHub at [Growth-Circuit/newsletter-events](https://github.com/Growth-Circuit/newsletter-events), including the Python rules, the Jev rubric, our thresholds, and the weekly decision logs. Add your own TypeSafe API key as an environment variable and point it at whatever city and audience you care about.
+The pattern itself is simple enough to recreate for any city or niche: crawl the local Luma calendars, run a short list of hard Python rules first, score the rest with Jev against a rubric for your audience, and review the short list by hand.
 
-If you set this up for another city, reply to any issue and send it over. I'd love to see it.
+If you set up something similar for another city, reply to any issue and send it over. I'd love to see it.
 
 Nick
