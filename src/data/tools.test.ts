@@ -17,6 +17,8 @@ describe("blog tool icons", () => {
 
   it("looks up a tool by slug and reports unknown slugs", () => {
     expect(toolBySlug("notion")?.name).toBe("Notion");
+    expect(toolBySlug("loops")).toMatchObject({ name: "Loops", url: "https://loops.so", icon: "/tool-icons/loops.svg" });
+    expect(toolBySlug("luma")).toMatchObject({ name: "Luma", url: "https://luma.com", icon: "/tool-icons/luma.png" });
     expect(toolBySlug("not-a-tool")).toBeNull();
     expect(unknownToolSlugs(["notion", "not-a-tool", "claude"])).toEqual(["not-a-tool"]);
     expect(unknownToolSlugs(["notion", "claude"])).toEqual([]);
