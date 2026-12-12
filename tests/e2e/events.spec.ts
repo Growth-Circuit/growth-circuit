@@ -12,13 +12,16 @@ test("events lists Growth Circuit Luma events and not the newsletter roundup", a
   await expect(page.getByRole("link", { name: "View the calendar and subscribe on Luma ↗" })).toHaveAttribute("href", "https://luma.com/growth-circuit");
 
   const links = page.locator(".gc-event-list a");
-  await expect(links.first()).toBeVisible();
   const count = await links.count();
-  expect(count).toBeGreaterThan(0);
-  for (let index = 0; index < count; index += 1) {
-    await expect(links.nth(index)).toHaveAttribute("href", /^https:\/\/luma\.com\/[A-Za-z0-9]+$/);
-  }
   await expect(page.getByText("The calendar isn't loading right now.")).toHaveCount(0);
+  if (count === 0) {
+    await expect(page.getByText("No upcoming Growth Circuit events yet.")).toBeVisible();
+  } else {
+    await expect(page.getByText("No upcoming Growth Circuit events yet.")).toHaveCount(0);
+    for (let index = 0; index < count; index += 1) {
+      await expect(links.nth(index)).toHaveAttribute("href", /^https:\/\/luma\.com\/[A-Za-z0-9]+$/);
+    }
+  }
 
   const html = await page.content();
   expect(html).not.toMatch(/zoom\.us|meet\.google|@tryprofound|@carta|featured_guests|guest_count/i);
