@@ -152,7 +152,7 @@ test("the weekly newsletter system post renders its images, tools, and byline", 
   await expect(page).toHaveTitle(`${newsletterTitle} | Growth Circuit`);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "Every week about 560 marketers get our short list of NYC marketing events. Here's how we crawl roughly 900 listings, run them through our Jev classifier, and turn them into 12 events worth going to.",
+    "Every week about 560 marketers get our short list of NYC marketing events. Here's how we pull roughly 900 listings, score them with Jev, and narrow them down to 12.",
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",

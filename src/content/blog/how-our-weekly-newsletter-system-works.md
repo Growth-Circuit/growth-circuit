@@ -1,6 +1,6 @@
 ---
 title: "How we write the weekly NYC marketing events newsletter"
-description: "Every week about 560 marketers get our short list of NYC marketing events. Here's how we crawl roughly 900 listings, run them through our Jev classifier, and turn them into 12 events worth going to."
+description: "Every week about 560 marketers get our short list of NYC marketing events. Here's how we pull roughly 900 listings, score them with Jev, and narrow them down to 12."
 publishDate: 2026-12-14
 updatedDate: 2026-12-14
 authors: [nick]
@@ -11,129 +11,116 @@ heroImageAlt: "Title card reading How we write the weekly NYC marketing events n
 tools: [grok-bot, jev, notion, loops, luma]
 ---
 
-Every week Lucy and I send a short email with the NYC marketing events actually worth going to.
+Every week Lucy and I send a short email to around 560 marketers with the NYC events worth going to. The email itself is only a dozen links and a few quick notes, so almost all of the work is filtering. For our Dec 14 issue we started with 892 listings and scheduled 12.
 
-From the outside it looks super simple. A dozen links, a few short notes, hit send. In reality, 95% of the job is throwing stuff out.
+Here's how we put it together each week, what we let code handle, and what I still review myself.
 
-Our Dec 14 issue started with **892 events**. The email we scheduled has **12**. Here's the exact system we use to write it every week, what we let a machine handle, and what I still read myself.
+## Where the events come from
 
-## Where we pull the events from
+Most good marketing events in NYC end up on Luma, so that's where we start. Every Friday a script crawls 2,380 Luma calendars (hosts, communities, brands, and venues) and grabs everything upcoming. For Dec 14 that came to 2,439 raw listings, compared to 3,339 the week before.
 
-Almost every good marketing event in NYC lives on Luma, so we start there. Every Friday a script crawls **2,380 Luma calendars** (hosts, communities, brands, venues) and pulls everything upcoming. For Dec 14 that was 2,439 raw events. The week before, 3,339.
-
-Then we layer in the stuff those calendars miss:
+To catch what those calendars miss, we pull in a few more sources:
 
 - The Luma NYC discover feed (57 events on Dec 14, 81 on Dec 7)
 - Partiful's NYC explore page (135 and 152)
-- A handful of hub calendars we watch closely: Luma NYC, GenAI NY, Girls in Growth, and our own Growth Circuit calendar
-- Anything people send me directly or drop on my calendar
+- A few hub calendars we watch closely: Luma NYC, GenAI NY, Girls in Growth, and our own Growth Circuit calendar
+- Anything people send me directly or put on my calendar
 
-We filter down to NYC plus online events over the next five weeks (that's why every issue has a **Coming up** section) and de-dupe the list.
-
-For Dec 14, that left **892 candidates**. Dec 7 was **1,190**. Nobody on earth should be opening 892 Luma tabs on a Sunday afternoon, least of all me.
+From there we filter down to NYC and online events happening over the next five weeks (which feeds the "Coming up" section of the email) and dedupe the list. On Dec 14 that left 892 candidates, and on Dec 7 it was 1,190. Opening 892 Luma tabs on a Sunday afternoon isn't happening, so we filter them in two passes.
 
 ![Funnel diagram from 892 events down to 859 skips, 19 for review and 14 includes](/blog/how-our-weekly-newsletter-system-works/img/jev-filter-funnel.png)
 
-## Step one: dumb hard rules first
+## First pass: simple Python rules
 
-Before any AI touches the list, plain Python handles the obvious yeses and nos:
+Before any model sees the list, a plain Python script handles the obvious calls:
 
 - Skip anything outside NYC (Jersey City, Hoboken, Stamford, etc.)
-- Skip Climate Week and climate-first events
-- Skip hard tech (robotics, quantum, Kubernetes, chips, biotech)
-- Always include our own stuff (Growth Circuit, Marketing Engineer Meetup)
-- Only show Good Friends Run Club for the next upcoming Friday
+- Skip Climate Week and climate-focused events
+- Skip hard tech like robotics, quantum, Kubernetes, chips, and biotech
+- Always include our own events (Growth Circuit, Marketing Engineer Meetup)
+- Only include Good Friends Run Club for the upcoming Friday
 - Always include Ramp events
 
-On Dec 14, those rules knocked out 25 events before a single model call: a Blind Dinner Date in Jersey City, an RL Meetup, a Climate Cafe in Brooklyn, a Kubernetes meetup.
+On Dec 14 those rules cut 25 events right away, including a Blind Dinner Date in Jersey City, an RL Meetup, a Climate Cafe in Brooklyn, and a Kubernetes meetup.
 
-Are these rules blunt? Yep. On Dec 14 the "climate" rule accidentally caught a founders coworking day, and the "infrastructure" rule caught a women's longevity event about care infrastructure. On Dec 7 the Ramp rule let in two Ramp events about raising capital and breaking into Ramp as a PM, which aren't really for marketers.
+The rules are pretty blunt, so they occasionally misfire. On Dec 14 the "climate" rule caught a founders coworking day, and the "infrastructure" rule caught a women's longevity event about care infrastructure. The week before, the Ramp rule let through two Ramp events about raising capital and breaking into Ramp as a PM, which aren't really for marketers. That's fine with me because keyword rules are easy to debug, and the next pass catches almost everything that slips through.
 
-I don't mind. Dumb rules are super easy to debug, and stage two cleans up almost everything that slips through.
+## Second pass: scoring with Jev
 
-## Step two: Jev scores the judgment calls
+Everything that gets past the first pass (867 events on Dec 14) goes to Jev, TypeSafe's classifier.
 
-Everything that survives stage one (867 events on Dec 14) goes to **Jev**, the classifier from TypeSafe.
+Jev scores each event on a 5-point scale across four questions:
 
-For each event, Jev scores four things on a five-point scale:
+- How relevant is the host company to marketers?
+- How strong are the speakers?
+- Is the location convenient for someone in NYC?
+- How much is this actually built for marketers and GTM folks?
 
-- How relevant is the **host company** to marketers?
-- How strong are the **speakers**?
-- Is the **location** actually easy for someone in NYC?
-- How much is this **built for marketers and GTM folks**?
+It also flags things our readers generally don't want: crypto and finance networking, art or lifestyle parties, nightlife, generic coworking, pitchy sales training, and founder pitch nights.
 
-It also flags stuff our readers don't want: crypto and finance networking, art/lifestyle parties, nightlife, generic coworking, pitchy sales training, and founder pitch nights.
+Jev only outputs scores. Our own code makes the include or skip call using thresholds I can easily read and adjust:
 
-Here's the part I like most: Jev only scores. Our code makes the actual include/skip call using plain thresholds I can read and tweak anytime:
-
-- Composite score is 45% audience, 20% host, 20% location, 15% speakers
-- Auto-include at 0.62+ as long as audience is at least 0.6
+- The composite score is 45% audience, 20% host, 20% location, and 15% speakers
+- Auto-include at 0.62 or higher, as long as the audience score is at least 0.6
 - Auto-skip below 0.5, or whenever the audience clearly isn't marketers
-- Online events have a higher bar (there are way too many webinars)
-- Anything close to the line with low confidence goes to a **review pile** for me
+- Higher bar for online events, since there are way too many webinars
+- Anything borderline with low confidence goes into a review pile for me
 
 ![Terminal style table of real classifier output showing include, review and skip decisions with reasons](/blog/how-our-weekly-newsletter-system-works/img/jev-classifier-output.png)
 
-Those are real rows straight from our Dec 14 run. A few good ones:
+Those rows are straight from the Dec 14 run. A few examples of how it plays out:
 
-- **Slack AMA: The Superpath Team** hit 0.824 and went straight in. Superpath is a host marketers actually know.
-- **Clay in NYC: Mad Skills** went to review. Host score was 0.93, audience was 0.58 (just shy of the 0.6 floor), so it landed on my yes/no list.
-- **Roar: Creator Growth Training** scored 0.732 overall and still got skipped because Jev tagged it as pitchy sales training (0.8).
-- **New Year's Eve at Standard Biergarten** scored 0.206. No shock there.
+- **Slack AMA: The Superpath Team** scored 0.824 and went straight in. Superpath is a host marketers actually know.
+- **Clay in NYC: Mad Skills** went to the review pile. The host score was 0.93, but audience came in at 0.58 (just under the 0.6 floor), so it landed on my list to check.
+- **Roar: Creator Growth Training** scored 0.732 overall and still got skipped because Jev flagged it as pitchy sales training (0.8).
+- **New Year's Eve at Standard Biergarten** scored 0.206 and got tossed.
 
-Out of 892 events on Dec 14, we ended up with **14 includes, 19 for review, and 859 skips**. Roughly 1.6% in, 2.1% for me to eyeball, and 96% tossed. Eleven of the 14 includes were online, which makes sense for a quiet holiday week.
+Out of 892 events on Dec 14, we ended up with 14 includes, 19 for review, and 859 skips (about 96% cut). Eleven of the 14 includes were online, which tracks for a slow holiday week. The whole run took 867 model calls, roughly 1.4M input tokens and 180K output tokens, so it's cheap to run.
 
-And it's cheap to run: 867 model calls, ~1.4M input tokens, ~180K output tokens.
+## The review pile
 
-## Why the review pile is the best part
+The classifier gets things wrong sometimes, which is fine as long as I can see why.
 
-Jev isn't always right, and I don't want it pretending to be.
+When we back-tested Jev on Dec 7 against 26 events I had picked myself, it agreed on 13, put 5 in review, and skipped 8. A few of those skips made sense (a happy hour and a gallery party), and a few I overruled. The bigger win was that it surfaced 20 events I had missed completely, several of which went into the email: Desis Who Listen, a ChatGPT ads webinar, Tactical Growth, and The 2027 AI Playbook.
 
-When we first back-tested it on Dec 7 against 26 events I'd picked by hand, Jev agreed on 13, put 5 in review, and skipped 8. Some of those skips were totally fair (a happy hour, a gallery party). Some I overruled.
+Something similar happened on Dec 14. Jev skipped the York Effect + All Things Advertising ugly sweater party as nightlife (0.73, just below our 0.75 override threshold). That's a good ad industry crowd, so I added it back.
 
-More importantly, it found **20 events I had missed completely**. A bunch of them made the final email: Desis Who Listen, a ChatGPT ads webinar, Tactical Growth, and The 2027 AI Playbook.
+Jev never writes to Loops or Notion. It just outputs a decisions file with a short plain-English reason next to every event. I scan the includes, go through the review list, and then we draft the email.
 
-Same thing on Dec 14. Jev skipped the York Effect + All Things Advertising ugly sweater party as nightlife (0.73, just under the 0.75 override). That's a great ad industry crowd, so I put it back in.
+## Writing and staging the draft
 
-The classifier never touches Loops or Notion. It just spits out a decisions file with a plain-English reason next to every event. I scan the includes, say yes or no on the review pile, and then we write the draft.
-
-## How we write and stage the draft
-
-We keep the format tight and consistent every week: **NYC Events This Week**, **Coming up**, one thing I read, sign off `Nick`. Date and time first, event name bolded and linked, then neighborhood (or online) and whether it's free, paid, or approval-only.
+We use the same format every week: NYC Events This Week, Coming up, one thing I read, and sign off `Nick`. Each listing has the date and time first, the event name bolded and linked, the neighborhood (or online), and whether it's free, paid, or approval-only.
 
 ![Loops campaign editor showing the staged newsletter draft](/blog/how-our-weekly-newsletter-system-works/img/loops-draft.png)
 
-Once the copy is written, we stage it in two places:
+Once the draft is written, it gets staged in two places: a Draft campaign in Loops (subject `NYC marketing events this week`, sent to all contacts) and a row in our Notion tracker so we can see where the issue stands.
 
-- A **Draft** campaign in **Loops** (subject: `NYC marketing events this week`, audience: all contacts)
-- A row in our **Notion** newsletter tracker so we can see status at a glance
+It always stays in Draft until I review it. I read every line, add a quick note at the top if we have news to share, and either send or schedule it myself.
 
-Hard rule: it always stays a Draft until I sign off. I read every line, make tweaks (like adding a quick blurb up top when we have news), and either hit send or schedule it. Nothing goes out to ~560 people without my eyes on it.
+## What happens after we send
 
-## What happens after we hit send
+A bunch of cleanup steps run automatically once an issue goes out:
 
-This used to be an annoying Monday chore list. Now it runs automatically after every issue goes out:
-
-1. **Web archive.** We turn the email into a public page at `growthcircuit.club/newsletter` with the date in the title (way better to share than a raw email link).
-2. **X thread.** We queue a thread of the week's events (including the Coming up ones) in Buffer. Dec 7 was 15 posts.
-3. **Notion.** The issue row flips to Sent with the date and live archive link.
-4. **Loops cleanup.** We drop `DRAFT` from the campaign name.
-5. **Welcome email sync.** New subscribers get the latest issue in their welcome email, so we pause the Loops welcome workflow, swap in the new issue, verify it, and turn it back on.
+- The email gets published as a public archive page at `growthcircuit.club/newsletter` with the date in the title, which is much easier to share than a forwarded email.
+- An X thread of the week's events (including the Coming up section) gets queued in Buffer. The Dec 7 thread was 15 posts.
+- The Notion tracker row flips to Sent with the send date and archive link.
+- `DRAFT` gets removed from the Loops campaign name.
+- Because new subscribers get the latest issue in their welcome email, we pause the Loops welcome workflow, swap in the new issue, double-check it, and turn the workflow back on.
 
 ![The live archive page for the Dec 7 issue on growthcircuit.club](/blog/how-our-weekly-newsletter-system-works/img/archive-page.png)
 
-We sent the Dec 7 issue to 547 people, and we're up to ~560 subscribers now.
+The Dec 7 issue went out to 547 people, and we're at around 560 subscribers now.
 
-## What still needs me
+## What I still do by hand
 
-Honestly, a lot. I still read every single line, sanity-check dates and links, make the calls on the review pile, and pick the best thing I read that week. Every week there's at least one obvious call a machine misses until a human looks at it.
+I still read every line before it goes out, check dates and links, go through the review pile, and pick whatever I read that week. Every issue has at least one obvious call the classifier misses until I look at it.
 
-And I'm totally fine with that. I'm not trying to remove myself from the newsletter. I just want to spend 15 minutes looking at 14 great events and a short yes/no list instead of drowning in 892 browser tabs.
+That's the trade I want. Spending 15 minutes reviewing 14 solid events and a short maybe list beats clicking through 892 browser tabs.
 
-## Steal it
+## Try it for your own city
 
-We put the classifier up on GitHub at [Growth-Circuit/newsletter-events](https://github.com/Growth-Circuit/newsletter-events). The hard rules, the Jev rubric, the thresholds, and our weekly decision logs are all in there. Drop in your own TypeSafe API key as an environment variable (don't commit it!) and point it at your own city and audience.
+The whole setup is on GitHub at [Growth-Circuit/newsletter-events](https://github.com/Growth-Circuit/newsletter-events), including the Python rules, the Jev rubric, our thresholds, and the weekly decision logs. Add your own TypeSafe API key as an environment variable and point it at whatever city and audience you care about.
 
-If you spin this up for another city, hit reply on any issue and show me. Would love to see it :)
+If you set this up for another city, reply to any issue and send it over. I'd love to see it.
 
 Nick
