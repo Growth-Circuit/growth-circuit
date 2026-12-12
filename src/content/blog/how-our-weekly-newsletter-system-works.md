@@ -15,6 +15,8 @@ Every week Lucy and I send a short email to around 560 marketers with the NYC ev
 
 Here's how we put it together each week, what we let code handle, and what I still review myself.
 
+![End-to-end flow of the weekly Growth Circuit newsletter pipeline from Luma crawl and Jev scoring to Loops send and post-send automation](/blog/how-our-weekly-newsletter-system-works/img/newsletter-flow-diagram.png)
+
 ## Where the events come from
 
 Most good marketing events in NYC end up on Luma, so that's where we start. Every Friday a script crawls 2,380 Luma calendars (hosts, communities, brands, and venues) and grabs everything upcoming. For Dec 14 that came to 2,439 raw listings, compared to 3,339 the week before.
@@ -101,7 +103,7 @@ It always stays in Draft until I review it. I read every line, add a quick note 
 
 A bunch of cleanup steps run automatically once an issue goes out:
 
-- The email gets published as a public archive page at `growthcircuit.club/newsletter` with the date in the title, which is much easier to share than a forwarded email.
+- The email gets published as a public archive page at [growthcircuit.club/newsletter](https://growthcircuit.club/newsletter) with the date in the title, which is much easier to share than a forwarded email.
 - An X thread of the week's events (including the Coming up section) gets queued in Buffer. The Dec 7 thread was 15 posts.
 - The Notion tracker row flips to Sent with the send date and archive link.
 - `DRAFT` gets removed from the Loops campaign name.
@@ -109,7 +111,7 @@ A bunch of cleanup steps run automatically once an issue goes out:
 
 ![The live archive page for the Dec 7 issue on growthcircuit.club](/blog/how-our-weekly-newsletter-system-works/img/archive-page.png)
 
-The Dec 7 issue went out to 547 people, and we're at around 560 subscribers now.
+[The Dec 7 issue](https://growthcircuit.club/newsletter/2026-12-07/) went out to 547 people, and we're at around 560 subscribers now.
 
 ## What I still do by hand
 

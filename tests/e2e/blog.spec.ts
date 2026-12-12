@@ -175,6 +175,7 @@ test("the weekly newsletter system post renders its images, tools, and byline", 
   );
 
   const images = [
+    ["newsletter-flow-diagram.png", "End-to-end flow of the weekly Growth Circuit newsletter pipeline from Luma crawl and Jev scoring to Loops send and post-send automation", "1600", "900"],
     ["jev-filter-funnel.png", "Funnel diagram from 892 events down to 859 skips, 19 for review and 14 includes", "1500", "690"],
     ["jev-classifier-output.png", "Terminal style table of real classifier output showing include, review and skip decisions with reasons", "1500", "640"],
     ["loops-draft.png", "Loops campaign editor showing the staged newsletter draft", "1440", "1072"],
@@ -207,6 +208,14 @@ test("the weekly newsletter system post renders its images, tools, and byline", 
   await expect(page.getByRole("link", { name: "Growth-Circuit/newsletter-events" })).toHaveAttribute(
     "href",
     "https://github.com/Growth-Circuit/newsletter-events",
+  );
+  await expect(page.getByRole("link", { name: "growthcircuit.club/newsletter" })).toHaveAttribute(
+    "href",
+    "https://growthcircuit.club/newsletter",
+  );
+  await expect(page.getByRole("link", { name: "The Dec 7 issue" })).toHaveAttribute(
+    "href",
+    "https://growthcircuit.club/newsletter/2026-12-07/",
   );
 
   for (const file of ["hero.png", ...images.map(([file]) => file)]) {
