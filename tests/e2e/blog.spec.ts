@@ -101,7 +101,7 @@ test("the blog features the newest post when it is marked featured", async ({ pa
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Community notes.");
   await expect(page.locator(".gc-nav").getByRole("link", { name: "Blog", exact: true })).toHaveAttribute("href", "/blog");
 
-  const newsletterTitle = "How we write the weekly NYC marketing events newsletter";
+  const newsletterTitle = "How we use Jev to quickly source events for our NYC marketing events newsletter";
   const featured = page.getByRole("region", { name: "Featured post" });
   await expect(featured).toBeVisible();
   await expect(featured.getByRole("heading", { name: newsletterTitle })).toBeVisible();
@@ -145,14 +145,14 @@ test("the blog features the newest post when it is marked featured", async ({ pa
 
 test("the weekly newsletter system post renders its images, tools, and byline", async ({ page, request }) => {
   const newsletterPath = "/blog/how-our-weekly-newsletter-system-works";
-  const newsletterTitle = "How we write the weekly NYC marketing events newsletter";
+  const newsletterTitle = "How we use Jev to quickly source events for our NYC marketing events newsletter";
   const response = await page.goto(newsletterPath);
 
   expect(response?.ok()).toBe(true);
   await expect(page).toHaveTitle(`${newsletterTitle} | Growth Circuit`);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "Every week about 560 marketers get our short list of NYC marketing events. Here's how we pull roughly 900 listings, score them with Jev, and narrow them down to 12.",
+    "Every week hundreds of marketers get a list of the best NYC marketing events. Here's how we pull roughly 900 listings, score them with Jev, and narrow them down to 12.",
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
@@ -492,7 +492,7 @@ test("the blog feed and sitemap include the post", async ({ request }) => {
   expect(rss).toContain("<rss");
   expect(rss).toContain(title);
   expect(rss).toContain(postPath);
-  expect(rss).toContain("How we write the weekly NYC marketing events newsletter");
+  expect(rss).toContain("How we use Jev to quickly source events for our NYC marketing events newsletter");
   expect(rss).toContain("/blog/how-our-weekly-newsletter-system-works");
   expect(rss).toContain("Show &amp; Tell: LinkedIn Job Roundups, Website Visitor Outreach and an AI Content Editor");
   expect(rss).toContain("/blog/show-and-tell-job-roundups-visitor-outreach-ai-editing");

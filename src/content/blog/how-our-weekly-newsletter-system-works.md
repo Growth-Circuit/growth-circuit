@@ -1,6 +1,6 @@
 ---
-title: "How we write the weekly NYC marketing events newsletter"
-description: "Every week about 560 marketers get our short list of NYC marketing events. Here's how we pull roughly 900 listings, score them with Jev, and narrow them down to 12."
+title: "How we use Jev to quickly source events for our NYC marketing events newsletter"
+description: "Every week hundreds of marketers get a list of the best NYC marketing events. Here's how we pull roughly 900 listings, score them with Jev, and narrow them down to 12."
 publishDate: 2026-12-14
 updatedDate: 2026-12-14
 authors: [nick]
@@ -11,21 +11,21 @@ heroImageAlt: "Title card reading How we write the weekly NYC marketing events n
 tools: [grok-bot, jev, notion, loops, luma]
 ---
 
-Every week Lucy and I send a short email to around 560 marketers with the NYC events worth going to. The email itself is only a dozen links and a few quick notes, so almost all of the work is filtering. For our Dec 14 issue we started with 892 listings and scheduled 12.
+Every week Lucy and I send a short email to hundreds of marketers with the NYC events worth going to. The email itself is only a dozen links, ~6 events worth going to this week and ~6 next week, plus the best thing I read this week. Almost all of the work compiling the newsletter is filtering. There are thousands of events in NYC every week so the real job is filtering them down to a handful to include in the newsletter.
 
-Here's how we put it together each week, what we let code handle, and what I still review myself.
+This would take ages to do manually, but with decision models like [Jev](https://typesafe.ai/) they can be done quickly and for literal pennies.
 
 ![End-to-end flow of the weekly Growth Circuit newsletter pipeline from Luma crawl and Jev scoring to Loops send and post-send automation](/blog/how-our-weekly-newsletter-system-works/img/newsletter-flow-diagram.png)
 
 ## Where the events come from
 
-Most good marketing events in NYC end up on Luma, so that's where we start. Every Friday a script crawls 2,380 Luma calendars (hosts, communities, brands, and venues) and grabs everything upcoming. For Dec 14 that came to 2,439 raw listings, compared to 3,339 the week before.
+Most good marketing events in NYC end up on Luma, so that's where we start. Every Friday a script crawls 2,380 Luma calendars (hosts, communities, brands, and venues) and grabs everything upcoming. For Dec 14 that came to 2,439 raw listings, a truly inhuman task.
 
-To catch what those calendars miss, we pull in a few more sources:
+I also pull in a few other sources I hand-selected:
 
 - The Luma NYC discover feed (57 events on Dec 14, 81 on Dec 7)
 - Partiful's NYC explore page (135 and 152)
-- A few hub calendars we watch closely: Luma NYC, GenAI NY, Girls in Growth, and our own Growth Circuit calendar
+- I also curated a specific list of calendars I watch because I know they throw high quality events: GenAI NY, Girls in Growth, and our own Growth Circuit calendar
 - Anything people send me directly or put on my calendar
 
 From there we filter down to NYC and online events happening over the next five weeks (which feeds the "Coming up" section of the email) and dedupe the list. On Dec 14 that left 892 candidates, and on Dec 7 it was 1,190. Opening 892 Luma tabs on a Sunday afternoon isn't happening, so we filter them in two passes.
@@ -34,16 +34,15 @@ From there we filter down to NYC and online events happening over the next five 
 
 ## First pass: simple Python rules
 
-Before any model sees the list, a plain Python script handles the obvious calls:
+Before any model sees the list, a plain Python script handles the easy stuff:
 
 - Skip anything outside NYC (Jersey City, Hoboken, Stamford, etc.)
-- Skip Climate Week and climate-focused events
+- Skip Climate Week and climate-focused events (this came out of a rule I created)
 - Skip hard tech like robotics, quantum, Kubernetes, chips, and biotech
 - Always include our own events (Growth Circuit, Marketing Engineer Meetup)
-- Only include Good Friends Run Club for the upcoming Friday
-- Always include Ramp events
+- Always include Ramp events 🐐
 
-On Dec 14 those rules cut 25 events right away, including a Blind Dinner Date in Jersey City, an RL Meetup, a Climate Cafe in Brooklyn, and a Kubernetes meetup.
+On Dec 14th those rules cut 25 events right away, including a Blind Dinner Date in Jersey City, an RL Meetup, a Climate Cafe in Brooklyn, and a Kubernetes meetup.
 
 The rules are pretty blunt, so they occasionally misfire. On Dec 14 the "climate" rule caught a founders coworking day, and the "infrastructure" rule caught a women's longevity event about care infrastructure. The week before, the Ramp rule let through two Ramp events about raising capital and breaking into Ramp as a PM, which aren't really for marketers. That's fine with me because keyword rules are easy to debug, and the next pass catches almost everything that slips through.
 
@@ -113,16 +112,14 @@ A bunch of cleanup steps run automatically once an issue goes out:
 
 [The Dec 7 issue](https://growthcircuit.club/newsletter/2026-12-07/) went out to 547 people, and we're at around 560 subscribers now.
 
-## What I still do by hand
+## I review every draft before it goes out
 
-I still read every line before it goes out, check dates and links, go through the review pile, and pick whatever I read that week. Every issue has at least one obvious call the classifier misses until I look at it.
-
-That's the trade I want. Spending 15 minutes reviewing 14 solid events and a short maybe list beats clicking through 892 browser tabs.
+I still read every line before it goes out, check dates and links, go through the review pile, and pick whatever I read that week. I want to make sure this is something I would read and get value from, and I also write a quick blurb at the top with a summary or a callout for one or two events not to miss.
 
 ## Building one for your own city
 
 The pattern itself is simple enough to recreate for any city or niche: crawl the local Luma calendars, run a short list of hard Python rules first, score the rest with Jev against a rubric for your audience, and review the short list by hand.
 
-If you set up something similar for another city, reply to any issue and send it over. I'd love to see it.
+If you set up something similar for another city, reply to any issue and send it over. I'd love to see it :)
 
 Nick
