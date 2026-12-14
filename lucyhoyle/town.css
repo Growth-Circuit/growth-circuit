@@ -295,6 +295,12 @@ figcaption { font-size: 13px }
   .route small { max-width: 36%; font-size: 12px }
   .route img { width: 32px }
 }
+@media (max-height: 740px) {
+  .banner { height: 16dvh }
+  .eyebrow { margin-top: .6em }
+  article p { margin: .7em 0 }
+  .action { margin-top: .9em }
+}
 @media (max-height: 550px) {
   header { top: 3% }
   header p,header:lang(fr) p { font-size: 12px }
