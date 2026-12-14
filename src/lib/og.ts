@@ -80,6 +80,7 @@ export interface OgSources {
     category?: string;
     heroImage?: string;
     heroImageAlt?: string;
+    showHeroInOg?: boolean;
   }>;
   members: Array<{ github: string; name: string; bio: string }>;
   models: Array<{ modelSlug: string; model: string; verdict?: string; ship: number; skip: number }>;
@@ -195,7 +196,7 @@ export function buildOgCards(sources: OgSources): OgCard[] {
       eyebrow: formatBlogDate(post.publishDate),
       title: post.title,
       description: post.description,
-      visual: post.heroImage && post.heroImageAlt
+      visual: post.showHeroInOg !== false && post.heroImage && post.heroImageAlt
         ? { kind: "hero", src: post.heroImage, alt: post.heroImageAlt }
         : { kind: "rings" },
     })),
