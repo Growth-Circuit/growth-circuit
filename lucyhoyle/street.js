@@ -7,10 +7,10 @@ const landscape = {
   cafe: [89, 79, 89, 37],
 };
 const portrait = {
-  library: [7, 73, 17, 47],
-  theatre: [28, 70, 21, 61],
+  library: [7, 73, 18, 47],
+  theatre: [28, 70, 23, 61],
   about: [52.6, 65, 50, 41],
-  workshop: [74, 70, 79, 61],
+  workshop: [74, 70, 77, 61],
   cafe: [93, 74, 83, 47],
 };
 
@@ -37,10 +37,23 @@ export function street(visit) {
 
   function draw() {
     const p = progress();
-    const zoom = 1 + p * (tall.matches ? 1.6 : 1.32);
+    const zoom = 1 + p * (tall.matches ? 1.08 : .91);
     main.style.setProperty("--zoom", zoom);
     main.style.setProperty("--fade", Math.max(0, 1 - p*4));
     main.style.setProperty("--depth", `${p*10}px`);
+    // Keep signs inside the viewport until their storefronts pass the camera.
+    for (const door of doors.children) {
+      const [x, , sx] = (tall.matches ? portrait : landscape)[door.id];
+      const center = 51.5 + (sx - 51.5) * zoom;
+      const entrance = 51.5 + (x - 51.5) * zoom;
+      const edge = door.offsetWidth / innerWidth * 50 * zoom;
+      const past = entrance < -edge || entrance > 100 + edge;
+      door.inert = past;
+      door.classList.toggle("passed", past);
+      const inset = door.lastElementChild.offsetWidth / innerWidth * 50 + 2;
+      const position = Math.max(inset, Math.min(center, 100-inset));
+      door.style.setProperty("--shift", `${(position-center)/zoom}vw`);
+    }
     walk.classList.toggle("return", p > .96);
     if (!entering) {
       visitor.style.left = `${50+p*1.5}%`;
@@ -58,6 +71,7 @@ export function street(visit) {
   function reset() {
     clearTimeout(arrival);
     entering = null;
+    main.inert = false;
     main.classList.remove("entering");
     visitor.classList.remove("walking");
     draw();
@@ -67,17 +81,19 @@ export function street(visit) {
     if (entering) return;
     const door = document.getElementById(id);
     // Map shortcuts can target a doorway already outside the zoomed viewport.
-    let rect = door.getBoundingClientRect();
-    if (rect.left < 0 || rect.left > innerWidth) {
+    const target = door.querySelector(".target");
+    let rect = target.getBoundingClientRect();
+    if (rect.right < 0 || rect.left > innerWidth) {
       window.scrollTo(0, 0);
       draw();
-      rect = door.getBoundingClientRect();
+      rect = target.getBoundingClientRect();
     }
     entering = id;
     clearTimeout(stop);
-    const x = rect.left / innerWidth * 100;
-    const y = rect.top / innerHeight * 100;
-    main.style.setProperty("--destination", `${x}% ${y-8}%`);
+    const x = Math.max(4, Math.min(96, (rect.left + rect.width / 2) / innerWidth * 100));
+    const y = rect.bottom / innerHeight * 100;
+    main.style.setProperty("--pan", `${(51.5-x)*.55}% ${(tall.matches ? 64-y : 59-y)*.55}%`);
+    main.inert = true;
     main.classList.add("entering");
     visitor.classList.add("walking");
     visitor.style.left = `${x}%`;
@@ -112,5 +128,5 @@ export function street(visit) {
     top: progress() > .96 ? 0 : scrollY + innerHeight * .72,
     behavior: reduced.matches ? "instant" : "smooth",
   });
-  return {enter, reset};
+  return {enter, reset, draw};
 }

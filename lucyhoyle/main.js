@@ -31,6 +31,7 @@ function translate() {
     $(`#${key}`).setAttribute("aria-label", text(key));
     $(`#${key}`).title = text(key);
   }
+  town.draw();
 }
 
 function menu(show) {
@@ -79,11 +80,17 @@ function room(id) {
 function openPanel(id) {
   menu(false);
   panel.className = id;
-  let cleanup, destination;
+  let cleanup;
+  function close(destination) {
+    dialog.close();
+    cleanup?.();
+    if (rooms[id]) town.reset();
+    if (destination) town.enter(destination);
+  }
   if (id === "edit") {
     cleanup = customise(panel, language, text, value => {
       remember("avatar", value);
-      dialog.close();
+      close();
     });
   } else if (id === "map") {
     panel.innerHTML = `<h2 id="title">${text("map")}</h2>
@@ -94,8 +101,7 @@ function openPanel(id) {
           <span aria-hidden="true">→</span>
         </button>`).join("")}`;
     panel.querySelectorAll(".route").forEach(button => button.onclick = () => {
-      destination = button.dataset.room;
-      dialog.close();
+      close(button.dataset.room);
     });
   } else if (id === "help") {
     panel.innerHTML = `<h2 id="title">${text("welcome")}</h2>
@@ -107,20 +113,20 @@ function openPanel(id) {
   } else {
     panel.innerHTML = room(id);
   }
-  if (id !== "edit" && id !== "map") panel.querySelector(".action").onclick = () => dialog.close();
-  dialog.onclose = () => {
-    cleanup?.();
-    if (rooms[id]) town.reset();
-    if (destination) town.enter(destination);
+  if (id !== "edit" && id !== "map") panel.querySelector(".action").onclick = () => close();
+  $("#close").onclick = () => close();
+  dialog.onclick = event => { if (event.target === dialog) close(); };
+  dialog.oncancel = event => {
+    event.preventDefault();
+    close();
   };
   dialog.showModal();
   dialog.scrollTop = 0;
 }
 for (const id of ["map", "edit", "help"]) $(`#${id}`).onclick = () => openPanel(id);
-$("#close").onclick = () => dialog.close();
-dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
 music($("#music"));
 translate();
+document.fonts.ready.then(town.draw);
 
 for (let i = 0; i < 19; i++) {
   const petal = document.createElement("i");

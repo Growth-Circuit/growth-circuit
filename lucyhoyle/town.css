@@ -28,9 +28,9 @@ main { isolation: isolate; background: #f9e3bb }
 .world {
   position: absolute;
   background: url(/art/town.webp) center / 100% 100%;
-  transform-origin: 51.5% 64%;
+  transform-origin: 51.5% 59%;
   transform: scale(var(--zoom));
-  will-change: transform;
+  overflow: clip;
 }
 .horizon {
   position: absolute;
@@ -79,17 +79,22 @@ header p {
 header:lang(fr) p { font-size: clamp(13px, min(1.36vw,2.15vh), 27px) }
 
 /* The small painted markers stay legible as the camera pushes into the street. */
-.door { position: absolute; width: 0; height: 0; white-space: nowrap }
-.target { position: absolute; bottom: 0; width: 16vw; height: 29dvh }
-#theatre .target,#workshop .target { width: 12vw; height: 21dvh }
-#about .target { width: 11vw; height: 22dvh }
+.door {
+  position: absolute; width: 16vw; height: 29dvh; white-space: nowrap;
+  transform: translate(-50%,-100%);
+}
+.target { position: absolute; inset: 0 }
+#theatre,#workshop { width: 12vw; height: 21dvh }
+#about { width: 11vw; height: 22dvh }
+.passed .sign { opacity: 0; pointer-events: none }
 .sign {
   position: absolute; display: flex; align-items: center; gap: .47em;
   padding: .39em .89em .39em .56em;
   background: var(--paper); border: 2px solid var(--line); border-radius: 1.6em;
   box-shadow: inset 0 -3px 0 #efd7b7;
   filter: drop-shadow(0 2px 0 #754833) drop-shadow(0 4px 4px #47231e38);
-  transform: translate(var(--dx),var(--dy)) scale(calc(1 / var(--zoom)));
+  top: 100%;
+  transform: translate(calc(var(--dx) + var(--shift)),calc(var(--dy) - 50%)) scale(calc(1 / var(--zoom)));
   font: 740 clamp(16px,min(1.62vw,2.7vh),31px)/1.2 var(--heading);
   transition: margin .2s, background .2s, opacity .25s;
 }
@@ -100,7 +105,8 @@ header:lang(fr) p { font-size: clamp(13px, min(1.36vw,2.15vh), 27px) }
   border: solid var(--line); border-width: 0 2px 2px 0;
   transform: translateX(-50%) rotate(45deg); border-radius: 0 0 .13em;
 }
-.door:hover .sign, .door:focus-visible .sign { margin-top: -12px; --paper: #fff3c7 }
+.door:hover .sign, .door:focus-visible .sign { margin-top: -6px; --paper: #fff3c7 }
+.door:focus-visible { outline: none }
 .door:focus-visible .sign { outline: 4px solid #146987; outline-offset: 3px }
 .controls,#petals { pointer-events: none }
 .controls > * { position: absolute; pointer-events: auto }
@@ -197,7 +203,7 @@ header:lang(fr) p { font-size: clamp(13px, min(1.36vw,2.15vh), 27px) }
 .entering .world { animation: inside .9s forwards; pointer-events: none }
 .entering .sign,.entering header,.entering .controls,.entering .heart { opacity: 0; pointer-events: none; transition: opacity .25s }
 .entering .controls > * { pointer-events: none }
-@keyframes inside { to { scale: 1.55; transform-origin: var(--destination) } }
+@keyframes inside { to { scale: 1.55; translate: var(--pan) } }
 
 dialog {
   width: min(490px, 92vw); max-width: none; max-height: 90dvh; padding: 0;
@@ -252,7 +258,7 @@ figcaption { font-size: 13px }
   header:lang(fr) p { font-size: 1.75vw }
 }
 @media (max-aspect-ratio: 9/10) {
-  .world { background-image: url(/art/town-tall.webp) }
+  .world { background-image: url(/art/town-tall.webp); transform-origin: 51.5% 64% }
   .horizon {
     left: 33.68%; top: 39.16%; width: 34.72%; height: 18.06%;
     mask-image: url(/art/town-tall-horizon.png);
@@ -266,11 +272,10 @@ figcaption { font-size: 13px }
   header:lang(fr) p { font-size: min(3.5vw,2dvh) }
   .sign { font-size: clamp(13px,3.75vw,22px); padding: .44em .7em; gap: .36em; border-width: 1.6px }
   .sign:lang(fr) { font-size: clamp(12px,3.3vw,20px) }
-  #library .sign:lang(fr) { margin-left: 3vw }
-  #about .target { height: 11dvh }
+  #about { height: 11dvh }
   .visitor { --height: 21dvh }
   .visitor .heart { width: 33% }
-  .target { height: 20dvh; width: 22vw }
+  .door { height: 20dvh; width: 22vw }
   #walk { bottom: 4dvh }
 }
 @media (max-width: 680px), (max-height: 550px) {
