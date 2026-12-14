@@ -29,6 +29,7 @@ test("the sidebar email CTA stays visible through the article on desktop", async
 test("the opening paragraph starts below the hero on every blog post", async ({ page }) => {
   const posts = [
     "/blog/how-our-weekly-newsletter-system-works/",
+    "/blog/how-ai-pilled-marketers-use-ai/",
     "/blog/show-and-tell-job-roundups-visitor-outreach-ai-editing/",
     "/blog/show-and-tell-proactive-agents/",
     "/blog/how-we-run-growth-circuit-with-grok-bot/",
@@ -117,21 +118,28 @@ test("the blog features the newest post when it is marked featured", async ({ pa
   await expect(page.getByText("No posts yet.")).toHaveCount(0);
   await expect(listed.getByRole("heading", { name: newsletterTitle })).toHaveCount(0);
 
+  const aiSurveyTitle = "How AI is splitting marketing into builders and tastemakers";
   const latestShowAndTellTitle = "Show & Tell: LinkedIn Job Roundups, Website Visitor Outreach and an AI Content Editor";
   const showAndTellTitle = "Show & Tell: Proactive Agents, Jev and Agent Marketing";
   const grokBotTitle = "How We Run Growth Circuit With Grok Bot";
 
+  await expect(listed.getByRole("heading", { name: aiSurveyTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: latestShowAndTellTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: showAndTellTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: grokBotTitle })).toBeVisible();
 
-  // Newest remaining first: Nov 13 recap, then Oct 25 Show & Tell, then the Oct 7 Grok Bot post
+  // Newest remaining first: Dec 14 AI survey post, Nov 13 recap, Oct 25 Show & Tell, Oct 7 Grok Bot post
   const cards = listed.locator(".blog-index-card");
-  await expect(cards).toHaveCount(3);
-  await expect(cards.first().getByRole("heading")).toHaveText(latestShowAndTellTitle);
-  await expect(cards.nth(1).getByRole("heading")).toHaveText(showAndTellTitle);
-  await expect(cards.nth(2).getByRole("heading")).toHaveText(grokBotTitle);
+  await expect(cards).toHaveCount(4);
+  await expect(cards.first().getByRole("heading")).toHaveText(aiSurveyTitle);
+  await expect(cards.nth(1).getByRole("heading")).toHaveText(latestShowAndTellTitle);
+  await expect(cards.nth(2).getByRole("heading")).toHaveText(showAndTellTitle);
+  await expect(cards.nth(3).getByRole("heading")).toHaveText(grokBotTitle);
 
+  await expect(listed.getByRole("link", { name: new RegExp(aiSurveyTitle) })).toHaveAttribute(
+    "href",
+    "/blog/how-ai-pilled-marketers-use-ai",
+  );
   await expect(listed.getByRole("link", { name: new RegExp(latestShowAndTellTitle) })).toHaveAttribute(
     "href",
     "/blog/show-and-tell-job-roundups-visitor-outreach-ai-editing",
@@ -141,6 +149,48 @@ test("the blog features the newest post when it is marked featured", async ({ pa
     "/blog/show-and-tell-proactive-agents",
   );
   await expect(listed.getByRole("link", { name: new RegExp(grokBotTitle) })).toHaveAttribute("href", postPath);
+});
+
+test("the AI builders and tastemakers post renders its infographic, charts, quote cards, takeaways, and FAQ", async ({ page, request }) => {
+  const surveyPath = "/blog/how-ai-pilled-marketers-use-ai";
+  const surveyTitle = "How AI is splitting marketing into builders and tastemakers";
+  const response = await page.goto(surveyPath);
+
+  expect(response?.ok()).toBe(true);
+  await expect(page).toHaveTitle(`${surveyTitle} | Growth Circuit`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(surveyTitle);
+  await expect(page.locator(".blog-post-category")).toHaveText("Research");
+  await expect(page.locator(".blog-post-body .section-takeaway")).toHaveCount(7);
+  await expect(page.locator(".blog-post-body img")).toHaveCount(15);
+
+  const imageFiles = [
+    "infographic.png",
+    "1-ai-user-type.png",
+    "2-what-ai-does.png",
+    "3-model-family.png",
+    "4-where-ai-work-happens.png",
+    "5-pressure.png",
+    "6-optimism.png",
+    "7-ai-builder-on-team.png",
+    "8-personal-agent.png",
+    "quote-luke-harries.png",
+    "quote-ravish-agrawal.png",
+    "quote-matt-swulinski.png",
+    "quote-lucy-hoyle.png",
+    "quote-reema-batta.png",
+    "quote-sam-richard.png",
+  ];
+  for (const file of imageFiles) {
+    const img = await request.get(`${surveyPath}/img/${file}`);
+    expect(img.status(), file).toBe(200);
+    expect(img.headers()["content-type"], file).toContain("image/png");
+  }
+
+  const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((text) =>
+    JSON.parse(text),
+  );
+  const faq = blocks.find((block) => block["@type"] === "FAQPage");
+  expect(faq.mainEntity).toHaveLength(4);
 });
 
 test("the weekly newsletter system post renders its images, tools, and byline", async ({ page, request }) => {
@@ -494,6 +544,8 @@ test("the blog feed and sitemap include the post", async ({ request }) => {
   expect(rss).toContain(postPath);
   expect(rss).toContain("How we use Jev to quickly source events for our NYC marketing events newsletter");
   expect(rss).toContain("/blog/how-our-weekly-newsletter-system-works");
+  expect(rss).toContain("How AI is splitting marketing into builders and tastemakers");
+  expect(rss).toContain("/blog/how-ai-pilled-marketers-use-ai");
   expect(rss).toContain("Show &amp; Tell: LinkedIn Job Roundups, Website Visitor Outreach and an AI Content Editor");
   expect(rss).toContain("/blog/show-and-tell-job-roundups-visitor-outreach-ai-editing");
   expect(rss).toContain("Nick Lafferty");
@@ -512,6 +564,7 @@ test("the blog feed and sitemap include the post", async ({ request }) => {
   }
   expect(combined).toContain("/blog/how-we-run-growth-circuit-with-grok-bot");
   expect(combined).toContain("/blog/how-our-weekly-newsletter-system-works");
+  expect(combined).toContain("/blog/how-ai-pilled-marketers-use-ai");
   expect(combined).toContain("/blog/show-and-tell-proactive-agents");
   expect(combined).toContain("/blog/show-and-tell-job-roundups-visitor-outreach-ai-editing");
   expect(combined).toMatch(/\/blog\/?(<\/loc>)/);

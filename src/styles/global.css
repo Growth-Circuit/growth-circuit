@@ -4127,6 +4127,54 @@ a.blog-author-name:hover {
   color: var(--sky-ink);
 }
 
+.blog-post-body .section-takeaway {
+  margin: 1rem 0 1.4rem;
+  padding: 16px 20px;
+  border-radius: 16px;
+  border: 1px solid #c6d8db;
+  border-left: 4px solid #2f6d52;
+  background: #e8f3f6;
+  color: #17313a;
+}
+
+.blog-post-body .section-takeaway-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #2f6d52;
+}
+
+.blog-post-body .section-takeaway p:last-child {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: #17313a;
+}
+
+.blog-post-body .blog-infographic {
+  margin: 1.75rem auto;
+  max-width: 560px;
+}
+
+.blog-post-body .blog-infographic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  border: 1px solid #c6d8db;
+}
+
+.blog-post-body .blog-infographic figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4d6570;
+  text-align: center;
+}
+
 .blog-post-body img {
   width: 100%;
   max-width: 100%;
