@@ -2,17 +2,20 @@ import { expect, test } from "@playwright/test";
 
 const surveyUrl = "https://tally.so/r/e5rbyx?source=website";
 
-test("homepage shows the AI at work survey banner", async ({ page }) => {
+const resultsUrl = "/blog/how-ai-pilled-marketers-use-ai/";
+const resultsTitle = "How AI is splitting marketing into builders and tastemakers";
+
+test("the homepage links to the results even after dismissing the original survey", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("gc-ai-survey-banner", "dismissed"));
   await page.goto("/");
   const banner = page.getByRole("region", { name: "Survey announcement" });
   const header = page.locator(".gc-header");
   await expect(banner).toBeVisible();
-  await expect(banner).toContainText("Take our 90-second survey on how you use AI and get a $100 gift card.");
+  await expect(banner).toContainText(resultsTitle);
 
-  const link = banner.getByRole("link", { name: "Take the survey" });
-  await expect(link).toHaveAttribute("href", surveyUrl);
-  await expect(link).toHaveAttribute("target", "_blank");
-  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  const link = banner.getByRole("link", { name: resultsTitle });
+  await expect(link).toHaveAttribute("href", resultsUrl);
+  await expect(link).not.toHaveAttribute("target");
 
   const bannerBox = await banner.boundingBox();
   const headerBox = await header.boundingBox();
@@ -23,7 +26,7 @@ test("homepage shows the AI at work survey banner", async ({ page }) => {
     const target = document.elementFromPoint(rect.left + 12, rect.top + rect.height / 2);
     return target?.closest("a")?.getAttribute("href") ?? "";
   });
-  expect(hitTarget).toBe(surveyUrl);
+  expect(hitTarget).toBe(resultsUrl);
 
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 });
@@ -44,6 +47,9 @@ test("homepage shows the AI at work survey banner", async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}px`).toBe(width);
   }
 
+  await link.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(resultsTitle);
+  await page.goBack();
   await banner.getByRole("button", { name: "Dismiss announcement" }).click();
   await expect(banner).toBeHidden();
   await page.reload();
@@ -51,7 +57,7 @@ test("homepage shows the AI at work survey banner", async ({ page }) => {
   await expect(page.locator(".gc-header")).toBeVisible();
 });
 
-test("interior pages show the same survey banner above the header", async ({ page }) => {
+test("interior pages keep the survey banner above the header", async ({ page }) => {
   await page.goto("/events");
   const banner = page.getByRole("region", { name: "Survey announcement" });
   await expect(banner.getByRole("link", { name: "Take the survey" })).toHaveAttribute("href", surveyUrl);

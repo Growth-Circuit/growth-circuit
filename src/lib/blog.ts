@@ -1,4 +1,5 @@
 import rss from "@astrojs/rss";
+import type { BlogPostData } from "./blog-schema";
 import { authorById, type Author } from "../data/authors";
 import { communityMemberById, type CommunityMemberRef } from "../data/community-members";
 import { toolBySlug, type Tool } from "../data/tools";
@@ -58,6 +59,7 @@ export type BlogListItem = {
   authors: string[];
   featured: boolean;
   category?: string;
+  researchCover?: BlogPostData["researchCover"];
 };
 
 export function sortPostsNewestFirst<T extends Pick<BlogListItem, "publishDate" | "id">>(posts: T[]) {
@@ -67,15 +69,13 @@ export function sortPostsNewestFirst<T extends Pick<BlogListItem, "publishDate" 
 }
 
 /**
- * Returns the newest post if it is marked featured, so featured treatment
- * never buries newer posts. When the newest post is not featured, returns
- * null and the index page shows all posts chronologically without a hero.
+ * Only feature posts from the latest publication day. A same-day sibling
+ * should not displace the featured post just because of its filename.
  */
 export function selectFeaturedPost<T extends Pick<BlogListItem, "featured" | "publishDate" | "id">>(posts: T[]) {
   if (!posts.length) return null;
   const sorted = sortPostsNewestFirst(posts);
-  const newest = sorted[0];
-  return newest?.featured ? newest : null;
+  return sorted.find((post) => post.publishDate === sorted[0].publishDate && post.featured) ?? null;
 }
 
 /** Listing cards under the featured block. The featured post is not repeated. */

@@ -1,0 +1,128 @@
+---
+import type { BlogPostData } from "@/lib/blog-schema";
+
+interface Props {
+  title: string;
+  data: NonNullable<BlogPostData["researchCover"]>;
+  heading: "h1" | "h2";
+}
+
+const { title, data, heading: Heading } = Astro.props;
+---
+
+<div class="research-cover">
+  <div class="cover-title">
+    <div class="brand-line">
+      <img src="/growth-circuit-logo.svg" alt="" width="48" height="48" />
+      Growth Circuit
+    </div>
+    <Heading>{title.replace(/ (\S+) (\S+)$/, "\u00a0$1\u00a0$2")}</Heading>
+  </div>
+  <div class="cover-finding">
+    <div class="cover-stat">
+      <strong>{data.number}</strong>
+      {data.caption}
+    </div>
+    <div class="cover-heading">{data.heading}</div>
+  </div>
+</div>
+
+<style>
+  .research-cover {
+    container-type: inline-size;
+    overflow: hidden;
+    border-radius: 20px;
+    margin-block: 22px;
+    background: #0e2029;
+    text-wrap: balance;
+  }
+  .cover-title {
+    padding: 4cqw 5cqw 6cqw;
+    color: #fffefb;
+  }
+  .brand-line {
+    display: flex;
+    align-items: center;
+    gap: 1cqw;
+    color: #c8dce0;
+    font-size: 2.2cqw;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+  .brand-line img {
+    width: 4cqw;
+    height: auto;
+  }
+  :global(#gc-site) .research-cover .cover-title :is(h1, h2) {
+    margin: 2.5cqw 0 0;
+    color: inherit;
+    font-size: 5.65cqw;
+    font-weight: 760;
+    letter-spacing: -.04em;
+    line-height: 1.08;
+    max-width: none;
+    overflow-wrap: anywhere;
+  }
+  .cover-finding {
+    position: relative;
+    display: grid;
+    grid-template-columns: 43% 1fr;
+    align-items: center;
+    gap: 5cqw;
+    padding: 3cqw 5cqw 3.8cqw;
+    background: #f7fcfd;
+    color: #17313a;
+  }
+  .cover-finding::before {
+    content: "";
+    position: absolute;
+    inset: -29px 0 auto;
+    height: 30px;
+    background-image: radial-gradient(circle, #f7fcfd 1.5px, transparent 2px),
+      radial-gradient(circle, #f7fcfd 2.5px, transparent 3px),
+      radial-gradient(circle, #f7fcfd 4px, transparent 4.5px);
+    background-size: 12px 10px;
+    background-repeat: repeat-x;
+    background-position: 0 0, 6px 10px, 0 20px;
+  }
+  .cover-stat {
+    font-size: 2.1cqw;
+    font-weight: 580;
+    letter-spacing: -.02em;
+    line-height: 1.32;
+  }
+  .cover-stat strong {
+    display: block;
+    width: fit-content;
+    margin-bottom: 1cqw;
+    padding: 0 1.1cqw .5cqw;
+    background: #0e2029;
+    color: #f6a93b;
+    border-radius: .8cqw;
+    font-size: 9cqw;
+    font-weight: 800;
+    letter-spacing: -.025em;
+    word-spacing: .035em;
+    line-height: 1.1;
+  }
+  .cover-heading {
+    font-size: 4cqw;
+    font-weight: 710;
+    letter-spacing: -.035em;
+    line-height: 1.12;
+  }
+  @container (max-width: 620px) {
+    .cover-title { padding: 7cqw 6cqw 48px; }
+    .brand-line { font-size: 13px; gap: 8px; }
+    .brand-line img { width: 28px; }
+    :global(#gc-site) .research-cover .cover-title :is(h1, h2) {
+      font-size: 6.65cqw;
+      margin-top: 16px;
+    }
+    .cover-finding { grid-template-columns: 1fr; padding: 5cqw 6cqw 7cqw; }
+    .cover-heading { font-size: max(20px, 5cqw); }
+    .cover-stat { font-size: max(16px, 4cqw); }
+    .cover-stat strong { font-size: 16cqw; margin-bottom: 12px; }
+  }
+</style>

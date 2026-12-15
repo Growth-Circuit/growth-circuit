@@ -3907,7 +3907,13 @@ h1 {
 }
 
 .blog-featured {
-  padding-bottom: 12px;
+  padding-block: 36px 12px;
+}
+
+@media (max-width: 620px) {
+  #gc-site .blog-featured .blog-index-card:has(.research-cover) {
+    padding: 16px 10px;
+  }
 }
 
 .blog-index {
