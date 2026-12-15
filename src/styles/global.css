@@ -4182,6 +4182,11 @@ a.blog-author-name:hover {
   border-radius: 12px;
 }
 
+.blog-post-body p:has(> img),
+.blog-post-body p:has(> a > img) {
+  margin: 2rem 0 2.25rem;
+}
+
 .blog-post-body :not(pre) > code {
   border-radius: 6px;
   background: rgba(23, 49, 58, 0.06);
