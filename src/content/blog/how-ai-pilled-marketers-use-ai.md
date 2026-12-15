@@ -100,7 +100,7 @@ Among the 43 respondents working on a team, 21 (49%) say they are the team's AI 
 
 The job has a hard part. Vaidehi Patel, the first AI hire at the agency LaunchSquad, described it in the survey:
 
-![Quote card from Vaidehi Patel, AI Implementation Specialist at LaunchSquad: Building something is the easy part to show off, but getting people to use it on a random Tuesday is the real challenge.](/blog/how-ai-pilled-marketers-use-ai/img/quote-vaidehi-patel.png)
+![Quote card from Vaidehi Patel, AI Implementation Specialist at LaunchSquad: Building something is the easy part to show off, but getting people to use it on a random Tuesday is the real challenge. Shown beside a survey number: 79% of teams have a dedicated AI builder.](/blog/how-ai-pilled-marketers-use-ai/img/quote-vaidehi-patel.png)
 
 Software engineering habits are taking over how teams organize knowledge too:
 
@@ -117,7 +117,7 @@ This is already showing up in headcount. I asked the 28 team leads, managers, an
 
 Cheryl Wolf, Enterprise Marketing Lead at Vercel, described the same shift from inside a team:
 
-![Quote card from Cheryl Wolf, Enterprise Marketing Lead at Vercel: Headcount is no longer the constraint on what a marketing team can run. Every program I used to be blocked on for lack of hands, like event ops, exec outreach, and follow-up, I unblocked by building for the operational layer.](/blog/how-ai-pilled-marketers-use-ai/img/quote-cheryl-wolf.png)
+![Quote card from Cheryl Wolf, Enterprise Marketing Lead at Vercel: Headcount is no longer the constraint on what a marketing team can run. Every program I used to be blocked on for lack of hands, like event ops, exec outreach, and follow-up, I unblocked by building for the operational layer. Shown beside a survey number: 84% build tools, automations, or agents with AI.](/blog/how-ai-pilled-marketers-use-ai/img/quote-cheryl-wolf.png)
 
 These answers describe quiet headcount compression: 15 of the 22 hired fewer people than planned, and 7 reduced headcount. When one systems-minded marketer can ship the internal tools, event ops, reporting pipelines, and landing pages that used to take two extra hires or an agency retainer, companies stop opening the middle-layer reqs. [Matt Swulinski](https://www.youtube.com/watch?v=T8o96yHj0WU&t=1594) at Wispr Flow described that moment on the podcast: "We've had roles that were on the docket to be hired, and we've paused interviewing and hiring for them" because existing teammates were able to take on the extra scope with their shared AI system.
 
@@ -157,7 +157,7 @@ Why do high pressure and high optimism coexist? My read: AI rewards the two ends
 
 Maddy Osman, Sr Content Marketing Manager at DigitalOcean, holds both jobs at once:
 
-![Quote card from Maddy Osman, Sr Content Marketing Manager at DigitalOcean: As an editor, I'm still the tastemaker for our brand voice and positioning, but now I'm also translating the AI workflows I built for myself into ones other writers and marketers can adopt without friction.](/blog/how-ai-pilled-marketers-use-ai/img/quote-maddy-osman.png)
+![Quote card from Maddy Osman, Sr Content Marketing Manager at DigitalOcean: As an editor, I'm still the tastemaker for our brand voice and positioning, but now I'm also translating the AI workflows I built for myself into ones other writers and marketers can adopt without friction. Shown beside a survey number: 76% rank building tools in their top 3 AI uses.](/blog/how-ai-pilled-marketers-use-ai/img/quote-maddy-osman.png)
 
 [Sam Richard](https://www.youtube.com/watch?v=x11ggQ59DAE&t=1883), Chief Revenue Officer at ngrok, put shipping unedited AI output more bluntly on the podcast:
 
@@ -171,7 +171,7 @@ Three other day-to-day shifts showed up repeatedly across the open-text response
 
 On that first shift, Nicole Alonso, Head of Growth at Windmill, wrote:
 
-![Quote card from Nicole Alonso, Head of Growth at Windmill: I no longer know my own capacity. The limiting factor used to be hours. Now, it's more about cognitive bandwidth: how many experiments, projects, and workflows I can manage at once.](/blog/how-ai-pilled-marketers-use-ai/img/quote-nicole-alonso.png)
+![Quote card from Nicole Alonso, Head of Growth at Windmill: I no longer know my own capacity. The limiting factor used to be hours. Now, it's more about cognitive bandwidth: how many experiments, projects, and workflows I can manage at once. Shown beside a survey number: 63% feel much more pressure to use AI than a year ago.](/blog/how-ai-pilled-marketers-use-ai/img/quote-nicole-alonso.png)
 
 If you're the marketer who can build the workflow *and* make the taste call on what ships, rising AI pressure feels like a career tailwind. If your job was mostly moving information between SaaS tabs or producing average drafts, that work is going away.
 
@@ -191,7 +191,7 @@ Four moves follow from this data:
 
 Aalap Tanna, Founder and CEO of Word Force, described where this leaves a small team:
 
-![Quote card from Aalap Tanna, Founder and CEO at Word Force: A one-person company used to be limited by how much one person could do in a day. Now it is limited mostly by that person’s curiosity and judgment.](/blog/how-ai-pilled-marketers-use-ai/img/quote-aalap-tanna.png)
+![Quote card from Aalap Tanna, Founder and CEO at Word Force: A one-person company used to be limited by how much one person could do in a day. Now it is limited mostly by that person’s curiosity and judgment. Shown beside a survey number: 63% rate their career outlook 4 or 5 out of 5.](/blog/how-ai-pilled-marketers-use-ai/img/quote-aalap-tanna.png)
 
 The teams I see pulling ahead are small groups of builders and tastemakers. They wire their workflows into code and let agents handle everything in between.
 
