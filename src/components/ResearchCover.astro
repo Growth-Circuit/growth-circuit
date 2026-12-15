@@ -21,9 +21,11 @@ const { title, data, heading: Heading } = Astro.props;
   <div class="cover-finding">
     <div class="cover-stat">
       <strong>{data.number}</strong>
-      {data.caption}
     </div>
-    <div class="cover-heading">{data.heading}</div>
+    <div>
+      <div class="cover-heading">{data.heading}</div>
+      <div class="cover-caption">{data.caption}</div>
+    </div>
   </div>
 </div>
 
@@ -67,10 +69,10 @@ const { title, data, heading: Heading } = Astro.props;
   .cover-finding {
     position: relative;
     display: grid;
-    grid-template-columns: 43% 1fr;
+    grid-template-columns: 34% 1fr;
     align-items: center;
-    gap: 5cqw;
-    padding: 3cqw 5cqw 3.8cqw;
+    gap: 3.6cqw;
+    padding: 3.93cqw 5cqw;
     background: #f7fcfd;
     color: #17313a;
   }
@@ -86,7 +88,8 @@ const { title, data, heading: Heading } = Astro.props;
     background-repeat: repeat-x;
     background-position: 0 0, 6px 10px, 0 20px;
   }
-  .cover-stat {
+  .cover-caption {
+    margin-top: 1.1cqw;
     font-size: 2.1cqw;
     font-weight: 580;
     letter-spacing: -.02em;
@@ -94,20 +97,20 @@ const { title, data, heading: Heading } = Astro.props;
   }
   .cover-stat strong {
     display: block;
-    width: fit-content;
-    margin-bottom: 1cqw;
-    padding: 0 1.1cqw .5cqw;
+    text-align: center;
+    padding: .9cqw 0 1.36cqw;
     background: #0e2029;
     color: #f6a93b;
     border-radius: .8cqw;
-    font-size: 9cqw;
+    font-size: 12.4cqw;
     font-weight: 800;
     letter-spacing: -.025em;
     word-spacing: .035em;
     line-height: 1.1;
   }
   .cover-heading {
-    font-size: 4cqw;
+    font-size: 3.33cqw;
+    text-wrap: wrap;
     font-weight: 710;
     letter-spacing: -.035em;
     line-height: 1.12;
@@ -121,8 +124,8 @@ const { title, data, heading: Heading } = Astro.props;
       margin-top: 16px;
     }
     .cover-finding { grid-template-columns: 1fr; padding: 5cqw 6cqw 7cqw; }
-    .cover-heading { font-size: max(20px, 5cqw); }
-    .cover-stat { font-size: max(16px, 4cqw); }
-    .cover-stat strong { font-size: 16cqw; margin-bottom: 12px; }
+    .cover-heading { font-size: max(20px, 5cqw); text-wrap: balance; }
+    .cover-caption { font-size: max(16px, 4cqw); margin-top: 12px; }
+    .cover-stat strong { width: fit-content; padding-inline: 3cqw; font-size: 21cqw; }
   }
 </style>
