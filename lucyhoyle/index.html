@@ -12,7 +12,7 @@
     <script type="module" src="/main.js"></script>
   </head>
   <body>
-    <main>
+    <main class="welcome">
       <div class="world">
         <div class="horizon"></div>
         <button class="pole" id="flag"><span class="flag"></span></button>
@@ -24,15 +24,14 @@
         <p data-text="tagline">Content engineer & community builder</p>
       </header>
       <div class="visitor" aria-hidden="true">
-        <img class="heart" src="/art/heart.webp" alt="">
         <div class="sprite">
-          <img src="/art/back.webp" class="body" alt="">
-          <img src="/art/back.webp" class="left" alt="">
-          <img src="/art/back.webp" class="right" alt="">
+          <img src="/art/lucy-back.webp" class="body" alt="">
+          <img src="/art/lucy-back.webp" class="left" alt="">
+          <img src="/art/lucy-back.webp" class="right" alt="">
         </div>
       </div>
       <div class="controls">
-        <button class="pill" id="map"><img alt="" src="/art/map.webp"><span data-text="map"></span></button>
+        <button class="pill" id="map"><span data-icon="map"></span><span data-text="map"></span></button>
         <div class="settings">
           <button id="music" class="pill round" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -50,10 +49,17 @@
             <button lang="fr" data-lang="fr"><span class="flag"></span>Français</button>
           </div>
         </div>
-        <button id="edit" class="pill">
-          <span class="portrait"><img class="front" alt="" src="/art/front.webp"></span>
-          <span data-text="edit"></span><img src="/art/pencil.webp" alt="">
-        </button>
+        <div class="start">
+          <button id="edit" class="pill">
+            <span class="portrait"><img class="front" alt="" src="/art/lucy-front.webp"></span>
+            <span data-text="edit"></span><span data-icon="edit"></span>
+            <span data-icon="create"></span><span data-text="create"></span>
+          </button>
+          <button id="lucy" class="pill">
+            <span class="portrait"><img alt="" src="/art/lucy-front.webp"></span>
+            <span data-text="start"></span><span data-icon="next"></span>
+          </button>
+        </div>
         <button id="help" class="pill round">?</button>
         <button id="walk" class="pill">
           <svg class="mouse" viewBox="0 0 24 28" aria-hidden="true">

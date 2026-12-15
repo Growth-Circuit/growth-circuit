@@ -19,7 +19,11 @@ npx playwright install --with-deps chromium webkit
 npm test
 ```
 
-Edit `content.js` for copy and external links. Each pair is English, then French. `street.js` places doors and signs in percentages of the wide and portrait illustrations. Preferences are local to the browser; no account, database, AI service or keys are required to visit.
+Edit `content.js` for copy and external links. Each pair is English, then French. `street.js` places doors and signs in percentages of the wide and portrait scenes.
+
+First-time visitors can explore as Lucy or customise one of five starting looks. They can also skip straight to a building and edit their avatar later. The saved look and language stay in the current browser; no account, database, AI service or keys are required to visit.
+
+`avatar.js` pairs each traveller’s `public/art/<id>-{front,back}.webp` with matching PNG masks. The red, green and blue channels select outfit, hair and skin respectively. The first swatch in each row restores the original colours. Keep the front and back views aligned at the feet when replacing the art.
 
 ## One-time production setup
 
@@ -34,4 +38,4 @@ See Cloudflare’s [CI upload instructions](https://developers.cloudflare.com/pa
 
 ## Credits
 
-The street and visitor are original illustrations generated from the supplied street reference. The original photograph (© PierreCezard) is available under **? → The street behind the town**. Confirm permission to publish the photo before going live. Lucy’s portrait and profile details come from Growth Circuit’s public member profile.
+The street, interiors and travellers are generated artwork. Lucy’s avatar draws on her outfit and backpack in the supplied street photograph and her Growth Circuit profile portrait. The four other travellers are fictional. The original photograph (© PierreCezard) is available under **? → The street behind the town**. Confirm permission to publish the photo before going live. Icons are from [Lucide](https://lucide.dev/).

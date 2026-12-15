@@ -4,6 +4,7 @@ import { avatar } from "./avatar.js";
 import { copy, rooms } from "./content.js";
 import { street } from "./street.js";
 import { music } from "./music.js";
+import { icon } from "./icons.js";
 
 const $ = selector => document.querySelector(selector);
 const dialog = $("dialog");
@@ -16,8 +17,21 @@ function read(key) {
 function remember(key, value) {
   try { localStorage.setItem(storageKey + key, value); } catch { /* Session-only preferences. */ }
 }
-const customise = avatar(read("avatar"));
-const town = street(openPanel);
+const initial = read("avatar");
+const customise = avatar(initial);
+function start(value) {
+  $("main").classList.remove("welcome");
+  if (value) remember("avatar", value);
+}
+if (initial) start();
+const town = street(openPanel, start);
+$("#lucy").onclick = () => {
+  start("0000");
+  $("#walk").focus({ preventScroll: true });
+};
+for (const marker of document.querySelectorAll("[data-icon]")) {
+  marker.innerHTML = icon(marker.dataset.icon);
+}
 let language = read("language") === "fr" ? 1 : 0;
 const text = key => copy[key][language];
 
@@ -70,7 +84,7 @@ function room(id) {
     ? `<img class="lucy" src="/art/lucy.webp" alt="Lucy Hoyle">`
     : `<img class="banner" src="/art/${id}-inside.webp" alt="">`;
   return `${banner}
-    <div class="eyebrow"><img src="/art/${id}.webp" alt="">${text(id)}</div>
+    <div class="eyebrow">${icon(id)}${text(id)}</div>
     <h2 id="title">${title[language]}</h2>
     <p>${description[language]}</p>
     ${links.map(link => `<a href="${link[2]}" target="_blank" rel="noopener noreferrer">${link[language]}<span aria-hidden="true">↗</span></a>`).join("")}
@@ -89,14 +103,14 @@ function openPanel(id) {
   }
   if (id === "edit") {
     cleanup = customise(panel, language, text, value => {
-      remember("avatar", value);
+      start(value);
       close();
     });
   } else if (id === "map") {
     panel.innerHTML = `<h2 id="title">${text("map")}</h2>
       ${Object.entries(rooms).map(([key, value]) => `
         <button class="route" data-room="${key}">
-          <img src="/art/${key}.webp" alt="">
+          ${icon(key)}
           ${text(key)}<small>${value.title[language]}</small>
           <span aria-hidden="true">→</span>
         </button>`).join("")}`;

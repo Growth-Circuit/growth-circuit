@@ -1,20 +1,22 @@
-// Positions are percentages of each painting: [door x, pavement y, sign x, sign y].
+import { icon } from "./icons.js";
+
+// Positions are percentages of each street scene: [door x, pavement y, sign x, sign y].
 const landscape = {
-  library: [7, 77, 11, 37],
-  theatre: [28, 73, 29, 48],
-  about: [51.6, 66, 51.5, 45],
-  workshop: [71, 74, 71, 48],
-  cafe: [89, 79, 89, 37],
+  library: [9, 80, 11, 42],
+  theatre: [29, 74, 29, 50],
+  about: [50.4, 65, 50.4, 41],
+  workshop: [70, 74, 70, 50],
+  cafe: [87, 78, 88, 42],
 };
 const portrait = {
-  library: [7, 73, 18, 47],
-  theatre: [28, 70, 23, 61],
-  about: [52.6, 65, 50, 41],
-  workshop: [74, 70, 77, 61],
-  cafe: [93, 74, 83, 47],
+  library: [7, 70, 18, 48],
+  theatre: [28, 68, 21, 59],
+  about: [51.2, 64, 50, 37],
+  workshop: [73, 68, 79, 59],
+  cafe: [91, 71, 83, 48],
 };
 
-export function street(visit) {
+export function street(visit, start) {
   const tall = matchMedia("(max-aspect-ratio: 9/10)");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const main = document.querySelector("main");
@@ -37,7 +39,7 @@ export function street(visit) {
 
   function draw() {
     const p = progress();
-    const zoom = 1 + p * (tall.matches ? 1.08 : .91);
+    const zoom = 1 + p * (tall.matches ? .77 : .83);
     main.style.setProperty("--zoom", zoom);
     main.style.setProperty("--fade", Math.max(0, 1 - p*4));
     main.style.setProperty("--depth", `${p*10}px`);
@@ -56,9 +58,9 @@ export function street(visit) {
     }
     walk.classList.toggle("return", p > .96);
     if (!entering) {
-      visitor.style.left = `${50+p*1.5}%`;
-      visitor.style.top = `${86-p*12}%`;
-      visitor.style.setProperty("--size", 1-p*.35);
+      visitor.style.left = `${50+p}%`;
+      visitor.style.top = `${85-p*10}%`;
+      visitor.style.setProperty("--size", 1-p*.5);
     }
   }
 
@@ -79,6 +81,7 @@ export function street(visit) {
 
   function enter(id) {
     if (entering) return;
+    start();
     const door = document.getElementById(id);
     // Map shortcuts can target a doorway already outside the zoomed viewport.
     const target = door.querySelector(".target");
@@ -92,13 +95,15 @@ export function street(visit) {
     clearTimeout(stop);
     const x = Math.max(4, Math.min(96, (rect.left + rect.width / 2) / innerWidth * 100));
     const y = rect.bottom / innerHeight * 100;
-    main.style.setProperty("--pan", `${(51.5-x)*.55}% ${(tall.matches ? 64-y : 59-y)*.55}%`);
+    // At 1.55x only about 26% of the street extends past either screen edge.
+    const pan = Math.max(-26, Math.min(26, (50-x)*1.08));
+    main.style.setProperty("--pan", `${pan}% ${(tall.matches ? 64-y : 59-y)*.55}%`);
     main.inert = true;
     main.classList.add("entering");
     visitor.classList.add("walking");
-    visitor.style.left = `${x}%`;
+    visitor.style.left = `${x + (x-51.5)*.55 + pan}%`;
     visitor.style.top = `${y}%`;
-    visitor.style.setProperty("--size", id === "about" ? .25 : .54);
+    visitor.style.setProperty("--size", id === "about" ? .24 : .59);
     arrival = setTimeout(() => visit(id), reduced.matches ? 0 : 920);
   }
 
@@ -107,7 +112,7 @@ export function street(visit) {
     door.id = id;
     door.className = "door";
     door.innerHTML = `<span class="target"></span>
-      <span class="sign"><img alt="" src="/art/${id}.webp"><span data-text="${id}"></span></span>`;
+      <span class="sign">${icon(id)}<span data-text="${id}"></span></span>`;
     door.onclick = () => enter(id);
     doors.append(door);
   }
@@ -115,6 +120,7 @@ export function street(visit) {
   draw();
   window.addEventListener("resize", () => { place(); draw(); });
   window.addEventListener("scroll", () => {
+    if (scrollY > 5) start();
     if (!entering) steps();
     draw();
   });
