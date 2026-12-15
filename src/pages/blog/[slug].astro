@@ -110,6 +110,10 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
     align-self: stretch;
   }
 
+  .blog-post-layout :global(.sidebar-email-cta) {
+    padding-inline: 14px;
+  }
+
   /* The hero clip paints 30px past its box and covers this column. The sidebar stays put so its card can still overlap that edge. */
   .blog-post-body {
     padding-top: 32px;
@@ -117,7 +121,7 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
 
   @media (max-width: 1100px) {
     .blog-post-layout {
-      grid-template-columns: minmax(0, 1fr) 260px;
+      grid-template-columns: minmax(0, 1fr) 280px;
       gap: 32px;
     }
   }
