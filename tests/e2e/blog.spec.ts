@@ -113,6 +113,10 @@ test("the blog features the newest post when it is marked featured", async ({ pa
   );
 
   await expect(featured.locator(".cover-stat")).toHaveText("84% of respondents", { useInnerText: true });
+  await expect(featured.locator(".cover-heading")).toHaveText("Marketers are building software, not generating copy");
+  const blurb = featured.locator(".research-cover + p");
+  await expect(blurb).toBeVisible();
+  await expect(blurb).toContainText("I surveyed 49 AI-heavy marketers and compared the results with 17 podcast interviews.");
 
   // Other posts stay in the list, newest first, without repeating the featured post
   const listed = page.getByRole("region", { name: "All posts" });
@@ -162,9 +166,8 @@ test("the AI builders and tastemakers post renders its infographic, charts, quot
   await expect(page).toHaveTitle(`${surveyTitle} | Growth Circuit`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(surveyTitle);
   await expect(page.locator(".blog-post-category")).toHaveText("Research");
-  const cover = page.locator(".blog-post-header .research-cover");
-  await expect(cover.locator(".cover-stat")).toHaveText("84% of respondents", { useInnerText: true });
-  await expect(cover.locator(".cover-heading")).toHaveText("Marketers are building software, not generating copy");
+  await expect(page.locator(".research-cover")).toHaveCount(0);
+  await expect(page.locator('.blog-post-header img[src$="/cover.png"]')).toHaveCount(0);
   const socialImage = `https://growthcircuit.club${surveyPath}/img/cover.png`;
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", socialImage);
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", socialImage);
