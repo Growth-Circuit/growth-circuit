@@ -102,7 +102,7 @@ Among the 43 respondents working on a team, 21 (49%) say they are the team's AI 
 
 "Marketing engineer" has become a real job. Whatever the formal title (Marketing Engineer, Content Engineer, Head of Growth, Enterprise Marketing Lead), half of the team respondents in this survey are already the internal software builder for their team.
 
-The job has a hard part. Vaidehi Patel, the first AI hire at the agency LaunchSquad, described it in the survey:
+The job has a hard part. [Vaidehi Patel](https://www.linkedin.com/in/vaidehirpatel/), the first AI hire at the agency LaunchSquad, described it in the survey:
 
 ![Quote card from Vaidehi Patel, AI Implementation Specialist at LaunchSquad: Building something is the easy part to show off, but getting people to use it on a random Tuesday is the real challenge. Shown beside a survey number: 79% of teams have a dedicated AI builder.](/blog/how-ai-pilled-marketers-use-ai/img/quote-vaidehi-patel.png)
 
@@ -119,7 +119,7 @@ Inside much larger enterprises, that shared repo pattern is already standard inf
 
 This is already showing up in headcount. I asked the 28 team leads, managers, and founders how AI affected hiring. That's a small group, so I'll stick to counts. **22 of 28** hired fewer people than planned (15) or reduced headcount (7) because of AI. 3 saw no change and 3 hired more.
 
-Cheryl Wolf, Enterprise Marketing Lead at Vercel, described the same shift from inside a team:
+[Cheryl Wolf](https://www.linkedin.com/in/wolf-cheryl/), Enterprise Marketing Lead at Vercel, described the same shift from inside a team:
 
 ![Quote card from Cheryl Wolf, Enterprise Marketing Lead at Vercel: Headcount is no longer the constraint on what a marketing team can run. Every program I used to be blocked on for lack of hands, like event ops, exec outreach, and follow-up, I unblocked by building for the operational layer. Shown beside a survey number: 84% build tools, automations, or agents with AI.](/blog/how-ai-pilled-marketers-use-ai/img/quote-cheryl-wolf.png)
 
@@ -159,7 +159,7 @@ You would expect that much pressure to show up as burnout and pessimism. Here, 3
 
 Why do high pressure and high optimism coexist? My read: AI rewards the two ends of the split and squeezes the middle. In the open-text answers, **taste and editorial judgment** came up more than any other skill. When anyone can generate 30 creative hooks, a competitor teardown, or a working HTML prototype before lunch, production speed stops being impressive. The scarce skill is knowing what to cut, spotting when a model is confidently wrong, and keeping your brand from sounding like generic AI filler. [Luke Harries](https://www.youtube.com/watch?v=P-BuXyQZMi4&t=1542) said the same about hiring: they index on "the copywriting, the taste, the ideas, the agency, the ownership, the drive."
 
-Maddy Osman, Sr Content Marketing Manager at DigitalOcean, holds both jobs at once:
+[Maddy Osman](https://www.linkedin.com/in/madelineosman/), Sr Content Marketing Manager at DigitalOcean, holds both jobs at once:
 
 ![Quote card from Maddy Osman, Sr Content Marketing Manager at DigitalOcean: As an editor, I'm still the tastemaker for our brand voice and positioning, but now I'm also translating the AI workflows I built for myself into ones other writers and marketers can adopt without friction. Shown beside a survey number: 76% rank building tools in their top 3 AI uses.](/blog/how-ai-pilled-marketers-use-ai/img/quote-maddy-osman.png)
 
@@ -173,7 +173,7 @@ Three other day-to-day shifts showed up repeatedly across the open-text response
 - **Marketers stopped waiting on engineering backlogs.** People across growth, content, and enterprise marketing talked about unblocking themselves: shipping internal tools, interactive demos, automated reporting, and AI search visibility workflows directly instead of filing Jira tickets and waiting a quarter.
 - **Even the builders feel the strain.** Respondents flagged rising expectations to ship faster with smaller teams, the unglamorous change-management work of getting coworkers to adopt a new internal tool week after week, the isolation of talking to agents all day instead of teammates, and anxiety from a few heavy automators about how quickly traditional white-collar roles are shrinking.
 
-On that first shift, Nicole Alonso, Head of Growth at Windmill, wrote:
+On that first shift, [Nicole Alonso](https://www.linkedin.com/in/nicole-alonso/), Head of Growth at Windmill, wrote:
 
 ![Quote card from Nicole Alonso, Head of Growth at Windmill: I no longer know my own capacity. The limiting factor used to be hours. Now, it's more about cognitive bandwidth: how many experiments, projects, and workflows I can manage at once. Shown beside a survey number: 63% feel much more pressure to use AI than a year ago.](/blog/how-ai-pilled-marketers-use-ai/img/quote-nicole-alonso.png)
 
@@ -193,7 +193,7 @@ Four moves follow from this data:
 3. **Change what you test in interviews.** [Matt Swulinski](https://www.youtube.com/watch?v=T8o96yHj0WU&t=2019) again: "You can give anyone a chat window and they can talk to an AI." Test how candidates design feedback loops around a system, whether they've built something durable, and whether they can spot bad output immediately.
 4. **Automate the plumbing, protect the taste.** Let agents crawl data, score leads, audit pages, and prep research on a schedule. Keep sharp humans in charge of positioning, narrative, creative direction, and what ships.
 
-Aalap Tanna, Founder and CEO of Word Force, described where this leaves a small team:
+[Aalap Tanna](https://www.linkedin.com/in/aalaptanna/), Founder and CEO of Word Force, described where this leaves a small team:
 
 ![Quote card from Aalap Tanna, Founder and CEO at Word Force: A one-person company used to be limited by how much one person could do in a day. Now it is limited mostly by that person’s curiosity and judgment. Shown beside a survey number: 63% rate their career outlook 4 or 5 out of 5.](/blog/how-ai-pilled-marketers-use-ai/img/quote-aalap-tanna.png)
 
