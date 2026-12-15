@@ -4,10 +4,9 @@ import type { BlogPostData } from "@/lib/blog-schema";
 interface Props {
   title: string;
   data: NonNullable<BlogPostData["researchCover"]>;
-  heading: "h1" | "h2";
 }
 
-const { title, data, heading: Heading } = Astro.props;
+const { title, data } = Astro.props;
 ---
 
 <div class="research-cover">
@@ -16,7 +15,7 @@ const { title, data, heading: Heading } = Astro.props;
       <img src="/growth-circuit-logo.svg" alt="" width="48" height="48" />
       Growth Circuit
     </div>
-    <Heading>{title.replace(/ (\S+) (\S+)$/, "\u00a0$1\u00a0$2")}</Heading>
+    <h2>{title.replace(/ (\S+) (\S+)$/, "\u00a0$1\u00a0$2")}</h2>
   </div>
   <div class="cover-finding">
     <div class="cover-stat">
@@ -57,7 +56,7 @@ const { title, data, heading: Heading } = Astro.props;
     width: 4cqw;
     height: auto;
   }
-  :global(#gc-site) .research-cover .cover-title :is(h1, h2) {
+  :global(#gc-site) .research-cover .cover-title h2 {
     margin: 2.5cqw 0 0;
     color: inherit;
     font-size: 5.65cqw;
@@ -129,7 +128,7 @@ const { title, data, heading: Heading } = Astro.props;
     .cover-title { padding: 7cqw 6cqw 48px; }
     .brand-line { font-size: 13px; gap: 8px; }
     .brand-line img { width: 28px; }
-    :global(#gc-site) .research-cover .cover-title :is(h1, h2) {
+    :global(#gc-site) .research-cover .cover-title h2 {
       font-size: 6.65cqw;
       margin-top: 16px;
     }
