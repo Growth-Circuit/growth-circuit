@@ -1,4 +1,7 @@
 import { test, expect } from "@playwright/test";
+import { loadContent } from "../content.js";
+
+const { rooms } = loadContent("content");
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -6,15 +9,14 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
 });
 
-for (const [id, heading] of Object.entries({
-  library: "Writing", theatre: "Speaking", cafe: "Community", workshop: "Projects", about: "Hi, I’m Lucy!",
-})) {
+for (const [id, { title: heading, links }] of Object.entries(rooms)) {
   test(`${id} sign opens ${heading} and returns to the street`, async ({ page }) => {
     await page.locator(`#${id} .sign`).click();
     await expect(page.locator(".visitor")).toHaveClass(/walking/);
     await expect(page.locator(`#${id}.destination .sign`)).toBeInViewport();
     await expect(page.getByRole("dialog", { name: heading })).toBeVisible();
-    await expect(page.locator("article a").first()).toHaveAttribute("href", /^https:\/\//);
+    expect(await page.locator("article > a").evaluateAll(nodes => nodes.map(a => a.getAttribute("href"))))
+      .toEqual(links.map(link => link.path ?? link.url));
     await expect.poll(() => page.locator("article img").evaluateAll(imgs => imgs.every(img => img.naturalWidth > 0))).toBe(true);
     await page.getByRole("button", { name: "Back to the street" }).click();
     await expect(page.locator("main")).not.toHaveClass(/entering/);
@@ -31,15 +33,15 @@ test("walk, enter a door, jump via the map, and return", async ({ page }) => {
   await expect(page.getByText("Back to the start")).toBeVisible();
   await expect(page.locator("#theatre .sign")).toBeInViewport({ ratio: .98 });
   await page.locator("#about .target").click();
-  await expect(page.getByRole("dialog", { name: "Hi, I’m Lucy!" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: rooms.about.title })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.locator("#map").click();
   await page.locator("[data-room=cafe]").click();
-  await expect(page.getByRole("dialog", { name: "Community" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: rooms.cafe.title })).toBeVisible();
   await page.locator("#close").click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await page.keyboard.press("ArrowLeft");
-  await expect(page.getByRole("dialog", { name: "Writing" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: rooms.library.title })).toBeVisible();
 });
 
 test("preview the five looks, turn around and save a personalised visitor", async ({ page }) => {

@@ -1,12 +1,14 @@
 import "@fontsource-variable/nunito";
 import "@fontsource-variable/fraunces";
 import { avatar } from "./avatar.js";
-import { copy, rooms } from "./content.js";
+import { copy } from "./ui.js";
+import { escape } from "./escape.js";
 import { street } from "./street.js";
 import { music } from "./music.js";
 import { icon } from "./icons.js";
 
 const $ = selector => document.querySelector(selector);
+const rooms = JSON.parse($("#town-content").textContent);
 const dialog = $("dialog");
 const panel = $("article");
 const storageKey = "lucyhoyle.";
@@ -40,15 +42,18 @@ for (const key of ["music", "close", "help"]) {
 town.draw();
 
 function room(id) {
-  const {title, description, links} = rooms[id];
+  const {title, html, links} = rooms[id];
   const banner = id === "about"
     ? `<img class="lucy" src="/art/lucy.webp" alt="Lucy Hoyle">`
     : `<img class="banner" src="/art/${id}-inside.webp" alt="">`;
   return `${banner}
     <div class="eyebrow">${icon(id)}${copy[id]}</div>
-    <h2 id="title">${title}</h2>
-    <p>${description}</p>
-    ${links.map(({label, url}) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}<span aria-hidden="true">↗</span></a>`).join("")}
+    <h2 id="title">${escape(title)}</h2>
+    <div class="prose">${html}</div>
+    ${links.map(({label, url, path}) => path
+      ? `<a href="${escape(path)}">${escape(label)}<span aria-hidden="true">→</span></a>`
+      : `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)}<span aria-hidden="true">↗</span></a>`
+    ).join("")}
     <button class="action">${copy.return}</button>`;
 }
 
@@ -71,7 +76,7 @@ function openPanel(id) {
       ${Object.entries(rooms).map(([key, value]) => `
         <button class="route" data-room="${key}">
           ${icon(key)}
-          ${copy[key]}<small>${value.title}</small>
+          ${copy[key]}<small>${escape(value.title)}</small>
           <span aria-hidden="true">→</span>
         </button>`).join("")}`;
     panel.querySelectorAll(".route").forEach(button => button.onclick = () => {

@@ -1,4 +1,4 @@
-import { copy } from "./content.js";
+import { copy } from "./ui.js";
 import { icon } from "./icons.js";
 
 // Original outfit, hair and skin swatches also act as the midtones for each tint.

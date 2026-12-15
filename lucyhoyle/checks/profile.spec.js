@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { rooms } from "../content.js";
+import { loadContent } from "../content.js";
+import { topics } from "../content.config.js";
+
+const { rooms } = loadContent("content");
 
 test("the town links directly to the agent profile", async ({ page }) => {
   await page.goto("/");
@@ -21,13 +24,16 @@ test.describe("agent access", () => {
     const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
     expect(schema.mainEntity).toMatchObject({ "@type": "Person", name: "Lucy Hoyle" });
     await page.getByRole("link", { name: /full profile without JavaScript/ }).click();
-    await expect(page.locator("main h2")).toHaveText(["About", "Writing", "Speaking", "Community", "Projects"]);
+    await expect(page.locator("main h2")).toHaveCount(5);
     await expect(page.locator("script:not([type='application/ld+json'])")).toHaveCount(0);
-    for (const { description, links } of Object.values(rooms)) {
-      await expect(page.getByText(description)).toBeVisible();
-      for (const { label, url } of links) {
-        await expect(page.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", url);
-      }
+    for (const [key, { title, html, links }] of Object.entries(rooms)) {
+      const section = page.locator(`#${topics[key]}`);
+      await expect(section.locator("h2")).toHaveText(key === "about" ? "About" : title);
+      const expected = await page.evaluate(markup => new DOMParser().parseFromString(markup, "text/html").body.textContent, html);
+      await expect(section).toContainText(expected);
+      expect(await section.locator("div > ul:last-child > li > a").evaluateAll(nodes =>
+        nodes.map(a => [a.textContent, a.getAttribute("href")])
+      )).toEqual(links.map(({ label, url, path }) => [label, path ?? url]));
     }
   });
 });
@@ -47,7 +53,7 @@ test("Markdown and JSON provide the same profile and absolute links as the town"
     expect(markdown).toContain(description);
     for (const { label, url } of links) {
       expect(url).toMatch(/^https:\/\//);
-      expect(markdown).toContain(`[${label}](${url})`);
+      expect(markdown).toContain(`[${label.replace(/[\\[\]]/g, "\\$&")}](${url})`);
     }
   }
 });
