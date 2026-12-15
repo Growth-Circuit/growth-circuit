@@ -16,7 +16,6 @@ To test whether what I keep hearing on [The Marketing Engineer Podcast](https://
 
 <figure class="blog-infographic">
   <img src="/blog/how-ai-pilled-marketers-use-ai/img/infographic.png" alt="Growth Circuit infographic summarizing the cleaned N=40 marketer AI survey and 17 podcast interviews: 93% build tools or agents, 80% pick building tools vs 25% writing copy, 78% use Claude, 50% work in a terminal vs 40% in chat, 74% of teams have an AI builder, 47% use a version-controlled Git repo, 17 of 20 leads hired fewer or cut headcount, and 85% feel more pressure while 60% stay optimistic." width="576" height="1024" loading="eager" />
-  <figcaption>The infographic uses the 40 cleaned responses. The post uses all 49, so some numbers differ. Both are in the table at the end.</figcaption>
 </figure>
 
 ## How to read this sample
@@ -26,7 +25,7 @@ To test whether what I keep hearing on [The Marketing Engineer Podcast](https://
   <p>This is a small, self-selected sample: 49 heavy AI users from my network, and 90% of them use AI several times a day. It shows what early adopters are doing. It can't tell you what the average marketer is doing.</p>
 </aside>
 
-A quick note on the numbers. A LinkedIn post about the survey mentioned a $100 gift card, and 8 low-effort entries showed up right after. Take those out, plus 1 duplicate, and you get a cleaned set of 40. I use all 49 unless I say otherwise. [Method and disclosures](#disclosures-and-method) are at the end.
+The full method and my disclosures are [at the end](#disclosures-and-method).
 
 ## Shift 1: Building tools came first. Writing copy came fifth.
 
@@ -65,14 +64,14 @@ Other builders on the show described the same shift into tooling:
 
 <aside class="section-takeaway">
   <p class="section-takeaway-label">Key takeaway</p>
-  <p>In the cleaned sample of 40, coding agents and terminals beat chat apps 50% to 40% as the main AI workspace. AI built into SaaS tools (5%) and visual workflow builders (3%) barely register. Across all 49, Claude is the go-to model for 65%.</p>
+  <p>Coding agents and terminals beat chat apps 50% to 40% as the main AI workspace. AI built into SaaS tools (5%) and visual workflow builders (3%) barely register. Claude is the go-to model for 65%.</p>
 </aside>
 
-In the cleaned 40, half of respondents (20) do most of their AI work inside a coding agent or terminal like Claude Code, Codex, Cursor, or Devin. Chat apps are second at 16 (40%).
+Half of respondents (20 of 40) do most of their AI work inside a coding agent or terminal like Claude Code, Codex, Cursor, or Devin. Chat apps are second at 16 (40%).
 
 ![Horizontal bar chart titled Terminal > Chat based on 40 cleaned responses: 50% work primarily in a coding agent or terminal, 40% in a chat app, 5% built into existing tools, 3% in workflow builders like Clay, n8n, or Zapier, and 3% in their own scripts or the API](/blog/how-ai-pilled-marketers-use-ai/img/4-where-ai-work-happens.png)
 
-This chart uses the cleaned 40. With all 49, chat apps edge ahead, 22 (45%) to 20 (41%), because 6 of the 9 removed entries picked a chat app and none picked a coding agent. Either way, 4 in 10 respondents doing most of their AI work in a terminal would have sounded absurd two years ago.
+Marketers picking a terminal over a chat window would have sounded absurd two years ago.
 
 The bottom of the chart matters as much as the top. Only 2 of 40 (5%) do most of their AI work in AI features built into existing tools (Microsoft Copilot, Notion AI, Google Workspace), and only 1 (3%) in a drag-and-drop workflow builder like Clay, n8n, or Zapier.
 
@@ -80,7 +79,7 @@ At Gamma, where [Ravish Agrawal](https://www.youtube.com/watch?v=XBTE3GyD7GU&t=3
 
 [![Quote card from Ravish Agrawal, Head of Growth Marketing at Gamma: Every tool I use, I have actually stopped using them in their UI. Shown beside a survey number: 50% do most of their AI work in a coding agent or terminal.](/blog/how-ai-pilled-marketers-use-ai/img/quote-ravish-agrawal.png)](https://www.youtube.com/watch?v=XBTE3GyD7GU&t=307)
 
-That move from browser tabs into code fits the model breakdown. Anthropic's Claude is the go-to model family for 32 of 49 respondents (65%), more than three times OpenAI's GPT at 10 (20%). xAI's Grok has 5 (10%) and Google's Gemini has 2 (4%). In the cleaned 40, Claude's share rises to 78%.
+That move from browser tabs into code fits the model breakdown. Anthropic's Claude is the go-to model family for 32 of 49 respondents (65%), more than three times OpenAI's GPT at 10 (20%). xAI's Grok has 5 (10%) and Google's Gemini has 2 (4%).
 
 ![Horizontal bar chart of primary model family across 49 respondents: Anthropic Claude 65%, OpenAI GPT 20%, xAI Grok 10%, and Google Gemini 4%](/blog/how-ai-pilled-marketers-use-ai/img/3-model-family.png)
 
@@ -118,7 +117,7 @@ On the podcast, [Lucy Hoyle](https://www.youtube.com/watch?v=0ledpRF5LTI&t=855),
 
 Inside much larger enterprises, that shared repo pattern is already standard infrastructure. [Andy McCutcheon](https://youtu.be/2XpMl9vIiJ0?t=1233), Marketing AI Lead at Block, described how Block runs a central GitHub agent monorepo where marketers contribute skills alongside engineering teams. [Holly Chen](https://www.youtube.com/watch?v=u7CVzssstQw&t=1334), VP of Growth Marketing at Samsara (where the team built 90 AI agents inside a $2B ARR org), keeps a shared repo of approved skills that ops and engineering push live, and [checks in interviews](https://www.youtube.com/watch?v=u7CVzssstQw&t=563) whether a marketer is still using AI as a personal thought partner or already building shareable workflow systems.
 
-This is already showing up in headcount. I asked the 28 team leads, managers, and founders how AI affected hiring. That's a small group, so I'll stick to counts. **22 of 28** hired fewer people than planned (15) or reduced headcount (7) because of AI. 3 saw no change and 3 hired more. All 3 "hired more" answers came from the low-effort entries. In the cleaned 40, it's **17 of 20**, with 3 seeing no change and nobody hiring more.
+This is already showing up in headcount. I asked the 28 team leads, managers, and founders how AI affected hiring. That's a small group, so I'll stick to counts. **22 of 28** hired fewer people than planned (15) or reduced headcount (7) because of AI. 3 saw no change and 3 hired more.
 
 Cheryl Wolf, Enterprise Marketing Lead at Vercel, described the same shift from inside a team:
 
@@ -212,13 +211,13 @@ Where the data and the podcast evidence come from:
 - Growth Circuit is my community, co-run with Lucy Hoyle. 28 of the 49 responses came through Growth Circuit: our newsletter (13), a December 3 email to about 547 subscribers (9), the website banner (5), and our welcome email (1). Another 11 came from LinkedIn and 10 from untagged links.
 - The survey offered a $100 gift card for any named quote I publish. That drew a short burst of low-effort entries right after the LinkedIn post. Two respondents are existing project contacts and are included in the counts. The five survey quotes in this post come from respondents who agreed to be quoted by name.
 
-The survey got 50 submissions. I removed my own test entry, which leaves 49. The cleaned 40 also drops 1 confirmed duplicate and 8 low-effort or gift-card-style entries. Seven of the eight charts use all 49. The "where AI work happens" chart uses the cleaned 40, since that's the one result where those entries change which answer comes out on top.
+The survey got 50 submissions. I removed my own test entry, which leaves 49, and the post uses those 49. The LinkedIn post that mentioned the gift card drew 8 low-effort entries, and there was 1 confirmed duplicate. Removing those 9 leaves a cleaned set of 40. Two things use the 40: the infographic at the top, and the "where AI work happens" chart. With all 49, chat apps lead coding agents 22 (45%) to 20 (41%), because 6 of the 9 removed entries picked a chat app and none picked a coding agent.
 
 Of the 49, 34 work in marketing, growth, or product marketing. 29 are in the NYC metro area, 4 in the SF Bay Area, 8 elsewhere in the US, and 8 outside the US, so I'm not comparing regions.
 
 ## All the numbers in one place
 
-Both sets of numbers, side by side. Responses came in between November 21 and December 14, 2026. Tally logged 46 unique respondents, so a few repeats or shared devices may still be in there beyond the 1 duplicate I removed from the cleaned 40.
+Both sets of numbers, side by side. Responses came in between November 21 and December 14, 2026. Tally logged 46 unique respondents, so a few repeats or shared devices may still be in there.
 
 | Measure | All (N=49) | Cleaned (N=40) |
 |---|---|---|
@@ -254,8 +253,8 @@ The survey ran on Tally from November 21 to December 14, 2026 and collected 49 c
 
 ### Why does the post show two sample sizes, 49 and 40?
 
-The 49 is every completed response except Nick's own test entry. The cleaned 40 also drops 1 confirmed duplicate and 8 low-effort entries that came in after a LinkedIn post mentioned a $100 gift card for published quotes. Seven of the eight charts use all 49. The "where AI work happens" chart uses the cleaned 40, because those entries change which answer comes out on top.
+The 49 is every completed response except Nick's own test entry. The cleaned 40 also drops 1 confirmed duplicate and 8 low-effort entries that came in after a LinkedIn post mentioned a $100 gift card for published quotes. The post reports all 49. The infographic and the "where AI work happens" chart use the 40, because those entries change which answer comes out on top.
 
 ### Why are technical marketers moving from chat apps to coding agents like Claude Code?
 
-In the cleaned sample of 40, 50% of respondents do most of their AI work in a coding agent or terminal (such as Claude Code, Codex, Cursor, or Devin), ahead of chat apps at 40%. AI built into SaaS tools (5%) and drag-and-drop workflow builders (3%) trail far behind. Working in code and shared Git repositories lets teams connect multiple tools directly, version-control prompts and skills, and run scheduled background agents reliably instead of repeating manual prompts in a browser tab.
+Half of respondents (20 of 40) do most of their AI work in a coding agent or terminal (such as Claude Code, Codex, Cursor, or Devin), ahead of chat apps at 40%. AI built into SaaS tools (5%) and drag-and-drop workflow builders (3%) trail far behind. Working in code and shared Git repositories lets teams connect multiple tools directly, version-control prompts and skills, and run scheduled background agents reliably instead of repeating manual prompts in a browser tab.
