@@ -19,9 +19,9 @@ npx playwright install --with-deps chromium webkit
 npm test
 ```
 
-Edit `content.js` for copy and external links. Each pair is English, then French. `street.js` places doors and signs in percentages of the wide and portrait scenes.
+Edit `content.js` for English copy and external links. `street.js` places doors and signs in percentages of the wide and portrait scenes.
 
-First-time visitors can explore as Lucy or customise one of five starting looks. They can also skip straight to a building and edit their avatar later. The saved look and language stay in the current browser; no account, database, AI service or keys are required to visit.
+First-time visitors can explore as Lucy or customise one of five starting looks. They can also skip straight to a building and edit their avatar later. The saved look stays in the current browser; no account, database, AI service or keys are required to visit.
 
 `avatar.js` pairs each traveller’s `public/art/<id>-{front,back}.webp` with matching PNG masks. The red, green and blue channels select outfit, hair and skin respectively. The first swatch in each row restores the original colours. Keep the front and back views aligned at the feet when replacing the art.
 

@@ -9,7 +9,6 @@ import { icon } from "./icons.js";
 const $ = selector => document.querySelector(selector);
 const dialog = $("dialog");
 const panel = $("article");
-const languages = $("#languages");
 const storageKey = "lucyhoyle.";
 function read(key) {
   try { return localStorage.getItem(storageKey + key); } catch { return null; }
@@ -32,51 +31,13 @@ $("#lucy").onclick = () => {
 for (const marker of document.querySelectorAll("[data-icon]")) {
   marker.innerHTML = icon(marker.dataset.icon);
 }
-let language = read("language") === "fr" ? 1 : 0;
-const text = key => copy[key][language];
-
-function translate() {
-  document.documentElement.lang = language ? "fr" : "en";
-  document.title = `Lucy Hoyle — ${text("tagline")}`;
-  $("#code").textContent = language ? "FR" : "EN";
-  $("#directions").innerHTML = `<span class="scroll">${text("walk")}</span><span class="swipe">${text("swipe")}</span><span class="back">${text("back")}</span>`;
-  for (const el of document.querySelectorAll("[data-text]")) el.textContent = text(el.dataset.text);
-  for (const key of ["music", "language", "close", "help", "flag"]) {
-    $(`#${key}`).setAttribute("aria-label", text(key));
-    $(`#${key}`).title = text(key);
-  }
-  town.draw();
+$("#directions").innerHTML = `<span class="scroll">${copy.walk}</span><span class="swipe">${copy.swipe}</span><span class="back">${copy.back}</span>`;
+for (const el of document.querySelectorAll("[data-text]")) el.textContent = copy[el.dataset.text];
+for (const key of ["music", "close", "help"]) {
+  $(`#${key}`).setAttribute("aria-label", copy[key]);
+  $(`#${key}`).title = copy[key];
 }
-
-function menu(show) {
-  languages.hidden = !show;
-  $("#language").setAttribute("aria-expanded", String(show));
-}
-function changeLanguage(next) {
-  menu(false);
-  language = Number(next === "fr");
-  remember("language", next);
-  translate();
-  $(".pole .flag").animate(
-    [{transform:"translateY(75%)", opacity:0}, {transform:"translateY(0)", opacity:1}],
-    {duration:matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500},
-  );
-}
-$("#flag").onclick = () => changeLanguage(language ? "en" : "fr");
-$("#language").onclick = () => menu(languages.hidden);
-for (const option of languages.children) option.onclick = () => {
-  changeLanguage(option.dataset.lang);
-  $("#language").focus();
-};
-document.addEventListener("click", event => {
-  if (!event.target.closest(".settings")) menu(false);
-});
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !languages.hidden) {
-    menu(false);
-    $("#language").focus();
-  }
-});
+town.draw();
 
 function room(id) {
   const {title, description, links} = rooms[id];
@@ -84,15 +45,14 @@ function room(id) {
     ? `<img class="lucy" src="/art/lucy.webp" alt="Lucy Hoyle">`
     : `<img class="banner" src="/art/${id}-inside.webp" alt="">`;
   return `${banner}
-    <div class="eyebrow">${icon(id)}${text(id)}</div>
-    <h2 id="title">${title[language]}</h2>
-    <p>${description[language]}</p>
-    ${links.map(link => `<a href="${link[2]}" target="_blank" rel="noopener noreferrer">${link[language]}<span aria-hidden="true">↗</span></a>`).join("")}
-    <button class="action">${text("return")}</button>`;
+    <div class="eyebrow">${icon(id)}${copy[id]}</div>
+    <h2 id="title">${title}</h2>
+    <p>${description}</p>
+    ${links.map(({label, url}) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}<span aria-hidden="true">↗</span></a>`).join("")}
+    <button class="action">${copy.return}</button>`;
 }
 
 function openPanel(id) {
-  menu(false);
   panel.className = id;
   let cleanup;
   function close(destination) {
@@ -102,28 +62,28 @@ function openPanel(id) {
     if (destination) town.enter(destination);
   }
   if (id === "edit") {
-    cleanup = customise(panel, language, text, value => {
+    cleanup = customise(panel, value => {
       start(value);
       close();
     });
   } else if (id === "map") {
-    panel.innerHTML = `<h2 id="title">${text("map")}</h2>
+    panel.innerHTML = `<h2 id="title">${copy.map}</h2>
       ${Object.entries(rooms).map(([key, value]) => `
         <button class="route" data-room="${key}">
           ${icon(key)}
-          ${text(key)}<small>${value.title[language]}</small>
+          ${copy[key]}<small>${value.title}</small>
           <span aria-hidden="true">→</span>
         </button>`).join("")}`;
     panel.querySelectorAll(".route").forEach(button => button.onclick = () => {
       close(button.dataset.room);
     });
   } else if (id === "help") {
-    panel.innerHTML = `<h2 id="title">${text("welcome")}</h2>
-      <p>${text("instructions")}</p><p>${text("tip")}</p>
-      <details><summary>${text("inspiration")}</summary>
-        <figure><img src="/art/street-photo.webp" alt="${text("inspiration")}"><figcaption>© PierreCezard</figcaption></figure>
+    panel.innerHTML = `<h2 id="title">${copy.welcome}</h2>
+      <p>${copy.instructions}</p>
+      <details><summary>${copy.inspiration}</summary>
+        <figure><img src="/art/street-photo.webp" alt="${copy.inspiration}"><figcaption>© PierreCezard</figcaption></figure>
       </details>
-      <button class="action">${text("return")}</button>`;
+      <button class="action">${copy.return}</button>`;
   } else {
     panel.innerHTML = room(id);
   }
@@ -139,7 +99,6 @@ function openPanel(id) {
 }
 for (const id of ["map", "edit", "help"]) $(`#${id}`).onclick = () => openPanel(id);
 music($("#music"));
-translate();
 document.fonts.ready.then(town.draw);
 
 for (let i = 0; i < 19; i++) {

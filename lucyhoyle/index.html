@@ -15,7 +15,7 @@
     <main class="welcome">
       <div class="world">
         <div class="horizon"></div>
-        <button class="pole" id="flag"><span class="flag"></span></button>
+        <div class="pole" aria-hidden="true"><span class="flag"></span></div>
         <div id="doors"></div>
       </div>
       <div id="petals" aria-hidden="true"></div>
@@ -40,14 +40,6 @@
               <path class="mute" d="M3 2l18 20"/>
             </svg>
           </button>
-          <button id="language" class="pill" aria-expanded="false" aria-controls="languages">
-            <span class="flag"></span><span id="code">EN</span>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
-          </button>
-          <div id="languages" hidden>
-            <button lang="en" data-lang="en"><span class="flag"></span>English</button>
-            <button lang="fr" data-lang="fr"><span class="flag"></span>Français</button>
-          </div>
         </div>
         <div class="start">
           <button id="edit" class="pill">

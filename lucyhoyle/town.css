@@ -39,21 +39,16 @@ main { isolation: isolate; background: #f9e3bb }
   filter: blur(.55px); opacity: .88;
   mask: url(/art/town-horizon.png) center / 100% 100% luminance;
 }
-.horizon::before,.horizon::after {
+.horizon::before {
   content: ""; position: absolute; bottom: 0; left: 0; width: 100%; height: 92%;
   transform: translateY(calc(var(--depth) * .4));
   background: url(/art/bristol.webp) center / 100% 100% no-repeat;
-  transition: opacity .65s;
 }
-.horizon::after { background-image: url(/art/normandy.webp); opacity: 0 }
-:lang(fr) .horizon::after { opacity: 1 }
-:lang(fr) .horizon::before { opacity: 0 }
 .flag {
   display: block; width: 1.58em; aspect-ratio: 1.5; border-radius: 3px;
   background: url(/art/uk.svg) center / cover;
   box-shadow: inset 0 0 0 1px #4c31232e;
 }
-.flag:lang(fr) { background: linear-gradient(90deg,#26467e 33%,#fff 33% 66%,#e74448 66%) }
 .pole {
   position: absolute; left: 50.3%; bottom: 64.2%; width: 5.6vh; height: 6.1vh;
   border-left: max(1.5px,.2vh) solid var(--ink);
@@ -63,7 +58,6 @@ main { isolation: isolate; background: #f9e3bb }
   animation: flutter 3s ease-in-out infinite alternate;
   filter: drop-shadow(1px 2px 1px #784e3426);
 }
-.pole:hover .flag { scale: 1.12 }
 @keyframes flutter {
   from {clip-path: polygon(0 0,28% 6%,67% 0,100% 7%,100% 100%,64% 93%,30% 100%,0 94%)}
   to {clip-path: polygon(0 6%,35% 0,64% 8%,100% 1%,100% 94%,60% 100%,32% 92%,0 100%)}
@@ -78,7 +72,6 @@ header p {
   margin: .7vh auto 0; font-size: min(1.23vw,2.15vh,26px);
   font-weight: 750; letter-spacing: .003em; text-shadow: 0 1px 7px #fffefa;
 }
-header:lang(fr) p { font-size: min(.91vw,2vh,24px) }
 
 /* The markers stay legible as the camera pushes into the street. */
 .door {
@@ -110,7 +103,7 @@ header:lang(fr) p { font-size: min(.91vw,2vh,24px) }
 .door:focus-visible .sign { outline: 4px solid #146987; outline-offset: 3px }
 .controls,#petals { pointer-events: none }
 .controls > * { position: absolute; pointer-events: auto }
-.pill, #languages {
+.pill {
   border-radius: 32px; border: 1px solid var(--line); background: var(--paper);
   padding: 0 1.15em; gap: .57em; height: 3em;
   font-size: clamp(15px,1.12vw,20px); font-weight: 780;
@@ -127,13 +120,6 @@ header:lang(fr) p { font-size: min(.91vw,2vh,24px) }
 #music[aria-pressed=true] { background: #ffd5d0 }
 #music[aria-pressed=true] .mute { display: none }
 #music .mute { stroke: var(--paper); stroke-width: 5; filter: drop-shadow(-1px 1.8px var(--ink)) }
-#language svg { width: .9em; stroke-width: 2.7 }
-#languages {
-  position: absolute; top: calc(100% + 12px); right: 0; padding: .4em; height: auto;
-  border-radius: 1em;
-}
-#languages button { gap: .65em; padding: .6em; border-radius: .65em; width: 100%; justify-content: start }
-#languages button:hover { background: #f3dfbb }
 #help,.start,#walk { bottom: max(var(--margin),calc(env(safe-area-inset-bottom) + 12px)) }
 #help { font-family: var(--heading); font-size: clamp(22px,1.9vw,34px); width: 1.95em; height: 1.95em }
 #edit,#lucy { padding-left: .4em }
@@ -292,7 +278,6 @@ figcaption { font-size: 13px }
   header { top: 6% }
   h1 img { width: 27vw }
   header p { font-size: 1.35vw }
-  header:lang(fr) p { font-size: 1.05vw }
 }
 @media (max-aspect-ratio: 9/10) {
   .world { background-image: url(/art/town-tall.webp); transform-origin: 51.5% 64% }
@@ -300,15 +285,13 @@ figcaption { font-size: 13px }
     left: 40.1%; top: 50.88%; width: 23.96%; height: 7.32%;
     mask-image: url(/art/town-tall-horizon.png);
   }
-  .horizon::before,.horizon::after { height: 76% }
+  .horizon::before { height: 76% }
   .pole { bottom: 50.5%; left: 51%; height: 5.9dvh }
   .pole .flag { width: 4dvh }
   header { top: 12% }
   h1 img { width: min(63vw,38dvh) }
   header p { font-size: min(3.6vw,2.1dvh,22px); max-width: 50vw; text-wrap: balance }
-  header:lang(fr) p { font-size: min(3.4vw,1.9dvh) }
   .sign { font-size: clamp(13px,3.75vw,22px); padding: .66em .8em; gap: .36em }
-  .sign:lang(fr) { font-size: clamp(12px,3.3vw,20px) }
   #about { height: 11dvh }
   .visitor { --height: 27dvh }
   .door { height: 20dvh; width: 22vw }
@@ -317,7 +300,7 @@ figcaption { font-size: 13px }
 @media (max-width: 680px), (max-height: 550px) {
   .pill { font-size: 14px }
   .settings { gap: 8px }
-  #map,#language { padding: 0 .75em }
+  #map,.settings a { padding: 0 .75em }
   main:not(.welcome) #edit { padding: 0; width: 3.3em; height: 3.3em }
   main:not(.welcome) #edit .portrait { width: 100%; height: 100% }
   #edit span[data-text=edit] { position: absolute; clip-path: inset(100%) }
@@ -368,8 +351,7 @@ figcaption { font-size: 13px }
 }
 @media (max-height: 550px) {
   header { top: 3% }
-  header p,header:lang(fr) p { font-size: 1.15vw }
-  header:lang(fr) p { font-size: .9vw }
+  header p { font-size: 1.15vw }
   .sign { font-size: 13px }
   .visitor { --height: 28dvh; margin-top: -4dvh }
   .welcome .start { bottom: 2dvh }

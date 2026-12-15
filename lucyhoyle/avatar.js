@@ -1,3 +1,4 @@
+import { copy } from "./content.js";
 import { icon } from "./icons.js";
 
 // Original outfit, hair and skin swatches also act as the midtones for each tint.
@@ -11,19 +12,19 @@ const travellers = [
 
 const palette = [
   {
-    title: ["Outfit", "Tenue"],
+    title: "Outfit",
     colors: ["#bd3529", "#ed8395", "#6b8964", "#547ba6", "#965e99"],
-    names: [["Red", "Rouge"], ["Pink", "Rose"], ["Green", "Vert"], ["Blue", "Bleu"], ["Purple", "Violet"]],
+    names: ["Red", "Pink", "Green", "Blue", "Purple"],
   },
   {
-    title: ["Hair", "Cheveux"],
+    title: "Hair",
     colors: ["#efb362", "#ad582f", "#744631", "#3a2d32", "#ddd2c6"],
-    names: [["Blonde", "Blond"], ["Auburn", "Roux"], ["Brown", "Châtain"], ["Black", "Noir"], ["Silver", "Argent"]],
+    names: ["Blonde", "Auburn", "Brown", "Black", "Silver"],
   },
   {
-    title: ["Skin", "Peau"],
+    title: "Skin",
     colors: ["#ffcca0", "#e8ac78", "#c98554", "#965633", "#62382c"],
-    names: [["Light", "Claire"], ["Peach", "Pêche"], ["Tan", "Hâlée"], ["Brown", "Brune"], ["Deep", "Foncée"]],
+    names: ["Light", "Peach", "Tan", "Brown", "Deep"],
   },
 ];
 
@@ -95,17 +96,17 @@ export function avatar(initial) {
   }
   paint(saved);
 
-  return function customise(panel, language, text, save) {
+  return function customise(panel, save) {
     let draft = [...saved];
     panel.innerHTML = `
-      <h2 id="title">${text("create")}</h2>
+      <h2 id="title">${copy.create}</h2>
       <div class="studio">
         <img class="front" alt="">
         <img class="rear" alt="">
-        <button id="turn" aria-pressed="false">${icon("turn")}${text("turn")}</button>
+        <button id="turn" aria-pressed="false">${icon("turn")}${copy.turn}</button>
       </div>
       <form class="customise">
-        <fieldset class="models"><legend>${text("looks")}</legend>
+        <fieldset class="models"><legend>${copy.looks}</legend>
           ${travellers.map(({id, name}, i) => `
             <label><input type="radio" name="model" value="${i}">
               <span class="portrait"><img src="/art/${id}-front.webp" alt=""></span>${name}
@@ -114,18 +115,18 @@ export function avatar(initial) {
         <div class="colours"></div>
       </form>
       <div class="actions">
-        <button id="shuffle" title="${text("shuffle")}" aria-label="${text("shuffle")}">${icon("shuffle")}</button>
-        <button class="action">${text("save")}${icon("next")}</button>
+        <button id="shuffle" title="${copy.shuffle}" aria-label="${copy.shuffle}">${icon("shuffle")}</button>
+        <button class="action">${copy.save}${icon("next")}</button>
       </div>`;
     const form = panel.querySelector("form");
     function refresh() {
       form.elements.model.value = String(draft[0]);
       const { base } = travellers[draft[0]];
       panel.querySelector(".colours").innerHTML = palette.map(({title, colors, names}, i) => `
-        <fieldset><legend>${title[language]}</legend>
+        <fieldset><legend>${title}</legend>
           ${[base[i], ...colors].map((color, j) => `
             <input type="radio" name="colour${i}" data-channel="${i}" value="${j}" style="--color:${color}"
-              aria-label="${j ? names[j-1][language] : text("original")}"
+              aria-label="${j ? names[j-1] : copy.original}"
               ${draft[i+1] === j ? "checked" : ""}>`).join("")}
         </fieldset>`).join("");
       paint(draft);

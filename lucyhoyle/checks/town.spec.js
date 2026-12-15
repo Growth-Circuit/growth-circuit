@@ -78,23 +78,20 @@ test("cancelling a random look still lets visitors start as Lucy", async ({ page
   await expect(page.locator(".sprite .body")).toHaveAttribute("src", "/art/lucy-back.webp");
 });
 
-test("flag changes the town and language, and the preferences survive reload", async ({ page }) => {
-  await page.locator("#flag").click();
-  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-  await expect(page.getByText("Bibliothèque")).toBeVisible();
-  await expect.poll(() => page.locator(".horizon").evaluate(el => getComputedStyle(el, "::after").opacity)).toBe("1");
+test("old language preferences do not override English or affect avatar saves", async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem("lucyhoyle.language", "fr"));
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByText("Library")).toBeVisible();
+  await expect(page.locator("#language, button#flag")).toHaveCount(0);
   await page.locator("#edit").click();
-  await page.getByRole("radio", { name: "Vert" }).check();
-  await page.getByRole("radio", { name: "Châtain" }).check();
-  await page.getByRole("radio", { name: "Hâlée" }).check();
-  await page.getByText("En route !").click();
+  await page.getByRole("radio", { name: "Green" }).check();
+  await page.getByRole("group", { name: "Hair" }).getByRole("radio", { name: "Brown" }).check();
+  await page.getByRole("radio", { name: "Tan" }).check();
+  await page.getByText("Let’s explore").click();
   await expect(page.locator(".sprite .body")).toHaveAttribute("src", /^data:image/);
   await page.reload();
-  await expect(page.locator("#code")).toHaveText("FR");
   await expect(page.locator(".sprite .body")).toHaveAttribute("src", /^data:image/);
-  await page.locator("#language").click();
-  await page.getByText("English").click();
-  await expect(page.locator("#code")).toHaveText("EN");
   await page.locator("#edit").click();
   await expect(page.getByRole("radio", { name: "Green" })).toBeChecked();
   await page.getByRole("radio", { name: "Pink" }).check();
