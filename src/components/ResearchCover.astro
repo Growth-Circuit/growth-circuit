@@ -21,6 +21,7 @@ const { title, data, heading: Heading } = Astro.props;
   <div class="cover-finding">
     <div class="cover-stat">
       <strong>{data.number}</strong>
+      <small>{data.label}</small>
     </div>
     <div>
       <div class="cover-heading">{data.heading}</div>
@@ -95,18 +96,27 @@ const { title, data, heading: Heading } = Astro.props;
     letter-spacing: -.02em;
     line-height: 1.32;
   }
+  .cover-stat {
+    text-align: center;
+    padding: .75cqw 0 1.5cqw;
+    background: #0e2029;
+    border-radius: .8cqw;
+  }
+  .cover-stat small {
+    display: block;
+    font-size: 2.2cqw;
+    line-height: 1.25;
+    font-weight: 560;
+    color: #fffefb;
+    letter-spacing: -.01em;
+  }
   .cover-stat strong {
     display: block;
-    text-align: center;
-    padding: .9cqw 0 1.36cqw;
-    background: #0e2029;
     color: #f6a93b;
-    border-radius: .8cqw;
-    font-size: 12.4cqw;
+    font-size: 10.9cqw;
     font-weight: 800;
     letter-spacing: -.025em;
-    word-spacing: .035em;
-    line-height: 1.1;
+    line-height: 1;
   }
   .cover-heading {
     font-size: 3.33cqw;
@@ -126,6 +136,8 @@ const { title, data, heading: Heading } = Astro.props;
     .cover-finding { grid-template-columns: 1fr; padding: 5cqw 6cqw 7cqw; }
     .cover-heading { font-size: max(20px, 5cqw); text-wrap: balance; }
     .cover-caption { font-size: max(16px, 4cqw); margin-top: 12px; }
-    .cover-stat strong { width: fit-content; padding-inline: 3cqw; font-size: 21cqw; }
+    .cover-stat { width: fit-content; padding: 2.5cqw 4cqw 3cqw; }
+    .cover-stat strong { font-size: 21cqw; }
+    .cover-stat small { font-size: max(14px, 4.2cqw); }
   }
 </style>

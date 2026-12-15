@@ -112,7 +112,7 @@ test("the blog features the newest post when it is marked featured", async ({ pa
     "/blog/how-ai-pilled-marketers-use-ai",
   );
 
-  await expect(featured.locator(".cover-stat")).toContainText("84%");
+  await expect(featured.locator(".cover-stat")).toHaveText("84% of respondents", { useInnerText: true });
 
   // Other posts stay in the list, newest first, without repeating the featured post
   const listed = page.getByRole("region", { name: "All posts" });
@@ -163,7 +163,7 @@ test("the AI builders and tastemakers post renders its infographic, charts, quot
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(surveyTitle);
   await expect(page.locator(".blog-post-category")).toHaveText("Research");
   const cover = page.locator(".blog-post-header .research-cover");
-  await expect(cover.locator(".cover-stat")).toContainText("84%");
+  await expect(cover.locator(".cover-stat")).toHaveText("84% of respondents", { useInnerText: true });
   await expect(cover.locator(".cover-heading")).toHaveText("Marketers are building software, not generating copy");
   const socialImage = `https://growthcircuit.club${surveyPath}/img/cover.png`;
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", socialImage);

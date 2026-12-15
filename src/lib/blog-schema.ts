@@ -28,6 +28,7 @@ export const blogPostSchema = z
     researchCover: z.object({
       heading: z.string().trim().min(1),
       number: z.string().trim().min(1),
+      label: z.string().trim().min(1),
       caption: z.string().trim().min(1),
     }).optional(),
     /**

@@ -12,7 +12,8 @@ showHeroInOg: false
 researchCover:
   heading: "Marketers are building software, not generating copy"
   number: "84%"
-  caption: "41 of 49 respondents build tools, automations, or agents with AI."
+  label: "of respondents"
+  caption: "41 of 49 build tools, automations, or agents with AI."
 ---
 
 The best marketing teams I talk to barely touch AI for final copy anymore. They're shipping internal software from Claude Code, running scheduled agents in the background, and skipping headcount they would have hired a year ago. One marketer living in a terminal with a Git repo is now running functions that used to take three people.
