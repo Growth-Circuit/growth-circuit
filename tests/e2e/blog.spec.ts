@@ -178,6 +178,12 @@ test("the AI builders and tastemakers post renders its infographic, charts, quot
   await expect(quoted.filter({ hasText: "Aalap Tanna" }).locator(".blog-author-role")).toHaveText(
     "Founder and CEO, Word Force",
   );
+  await expect(quoted.filter({ hasText: "Lucy Hoyle" }).locator(".blog-author-role")).toHaveText(
+    "Senior Content Engineer, Carta",
+  );
+  await expect(quoted.filter({ hasText: "Cheryl Wolf" }).locator(".blog-author-role")).toHaveText(
+    "Member of Marketing Staff, Vercel",
+  );
   await expect(quoted.getByRole("img", { name: "Nicole Alonso", exact: true })).toHaveAttribute(
     "src",
     "/community/members/nicole-alonso.jpg",
