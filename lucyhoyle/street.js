@@ -5,15 +5,15 @@ const landscape = {
   library: [9, 80, 11, 42],
   theatre: [29, 74, 29, 50],
   about: [50.4, 65, 50.4, 41],
-  workshop: [70, 74, 70, 50],
-  cafe: [87, 78, 88, 42],
+  workshop: [71, 78, 70, 50],
+  cafe: [87, 83, 88, 42],
 };
 const portrait = {
   library: [7, 70, 18, 48],
   theatre: [28, 68, 21, 59],
   about: [51.2, 64, 50, 37],
-  workshop: [73, 68, 79, 59],
-  cafe: [91, 71, 83, 48],
+  workshop: [73, 71, 79, 59],
+  cafe: [91, 76, 83, 48],
 };
 
 export function street(visit, start) {
@@ -75,6 +75,7 @@ export function street(visit, start) {
     entering = null;
     main.inert = false;
     main.classList.remove("entering");
+    doors.querySelector(".destination")?.classList.remove("destination");
     visitor.classList.remove("walking");
     draw();
   }
@@ -93,18 +94,21 @@ export function street(visit, start) {
     }
     entering = id;
     clearTimeout(stop);
-    const x = Math.max(4, Math.min(96, (rect.left + rect.width / 2) / innerWidth * 100));
-    const y = rect.bottom / innerHeight * 100;
-    // At 1.55x only about 26% of the street extends past either screen edge.
-    const pan = Math.max(-26, Math.min(26, (50-x)*1.08));
-    main.style.setProperty("--pan", `${pan}% ${(tall.matches ? 64-y : 59-y)*.55}%`);
+    // Stop on the pavement in front of the shop, keeping the destination sign
+    // and feet in view even when the doorway is partly beyond the camera.
+    const x = Math.max(9, Math.min(91, (rect.left + rect.width / 2) / innerWidth * 100));
+    const y = Math.min(89, rect.bottom / innerHeight * 100);
     main.inert = true;
+    door.classList.add("destination");
     main.classList.add("entering");
     visitor.classList.add("walking");
-    visitor.style.left = `${x + (x-51.5)*.55 + pan}%`;
+    visitor.style.left = `${x}%`;
     visitor.style.top = `${y}%`;
-    visitor.style.setProperty("--size", id === "about" ? .24 : .59);
-    arrival = setTimeout(() => visit(id), reduced.matches ? 0 : 920);
+    visitor.style.setProperty("--size", id === "about" ? .38 : Math.min(1, .68 + (y - 70) * .02));
+    arrival = setTimeout(() => {
+      visitor.classList.remove("walking");
+      visit(id);
+    }, reduced.matches ? 0 : 1050);
   }
 
   for (const id of Object.keys(landscape)) {

@@ -12,11 +12,13 @@ test("each sign opens the right room and returns to the street", async ({ page }
   })) {
     await page.locator(`#${id} .sign`).click();
     await expect(page.locator(".visitor")).toHaveClass(/walking/);
+    await expect(page.locator(`#${id}.destination .sign`)).toBeInViewport();
     await expect(page.getByRole("dialog", { name: heading })).toBeVisible();
     await expect(page.locator("article a").first()).toHaveAttribute("href", /^https:\/\//);
     await expect.poll(() => page.locator("article img").evaluateAll(imgs => imgs.every(img => img.naturalWidth > 0))).toBe(true);
     await page.getByRole("button", { name: "Back to the street" }).click();
     await expect(page.locator("main")).not.toHaveClass(/entering/);
+    await expect(page.locator(".destination")).toHaveCount(0);
   }
 });
 

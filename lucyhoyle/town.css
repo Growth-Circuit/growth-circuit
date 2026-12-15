@@ -203,11 +203,11 @@ main:not(.welcome) :is(#lucy,#edit [data-icon=create],#edit [data-text=create]),
   70% { transform: translate(-4vw,75vh) rotate(500deg) rotateX(360deg) }
   100% { transform: translate(-13vw,108vh) rotate(780deg) }
 }
-.entering .visitor { transition: left .8s, top .8s, transform .8s, opacity .25s .68s; opacity: 0 }
-.entering .world { animation: inside .9s forwards; pointer-events: none }
-.entering .sign,.entering header,.entering .controls { opacity: 0; pointer-events: none; transition: opacity .25s }
-.entering .controls > * { pointer-events: none }
-@keyframes inside { to { scale: 1.55; translate: var(--pan) } }
+.visitor,.controls { transition: opacity .32s }
+.entering .visitor { transition: left 1s ease-in-out, top 1s ease-in-out, transform 1s ease-in-out }
+.entering .controls,.entering:has(+ dialog[open]) .visitor { opacity: 0 }
+.entering .door:not(.destination) .sign { opacity: .38 }
+.destination .sign { background: #fff3c7 }
 
 dialog {
   width: min(490px, 92vw); max-width: none; max-height: 90dvh; padding: 0;
