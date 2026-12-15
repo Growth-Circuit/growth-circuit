@@ -6,6 +6,25 @@ updatedDate: 2026-12-14
 authors: [nick]
 featured: true
 category: Research
+tools:
+  - claude
+  - cursor
+  - github
+  - gemini
+members:
+  - luke-harries
+  - matt-henderson
+  - aaron-lu
+  - ravish-agrawal
+  - matt-swulinski
+  - vaidehi-patel
+  - lucy-hoyle
+  - cheryl-wolf
+  - reema-batta
+  - maddy-osman
+  - sam-richard
+  - nicole-alonso
+  - aalap-tanna
 ---
 
 The best marketing teams I talk to barely touch AI for final copy anymore. They're shipping internal software from Claude Code, running scheduled agents in the background, and skipping headcount they would have hired a year ago. One marketer living in a terminal with a Git repo is now running functions that used to take three people.

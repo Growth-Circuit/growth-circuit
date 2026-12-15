@@ -22,7 +22,7 @@ const { headings, tools: toolSlugs = [], members: memberIds = [], isShowAndTell 
 const tools = resolveTools(toolSlugs);
 const members = resolvePostMembers(memberIds);
 const showTools = tools.length > 0;
-const showMembers = isShowAndTell && members.length > 0;
+const showMembers = members.length > 0;
 const hasSidebarCards = showTools || showMembers;
 ---
 
@@ -50,7 +50,7 @@ const hasSidebarCards = showTools || showMembers;
           )}
           {showMembers && (
             <section class="sidebar-section">
-              <h2 class="sidebar-heading">Who was there</h2>
+              <h2 class="sidebar-heading">{isShowAndTell ? "Who was there" : "People quoted"}</h2>
               <ul class="post-members-list blog-author-list" role="list">
                 {members.map((member) => {
                   const href = communityMemberHref(member);
