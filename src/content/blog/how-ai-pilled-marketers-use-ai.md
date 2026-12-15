@@ -127,7 +127,7 @@ Among the 43 respondents working on a team, 21 (49%) say they are the team's AI 
 
 ![Horizontal bar chart across 43 respondents on teams asking whether the team has a dedicated AI builder: 49% say Yes, that's me, 30% say Yes, someone else, 5% say No, but we plan to, and 16% say No](/blog/how-ai-pilled-marketers-use-ai/img/7-ai-builder-on-team.png)
 
-"Marketing engineer" has become a real job. Whatever the formal title (Marketing Engineer, Content Engineer, Head of Growth, Enterprise Marketing Lead), half of the team respondents in this survey are already the internal software builder for their team.
+"Marketing engineer" has become a real job. Whatever the formal title (Marketing Engineer, Content Engineer, Head of Growth, Member of Marketing Staff), half of the team respondents in this survey are already the internal software builder for their team.
 
 The job has a hard part. [Vaidehi Patel](https://www.linkedin.com/in/vaidehirpatel/), the first AI hire at the agency LaunchSquad, described it in the survey:
 
@@ -146,9 +146,9 @@ Inside much larger enterprises, that shared repo pattern is already standard inf
 
 This is already showing up in headcount. I asked the 28 team leads, managers, and founders how AI affected hiring. That's a small group, so I'll stick to counts. **22 of 28** hired fewer people than planned (15) or reduced headcount (7) because of AI. 3 saw no change and 3 hired more.
 
-[Cheryl Wolf](https://www.linkedin.com/in/wolf-cheryl/), Enterprise Marketing Lead at Vercel, described the same shift from inside a team:
+[Cheryl Wolf](https://www.linkedin.com/in/wolf-cheryl/), Member of Marketing Staff at Vercel, described the same shift from inside a team:
 
-![Quote card from Cheryl Wolf, Enterprise Marketing Lead at Vercel: Headcount is no longer the constraint on what a marketing team can run. Every program I used to be blocked on for lack of hands, like event ops, exec outreach, and follow-up, I unblocked by building for the operational layer. Shown beside a survey number: 84% build tools, automations, or agents with AI.](/blog/how-ai-pilled-marketers-use-ai/img/quote-cheryl-wolf.png)
+![Quote card from Cheryl Wolf, Member of Marketing Staff at Vercel: Headcount is no longer the constraint on what a marketing team can run. Every program I used to be blocked on for lack of hands, like event ops, exec outreach, and follow-up, I unblocked by building for the operational layer. Shown beside a survey number: 84% build tools, automations, or agents with AI.](/blog/how-ai-pilled-marketers-use-ai/img/quote-cheryl-wolf.png)
 
 Most of this is quiet headcount compression: more teams skipped a planned hire (15) than cut people (7). When one systems-minded marketer can ship the internal tools, event ops, reporting pipelines, and landing pages that used to take two extra hires or an agency retainer, companies stop opening the middle-layer reqs. [Matt Swulinski](https://www.youtube.com/watch?v=T8o96yHj0WU&t=1594) described that moment from his time at Wispr Flow: "We've had roles that were on the docket to be hired, and we've paused interviewing and hiring for them" because existing teammates were able to take on the extra scope with their shared AI system.
 
