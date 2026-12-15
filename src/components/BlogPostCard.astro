@@ -14,11 +14,9 @@ const date = formatBlogDate(post.publishDate);
   {featured && post.researchCover ? (
     <ResearchCover title={post.title} data={post.researchCover} heading="h2" />
   ) : (
-    <>
-      <h2>{post.title}</h2>
-      <p>{post.description}</p>
-    </>
+    <h2>{post.title}</h2>
   )}
+  <p>{post.description}</p>
   <p class="blog-card-byline">{names}</p>
   <span>Read this post →</span>
 </a>

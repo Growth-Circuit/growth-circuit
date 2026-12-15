@@ -3950,6 +3950,12 @@ h1 {
   line-height: 1.6;
 }
 
+.blog-featured .blog-index-card .research-cover + p {
+  font-size: clamp(16px, 4.5vw, 18px);
+  max-width: 80ch;
+  text-wrap: balance;
+}
+
 .blog-index-card p.blog-card-byline {
   margin: 0 0 18px;
   color: var(--pivot-navy);

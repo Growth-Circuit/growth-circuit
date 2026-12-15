@@ -113,6 +113,9 @@ test("the blog features the newest post when it is marked featured", async ({ pa
   );
 
   await expect(featured.locator(".cover-stat")).toHaveText("84% of respondents", { useInnerText: true });
+  const blurb = featured.locator(".research-cover + p");
+  await expect(blurb).toBeVisible();
+  await expect(blurb).toContainText("I surveyed 49 AI-heavy marketers and compared the results with 17 podcast interviews.");
 
   // Other posts stay in the list, newest first, without repeating the featured post
   const listed = page.getByRole("region", { name: "All posts" });
