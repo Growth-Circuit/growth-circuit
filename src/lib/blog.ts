@@ -8,6 +8,11 @@ import { escapeXml } from "./xml";
 export const BLOG_DESCRIPTION =
   "Writing about how Growth Circuit runs, from the weekly newsletter to the bots that help.";
 
+/** Keep the last three words together in both displays of a research title. */
+export function formatResearchTitle(title: string) {
+  return title.replace(/ (\S+) (\S+)$/, "\u00a0$1\u00a0$2");
+}
+
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const YEAR_PATTERN = /(?:19|20)\d{2}|(?:^|-)\d{4}(?:-|$)/;
 const DATE_PATTERN = /\d{4}-\d{2}(?:-\d{2})?|(?:^|-)\d{8}(?:-|$)|(?:^|-)\d{1,2}-\d{1,2}-\d{2,4}(?:-|$)/;

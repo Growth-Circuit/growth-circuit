@@ -7,6 +7,7 @@ import {
   blogPostPath,
   extractFaq,
   formatBlogDate,
+  formatResearchTitle,
   resolveAuthors,
 } from "@/lib/blog";
 import { ogImagePath } from "@/lib/og";
@@ -81,7 +82,9 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
           Updated <time datetime={post.data.updatedDate}>{formatBlogDate(post.data.updatedDate)}</time>
         </p>
       </div>
-      <h1>{post.data.title}</h1>
+      <h1 class:list={{ "research-title": post.data.researchCover }}>
+        {post.data.researchCover ? formatResearchTitle(post.data.title) : post.data.title}
+      </h1>
       <BlogAuthors authors={people} />
     </header>
     <div class="shell blog-post-layout">
@@ -100,6 +103,12 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
 </BaseLayout>
 
 <style>
+  :global(#gc-site) .blog-post-header h1.research-title {
+    max-width: none;
+    font-size: min(6.8vw, 72px);
+    overflow-wrap: anywhere;
+  }
+
   .blog-post-layout {
     display: grid;
     grid-template-columns: minmax(0, 760px) 280px;
