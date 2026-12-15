@@ -12,21 +12,21 @@ Most conversations about AI in marketing are stuck two years in the past, debati
 
 AI is splitting the marketing function into two layers: an engineering layer (code, terminals, scheduled agents, shared repos) and a taste layer (positioning, creative calls, editorial judgment). The middle is getting hollowed out: manual campaign coordination, reporting glue, generic content.
 
-To test whether what I keep hearing on [The Marketing Engineer Podcast](https://marketingengineerpodcast.com/) shows up in the numbers, I surveyed 49 marketers, founders, and operators in my network between November 21 and December 14, 2026. Paired with 17 interviews from the podcast, the data tells a clear story: the most AI-forward marketers stopped treating AI as a writing assistant and started treating it as infrastructure.
+To test whether what I keep hearing on [The Marketing Engineer Podcast](https://marketingengineerpodcast.com/) shows up in the numbers, I surveyed 49 marketers, founders, and operators in my network between November 21 and December 14, 2026. Paired with 17 interviews from the podcast, the pattern is hard to miss: the most AI-forward marketers stopped treating AI as a writing assistant and started treating it as infrastructure.
 
 <figure class="blog-infographic">
   <img src="/blog/how-ai-pilled-marketers-use-ai/img/infographic.png" alt="Growth Circuit infographic summarizing the cleaned N=40 marketer AI survey and 17 podcast interviews: 93% build tools or agents, 80% pick building tools vs 25% writing copy, 78% use Claude, 50% work in a terminal vs 40% in chat, 74% of teams have an AI builder, 47% use a version-controlled Git repo, 17 of 20 leads hired fewer or cut headcount, and 85% feel more pressure while 60% stay optimistic." width="576" height="1024" loading="eager" />
-  <figcaption>The infographic uses the cleaned sample of 40. The post reports all 49 unless it says otherwise. Both are in the table at the end.</figcaption>
+  <figcaption>The infographic uses the 40 cleaned responses. The post uses all 49, so some numbers differ. Both are in the table at the end.</figcaption>
 </figure>
 
 ## How to read this sample
 
 <aside class="section-takeaway">
   <p class="section-takeaway-label">Sample note</p>
-  <p>This is a small, self-selected sample of 49 heavy AI users in my network (90% use AI several times a day). It is a look at early adopters, with raw counts next to the percentages. It does not describe marketers in general.</p>
+  <p>This is a small, self-selected sample: 49 heavy AI users from my network, and 90% of them use AI several times a day. It shows what early adopters are doing. It can't tell you what the average marketer is doing.</p>
 </aside>
 
-Two sample sizes appear in this post. **All 49** is every real response. **The cleaned 40** removes 1 repeat submission and 8 low-effort entries that arrived after a LinkedIn post mentioned a $100 gift card. Numbers come from all 49 unless I say otherwise. [Disclosures and the full method](#disclosures-and-method) are at the end.
+A quick note on the numbers. A LinkedIn post about the survey mentioned a $100 gift card, and 8 low-effort entries showed up right after. Take those out, plus 1 duplicate, and you get a cleaned set of 40. I use all 49 unless I say otherwise. [Method and disclosures](#disclosures-and-method) are at the end.
 
 ## Shift 1: Building tools came first. Writing copy came fifth.
 
@@ -53,13 +53,13 @@ Experienced operators figured this out fast. Letting an LLM write your final blo
 
 Other builders on the show described the same shift into tooling:
 
-[Matt Henderson](https://www.youtube.com/watch?v=ZwfYEf_SqAk&t=807) at Sentry told me roughly 40% of his time now goes into building:
+[Matt Henderson](https://www.youtube.com/watch?v=ZwfYEf_SqAk&t=807), Director of Growth at Sentry, told me roughly 40% of his time now goes into building:
 
-[![Quote card from Matt Henderson at Sentry: Building tooling, building skills, updating our website with AI. Things that I can do to help smooth some of the processes out or eliminate some of the frustrations that we have as a team that are just in our way. Shown beside a survey number: 84% build tools, automations, or agents with AI.](/blog/how-ai-pilled-marketers-use-ai/img/quote-matt-henderson.png)](https://www.youtube.com/watch?v=ZwfYEf_SqAk&t=807)
+[![Quote card from Matt Henderson, Director of Growth at Sentry: Building tooling, building skills, updating our website with AI. Things that I can do to help smooth some of the processes out or eliminate some of the frustrations that we have as a team that are just in our way. Shown beside a survey number: 84% build tools, automations, or agents with AI.](/blog/how-ai-pilled-marketers-use-ai/img/quote-matt-henderson.png)](https://www.youtube.com/watch?v=ZwfYEf_SqAk&t=807)
 
-[Aaron Lu](https://www.youtube.com/watch?v=ZsGuZl-IwIs&t=803) at Notion pointed out that the judgment call is knowing when an agent is overkill:
+[Aaron Lu](https://www.youtube.com/watch?v=ZsGuZl-IwIs&t=803), who was at Notion when we recorded and is now Growth Engineering Manager at SpaceX Super Intelligence, pointed out that the judgment call is knowing when an agent is overkill:
 
-[![Quote card from Aaron Lu at Notion: What I think the future holds for us is the ability to discern when you actually need an agent to do the work versus when you want to run a cron job or script. Shown beside a survey number: 49% run agents on a schedule.](/blog/how-ai-pilled-marketers-use-ai/img/quote-aaron-lu.png)](https://www.youtube.com/watch?v=ZsGuZl-IwIs&t=803)
+[![Quote card from Aaron Lu, Growth Engineering Manager at SpaceX Super Intelligence: What I think the future holds for us is the ability to discern when you actually need an agent to do the work versus when you want to run a cron job or script. Shown beside a survey number: 49% run agents on a schedule.](/blog/how-ai-pilled-marketers-use-ai/img/quote-aaron-lu.png)](https://www.youtube.com/watch?v=ZsGuZl-IwIs&t=803)
 
 ## Shift 2: The terminal is overtaking the chat window and the SaaS UI
 
@@ -68,11 +68,11 @@ Other builders on the show described the same shift into tooling:
   <p>In the cleaned sample of 40, coding agents and terminals beat chat apps 50% to 40% as the main AI workspace. AI built into SaaS tools (5%) and visual workflow builders (3%) barely register. Across all 49, Claude is the go-to model for 65%.</p>
 </aside>
 
-In the cleaned sample, half of respondents, 20 of 40 (50%), do most of their AI work inside a coding agent or terminal like Claude Code, Codex, Cursor, or Devin. Chat apps are second at 16 of 40 (40%).
+In the cleaned 40, half of respondents (20) do most of their AI work inside a coding agent or terminal like Claude Code, Codex, Cursor, or Devin. Chat apps are second at 16 (40%).
 
 ![Horizontal bar chart titled Terminal > Chat based on 40 cleaned responses: 50% work primarily in a coding agent or terminal, 40% in a chat app, 5% built into existing tools, 3% in workflow builders like Clay, n8n, or Zapier, and 3% in their own scripts or the API](/blog/how-ai-pilled-marketers-use-ai/img/4-where-ai-work-happens.png)
 
-This is the one chart that uses the cleaned 40, because it is the one result the cleaning changes. Across all 49, chat apps lead 22 (45%) to 20 (41%). Of the 9 entries removed, 6 chose a chat app and none chose a coding agent. Either way, 4 in 10 respondents doing most of their AI work in a terminal would have sounded absurd two years ago.
+This chart uses the cleaned 40. With all 49, chat apps edge ahead, 22 (45%) to 20 (41%), because 6 of the 9 removed entries picked a chat app and none picked a coding agent. Either way, 4 in 10 respondents doing most of their AI work in a terminal would have sounded absurd two years ago.
 
 The bottom of the chart matters as much as the top. Only 2 of 40 (5%) do most of their AI work in AI features built into existing tools (Microsoft Copilot, Notion AI, Google Workspace), and only 1 (3%) in a drag-and-drop workflow builder like Clay, n8n, or Zapier.
 
@@ -118,13 +118,13 @@ On the podcast, [Lucy Hoyle](https://www.youtube.com/watch?v=0ledpRF5LTI&t=855),
 
 Inside much larger enterprises, that shared repo pattern is already standard infrastructure. [Andy McCutcheon](https://youtu.be/2XpMl9vIiJ0?t=1233), Marketing AI Lead at Block, described how Block runs a central GitHub agent monorepo where marketers contribute skills alongside engineering teams. [Holly Chen](https://www.youtube.com/watch?v=u7CVzssstQw&t=1334), VP of Growth Marketing at Samsara (where the team built 90 AI agents inside a $2B ARR org), keeps a shared repo of approved skills that ops and engineering push live, and [checks in interviews](https://www.youtube.com/watch?v=u7CVzssstQw&t=563) whether a marketer is still using AI as a personal thought partner or already building shareable workflow systems.
 
-This is already showing up in headcount. I asked the 28 team leads, managers, and founders how AI affected hiring. With fewer than 30 answers, read these as counts and nothing more. **22 of 28** hired fewer people than planned (15) or reduced headcount (7) because of AI. 3 saw no change and 3 hired more. All 3 "hired more" answers came from the low-effort entries, so in the cleaned sample it is **17 of 20**, with 3 seeing no change and none hiring more.
+This is already showing up in headcount. I asked the 28 team leads, managers, and founders how AI affected hiring. That's a small group, so I'll stick to counts. **22 of 28** hired fewer people than planned (15) or reduced headcount (7) because of AI. 3 saw no change and 3 hired more. All 3 "hired more" answers came from the low-effort entries. In the cleaned 40, it's **17 of 20**, with 3 seeing no change and nobody hiring more.
 
 Cheryl Wolf, Enterprise Marketing Lead at Vercel, described the same shift from inside a team:
 
 ![Quote card from Cheryl Wolf, Enterprise Marketing Lead at Vercel: Headcount is no longer the constraint on what a marketing team can run. Every program I used to be blocked on for lack of hands, like event ops, exec outreach, and follow-up, I unblocked by building for the operational layer. Shown beside a survey number: 84% build tools, automations, or agents with AI.](/blog/how-ai-pilled-marketers-use-ai/img/quote-cheryl-wolf.png)
 
-These answers describe quiet headcount compression: 15 of the 22 hired fewer people than planned, and 7 reduced headcount. When one systems-minded marketer can ship the internal tools, event ops, reporting pipelines, and landing pages that used to take two extra hires or an agency retainer, companies stop opening the middle-layer reqs. [Matt Swulinski](https://www.youtube.com/watch?v=T8o96yHj0WU&t=1594) at Wispr Flow described that moment on the podcast: "We've had roles that were on the docket to be hired, and we've paused interviewing and hiring for them" because existing teammates were able to take on the extra scope with their shared AI system.
+Most of this is quiet headcount compression: more teams skipped a planned hire (15) than cut people (7). When one systems-minded marketer can ship the internal tools, event ops, reporting pipelines, and landing pages that used to take two extra hires or an agency retainer, companies stop opening the middle-layer reqs. [Matt Swulinski](https://www.youtube.com/watch?v=T8o96yHj0WU&t=1594) at Wispr Flow described that moment on the podcast: "We've had roles that were on the docket to be hired, and we've paused interviewing and hiring for them" because existing teammates were able to take on the extra scope with their shared AI system.
 
 As [Reema Batta](https://www.youtube.com/watch?v=tYCdY1fIeDY&t=420), VP of Growth Marketing at Figma, framed it on the show, that internal builder can come from anywhere, as long as they think in systems:
 
@@ -141,7 +141,7 @@ More than half of the sample, 26 of 49 (53%), runs a personal agent for both wor
 
 ![Horizontal bar chart of personal AI agent adoption across 49 respondents: 53% use one for work and personal tasks, 14% personal only, 6% work only, 8% tried one and stopped, 4% no but want to, and 14% won't trust one with their accounts](/blog/how-ai-pilled-marketers-use-ai/img/8-personal-agent.png)
 
-Awareness is no longer the bottleneck. 47 of the 49 have either used a personal agent or decided against one. The ceiling is trust: 7 will not give an agent access to their accounts, and 4 tried one and stopped. The survey did not ask why they stopped.
+Awareness is no longer the bottleneck. 47 of the 49 have either used a personal agent or decided against one. The ceiling is trust: 7 won't give an agent access to their accounts, and 4 tried one and stopped. I didn't ask why.
 
 ## Shift 5: High pressure and high optimism are two sides of the same split
 
@@ -212,19 +212,19 @@ Where the data and the podcast evidence come from:
 - Growth Circuit is my community, co-run with Lucy Hoyle. 28 of the 49 responses came through Growth Circuit: our newsletter (13), a December 3 email to about 547 subscribers (9), the website banner (5), and our welcome email (1). Another 11 came from LinkedIn and 10 from untagged links.
 - The survey offered a $100 gift card for any named quote I publish. That drew a short burst of low-effort entries right after the LinkedIn post. Two respondents are existing project contacts and are included in the counts. The five survey quotes in this post come from respondents who agreed to be quoted by name.
 
-**All 49** removes only my own test entry. **The cleaned 40** also removes 1 confirmed repeat submission and 8 low-effort or gift-card-style entries. Seven of the eight charts use all 49. The chart of where AI work happens uses the cleaned 40, because it is the only result the cleaning flips.
+The survey got 50 submissions. I removed my own test entry, which leaves 49. The cleaned 40 also drops 1 confirmed duplicate and 8 low-effort or gift-card-style entries. Seven of the eight charts use all 49. The "where AI work happens" chart uses the cleaned 40, since that's the one result where those entries change which answer comes out on top.
 
-Of the 49, 34 work in marketing, growth, or product marketing. 29 are in the NYC metro area, 4 in the SF Bay Area, 8 elsewhere in the US, and 8 outside the US, so I make no geographic comparisons.
+Of the 49, 34 work in marketing, growth, or product marketing. 29 are in the NYC metro area, 4 in the SF Bay Area, 8 elsewhere in the US, and 8 outside the US, so I'm not comparing regions.
 
 ## All the numbers in one place
 
-Both samples side by side, from the December 14 evening pull of the survey. Responses were collected November 21 to December 14, 2026. There were 50 submissions, and I removed my own test entry. Tally logged 46 unique respondents, so a few unconfirmed repeats or shared devices may remain beyond the one confirmed duplicate removed from the cleaned 40.
+Both sets of numbers, side by side. Responses came in between November 21 and December 14, 2026. Tally logged 46 unique respondents, so a few repeats or shared devices may still be in there beyond the 1 duplicate I removed from the cleaned 40.
 
-| Measure | All real (N=49) | Cleaned (N=40) |
+| Measure | All (N=49) | Cleaned (N=40) |
 |---|---|---|
 | Use AI several times a day | 44 of 49 (90%) | 39 of 40 (98%) |
 | Build automations, agents, or tools (build + scheduled) | 41 of 49 (84%) | 37 of 40 (93%) |
-| Run agents on a schedule without them | 24 of 49 (49%) | 24 of 40 (60%) |
+| Run agents on a schedule with no one at the keyboard | 24 of 49 (49%) | 24 of 40 (60%) |
 | Building tools or automations is a top-3 AI use | 37 of 49 (76%) | 32 of 40 (80%) |
 | Data and analysis is a top-3 AI use | 32 of 49 (65%) | 25 of 40 (63%) |
 | Writing copy is a top-3 AI use | 13 of 49 (27%) | 10 of 40 (25%) |
@@ -240,7 +240,7 @@ Both samples side by side, from the December 14 evening pull of the survey. Resp
 | Team AI reads from shared company knowledge | 26 of 43 (60%) | 22 of 34 (65%) |
 | Use a personal AI agent in some form | 36 of 49 (73%) | 28 of 40 (70%) |
 | Won't trust a personal agent with their accounts | 7 of 49 (14%) | 7 of 40 (18%) |
-| Hired fewer or cut headcount due to AI (directional, asked of leads) | 22 of 28 | 17 of 20 |
+| Hired fewer or cut headcount due to AI (team leads only, counts) | 22 of 28 | 17 of 20 |
 
 ## FAQ
 
@@ -250,11 +250,11 @@ AI is splitting marketing into two main layers: an engineering layer that builds
 
 ### How big was the Growth Circuit marketer AI survey, and is it representative?
 
-The survey ran on Tally from November 21 to December 14, 2026 and collected 49 real completed responses, plus 1 internal test entry removed from all counts. It is a self-selected sample of marketers, founders, and operators, mostly from Nick Lafferty's network and Growth Circuit's audience. It is not a random sample of all marketers, so no margin of error applies.
+The survey ran on Tally from November 21 to December 14, 2026 and collected 49 completed responses, not counting 1 internal test entry. It is a self-selected sample of marketers, founders, and operators, mostly from Nick Lafferty's network and Growth Circuit's audience. It is not a random sample of all marketers, so the numbers describe this group only.
 
 ### Why does the post show two sample sizes, 49 and 40?
 
-All 49 includes every completed response except Nick's internal test entry. The cleaned 40 also removes 1 confirmed repeat submission and 8 low-effort entries that arrived after a LinkedIn post mentioning a $100 gift card for published quotes. Seven of the eight charts use all 49. The "where AI work happens" chart uses the cleaned 40, because it is the only finding where the cleaning changes which option leads.
+The 49 is every completed response except Nick's own test entry. The cleaned 40 also drops 1 confirmed duplicate and 8 low-effort entries that came in after a LinkedIn post mentioned a $100 gift card for published quotes. Seven of the eight charts use all 49. The "where AI work happens" chart uses the cleaned 40, because those entries change which answer comes out on top.
 
 ### Why are technical marketers moving from chat apps to coding agents like Claude Code?
 
