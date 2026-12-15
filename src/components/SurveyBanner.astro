@@ -1,20 +1,30 @@
 ---
-const surveyUrl = "https://tally.so/r/e5rbyx?source=website";
+interface Props {
+  results?: boolean;
+}
+
+const { results = false } = Astro.props;
+const storageKey = results ? "gc-ai-survey-results-banner" : "gc-ai-survey-banner";
+const href = results ? "/blog/how-ai-pilled-marketers-use-ai/" : "https://tally.so/r/e5rbyx?source=website";
 ---
 
-<script is:inline>
+<script is:inline define:vars={{ storageKey }}>
   try {
-    if (localStorage.getItem("gc-ai-survey-banner") === "dismissed") {
+    if (localStorage.getItem(storageKey) === "dismissed") {
       document.documentElement.setAttribute("data-survey-banner", "dismissed");
     }
   } catch {
     // Storage can throw in private mode. The banner stays visible.
   }
 </script>
-<div class="survey-banner" data-survey-banner role="region" aria-label="Survey announcement">
-  <a class="survey-banner-link" href={surveyUrl} target="_blank" rel="noopener noreferrer">
-    <span class="survey-banner-copy">Take our 90-second survey on how you use AI and get a $100 gift card.</span>
-    <span class="survey-banner-cta">Take the survey</span>
+<div class="survey-banner" data-survey-banner={storageKey} role="region" aria-label="Survey announcement">
+  <a class="survey-banner-link" href={href} target={results ? undefined : "_blank"} rel={results ? undefined : "noopener noreferrer"}>
+    <span class="survey-banner-copy">
+      {results
+        ? "How AI is splitting marketing into builders and tastemakers"
+        : "Take our 90-second survey on how you use AI and get a $100 gift card."}
+    </span>
+    <span class="survey-banner-cta">{results ? "Read the study" : "Take the survey"}</span>
   </a>
   <button class="survey-banner-dismiss" type="button" data-survey-dismiss aria-label="Dismiss announcement">
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
@@ -23,12 +33,13 @@ const surveyUrl = "https://tally.so/r/e5rbyx?source=website";
   </button>
 </div>
 <script>
-  const storageKey = "gc-ai-survey-banner";
-  for (const banner of document.querySelectorAll("[data-survey-banner]")) {
+  for (const banner of document.querySelectorAll<HTMLElement>(".survey-banner[data-survey-banner]")) {
+    const storageKey = banner.dataset.surveyBanner;
+    if (!storageKey) continue;
     const dismiss = banner.querySelector("[data-survey-dismiss]");
     if (!(dismiss instanceof HTMLButtonElement)) continue;
     dismiss.addEventListener("click", () => {
-      if (banner instanceof HTMLElement) banner.hidden = true;
+      banner.hidden = true;
       document.documentElement.setAttribute("data-survey-banner", "dismissed");
       try {
         localStorage.setItem(storageKey, "dismissed");
@@ -70,6 +81,7 @@ const surveyUrl = "https://tally.so/r/e5rbyx?source=website";
   }
   .survey-banner-copy {
     min-width: 0;
+    text-wrap: balance;
   }
   .survey-banner-cta {
     display: inline-flex;

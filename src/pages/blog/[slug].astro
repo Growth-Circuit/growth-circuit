@@ -1,4 +1,5 @@
 ---
+import ResearchCover from "@/components/ResearchCover.astro";
 import BlogAuthors from "@/components/BlogAuthors.astro";
 import BlogSidebar from "@/components/BlogSidebar.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -54,6 +55,8 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
   path={path}
   bodyClass="sky-page pivot-page blog-page"
   socialType="article"
+  socialImage={post.data.researchCover ? post.data.heroImage : undefined}
+  socialImageAlt={post.data.heroImageAlt}
   feedPath="/blog/rss.xml"
   articlePublishedTime={post.data.publishDate}
   articleModifiedTime={post.data.updatedDate}
@@ -79,7 +82,11 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
           Updated <time datetime={post.data.updatedDate}>{formatBlogDate(post.data.updatedDate)}</time>
         </p>
       </div>
-      <h1>{post.data.title}</h1>
+      {post.data.researchCover ? (
+        <ResearchCover title={post.data.title} data={post.data.researchCover} heading="h1" />
+      ) : (
+        <h1>{post.data.title}</h1>
+      )}
       <BlogAuthors authors={people} />
     </header>
     <div class="shell blog-post-layout">

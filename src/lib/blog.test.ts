@@ -147,12 +147,12 @@ describe("blog posts", () => {
     expect(assertBlogBody("show-and-tell-proactive-agents", content)).toBeUndefined();
   });
 
-  it("reads the weekly newsletter system post's tools and featured date", () => {
+  it("reads the weekly newsletter system post's tools and publication date", () => {
     const source = readFileSync(newsletterSystemFile, "utf8");
     const { frontmatter, content } = parseFrontmatter(source);
     const data = blogPostSchema.parse(frontmatter);
     expect(data.publishDate).toBe("2026-12-14");
-    expect(data.featured).toBe(true);
+    expect(data.featured).toBe(false);
     expect(data.tools).toEqual(["grok-bot", "jev", "notion", "loops", "luma"]);
     expect(data.heroImage).toBe("/blog/how-our-weekly-newsletter-system-works/img/hero.png");
     expect(assertBlogBody("how-our-weekly-newsletter-system-works", content)).toBeUndefined();
@@ -163,6 +163,11 @@ describe("blog posts", () => {
       "Loops",
       "Luma",
     ]);
+  });
+
+  it("honors the featured flag across posts published on the same day", () => {
+    const posts = [item({ id: "z-news" }), item({ id: "a-research", featured: true })];
+    expect(selectFeaturedPost(posts)?.id).toBe("a-research");
   });
 
   it("features the newest post only when it is marked featured", () => {

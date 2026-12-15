@@ -4,7 +4,7 @@ description: "Every week hundreds of marketers get a list of the best NYC market
 publishDate: 2026-12-14
 updatedDate: 2026-12-14
 authors: [nick]
-featured: true
+featured: false
 category: Community ops
 heroImage: /blog/how-our-weekly-newsletter-system-works/img/hero.png
 heroImageAlt: "Title card reading How we write the weekly NYC marketing events newsletter, with 892 events in and 14 includes out"

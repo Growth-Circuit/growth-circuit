@@ -17,6 +17,7 @@ const posts: BlogListItem[] = sortPostsNewestFirst(
     authors: post.data.authors,
     featured: post.data.featured,
     category: post.data.category,
+    researchCover: post.data.researchCover,
   })),
 );
 const featured = selectFeaturedPost(posts);
