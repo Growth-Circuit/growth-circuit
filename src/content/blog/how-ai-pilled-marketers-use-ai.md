@@ -8,9 +8,9 @@ featured: true
 category: Research
 ---
 
-Most conversations about AI in marketing are stuck two years in the past, debating whether ChatGPT writes decent blog posts or saves time on subject lines. That looks nothing like the marketing teams I talk to every week.
+The best marketing teams I talk to barely touch AI for final copy anymore. They're shipping internal software from Claude Code, running scheduled agents in the background, and skipping headcount they would have hired a year ago. One marketer living in a terminal with a Git repo is now running functions that used to take three people.
 
-AI is splitting the marketing function into two layers: an engineering layer (code, terminals, scheduled agents, shared repos) and a taste layer (positioning, creative calls, editorial judgment). The middle is getting hollowed out: manual campaign coordination, reporting glue, generic content.
+That shift is splitting marketing into two layers: an engineering layer that builds and runs the systems, and a taste layer that owns positioning, creative calls, and editorial judgment. The middle is getting hollowed out: manual campaign coordination, reporting glue, generic content.
 
 To test whether what I keep hearing on [The Marketing Engineer Podcast](https://marketingengineerpodcast.com/) shows up in the numbers, I surveyed 49 marketers, founders, and operators in my network between November 21 and December 14, 2026. Paired with 17 interviews from the podcast, the pattern is hard to miss: the most AI-forward marketers stopped treating AI as a writing assistant and started treating it as infrastructure.
 
