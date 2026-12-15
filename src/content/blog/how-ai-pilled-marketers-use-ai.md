@@ -47,14 +47,19 @@ I asked everyone to pick up to three areas where AI does most of their work. **B
 
 Building beat writing copy almost three to one. For this group, AI in marketing is mostly an operations story. On The Marketing Engineer Podcast, [Luke Harries](https://www.youtube.com/watch?v=P-BuXyQZMi4&t=1987), Head of Growth at ElevenLabs, said readers now have an almost allergic reaction to anything that smells machine-written. He finds models most useful for generating angles:
 
-[![Quote card from Luke Harries, Head of Growth at ElevenLabs: Copywriting tools were actually best at the ideas for the copywriting rather than the final text. I rarely read AI copy where I'm like, This is great.](/blog/how-ai-pilled-marketers-use-ai/img/quote-luke-harries.png)](https://www.youtube.com/watch?v=P-BuXyQZMi4&t=1987)
+[![Quote card from Luke Harries, Head of Growth at ElevenLabs: Copywriting tools were actually best at the ideas for the copywriting rather than the final text. I rarely read AI copy where I'm like, This is great. Shown beside a survey number: 27% rank writing copy in their top 3 AI uses.](/blog/how-ai-pilled-marketers-use-ai/img/quote-luke-harries.png)](https://www.youtube.com/watch?v=P-BuXyQZMi4&t=1987)
 
 Experienced operators figured this out fast. Letting an LLM write your final blog post or outbound email creates generic filler you end up rewriting anyway. Pointing agents at the operational plumbing underneath (scraping and scoring event lists, auditing 50 existing articles against brand rules, synthesizing multi-source reporting, prototyping landing pages) saves hours every week without watering down how your brand sounds.
 
 Other builders on the show described the same shift into tooling:
 
-- [Matt Henderson](https://www.youtube.com/watch?v=ZwfYEf_SqAk&t=807) at Sentry told me roughly 40% of his time now goes into building: "Building tooling, building skills, updating our website with AI. Things that I can do to help smooth some of the processes out or eliminate some of the frustrations that we have as a team that are just in our way."
-- [Aaron Lu](https://www.youtube.com/watch?v=ZsGuZl-IwIs&t=803) at Notion pointed out that the judgment call is knowing when an agent is overkill: "What I think the future holds for us is the ability to discern when you actually need an agent to do the work versus when you want to run a cron job or script."
+[Matt Henderson](https://www.youtube.com/watch?v=ZwfYEf_SqAk&t=807) at Sentry told me roughly 40% of his time now goes into building:
+
+[![Quote card from Matt Henderson at Sentry: Building tooling, building skills, updating our website with AI. Things that I can do to help smooth some of the processes out or eliminate some of the frustrations that we have as a team that are just in our way. Shown beside a survey number: 84% build tools, automations, or agents with AI.](/blog/how-ai-pilled-marketers-use-ai/img/quote-matt-henderson.png)](https://www.youtube.com/watch?v=ZwfYEf_SqAk&t=807)
+
+[Aaron Lu](https://www.youtube.com/watch?v=ZsGuZl-IwIs&t=803) at Notion pointed out that the judgment call is knowing when an agent is overkill:
+
+[![Quote card from Aaron Lu at Notion: What I think the future holds for us is the ability to discern when you actually need an agent to do the work versus when you want to run a cron job or script. Shown beside a survey number: 49% run agents on a schedule.](/blog/how-ai-pilled-marketers-use-ai/img/quote-aaron-lu.png)](https://www.youtube.com/watch?v=ZsGuZl-IwIs&t=803)
 
 ## Shift 2: The terminal is overtaking the chat window and the SaaS UI
 
@@ -73,7 +78,7 @@ The bottom of the chart matters as much as the top. Only 2 of 40 (5%) do most of
 
 At Gamma, where [Ravish Agrawal](https://www.youtube.com/watch?v=XBTE3GyD7GU&t=307) runs growth marketing as a one-person function at 100 million users, he stopped clicking through individual dashboards altogether. Everything connects through Claude and MCPs so his channel data and internal data can talk to each other:
 
-[![Quote card from Ravish Agrawal, Head of Growth Marketing at Gamma: Every tool I use, I have actually stopped using them in their UI.](/blog/how-ai-pilled-marketers-use-ai/img/quote-ravish-agrawal.png)](https://www.youtube.com/watch?v=XBTE3GyD7GU&t=307)
+[![Quote card from Ravish Agrawal, Head of Growth Marketing at Gamma: Every tool I use, I have actually stopped using them in their UI. Shown beside a survey number: 50% do most of their AI work in a coding agent or terminal.](/blog/how-ai-pilled-marketers-use-ai/img/quote-ravish-agrawal.png)](https://www.youtube.com/watch?v=XBTE3GyD7GU&t=307)
 
 That move from browser tabs into code fits the model breakdown. Anthropic's Claude is the go-to model family for 32 of 49 respondents (65%), more than three times OpenAI's GPT at 10 (20%). xAI's Grok has 5 (10%) and Google's Gemini has 2 (4%). In the cleaned 40, Claude's share rises to 78%.
 
@@ -81,7 +86,7 @@ That move from browser tabs into code fits the model breakdown. Anthropic's Clau
 
 My read: once marketing work moves into a coding agent, people default to the model they trust to write and edit code. [Matt Swulinski](https://www.youtube.com/watch?v=T8o96yHj0WU&t=537), Head of Growth at Wispr Flow, built his team's entire AI Marketing OS out of VS Code and markdown files so he can spin up parallel terminal sessions, see where context is pulled from, and inspect every file change in real time:
 
-[![Quote card from Matt Swulinski, Head of Growth at Wispr Flow: Claude Code in the terminal is where all of this starts.](/blog/how-ai-pilled-marketers-use-ai/img/quote-matt-swulinski.png)](https://www.youtube.com/watch?v=T8o96yHj0WU&t=537)
+[![Quote card from Matt Swulinski, Head of Growth at Wispr Flow: Claude Code in the terminal is where all of this starts. Shown beside a survey number: 65% say Claude is their go-to model.](/blog/how-ai-pilled-marketers-use-ai/img/quote-matt-swulinski.png)](https://www.youtube.com/watch?v=T8o96yHj0WU&t=537)
 
 Marketers going deep on AI are skipping both the bolted-on sidebar buttons and the brittle 40-node visual workflow canvases. Plain code, markdown, MCPs, and Git repos are faster to debug, easier to version, and more durable when an API or prompt needs to change.
 
@@ -109,7 +114,7 @@ Software engineering habits are taking over how teams organize knowledge too:
 
 On the podcast, [Lucy Hoyle](https://www.youtube.com/watch?v=0ledpRF5LTI&t=855), Senior Content Engineer at Carta, explained why shared folders break down once a marketing team starts building Claude skills at scale:
 
-[![Quote card from Lucy Hoyle, Senior Content Engineer at Carta: We'd been using a shared Google Drive, but then you have version control issues. If someone updates a skill, you've got to update it again.](/blog/how-ai-pilled-marketers-use-ai/img/quote-lucy-hoyle.png)](https://www.youtube.com/watch?v=0ledpRF5LTI&t=855)
+[![Quote card from Lucy Hoyle, Senior Content Engineer at Carta: We'd been using a shared Google Drive, but then you have version control issues. If someone updates a skill, you've got to update it again. Shown beside a survey number: 47% keep prompts in a version-controlled repo.](/blog/how-ai-pilled-marketers-use-ai/img/quote-lucy-hoyle.png)](https://www.youtube.com/watch?v=0ledpRF5LTI&t=855)
 
 Inside much larger enterprises, that shared repo pattern is already standard infrastructure. [Andy McCutcheon](https://youtu.be/2XpMl9vIiJ0?t=1233), Marketing AI Lead at Block, described how Block runs a central GitHub agent monorepo where marketers contribute skills alongside engineering teams. [Holly Chen](https://www.youtube.com/watch?v=u7CVzssstQw&t=1334), VP of Growth Marketing at Samsara (where the team built 90 AI agents inside a $2B ARR org), keeps a shared repo of approved skills that ops and engineering push live, and [checks in interviews](https://www.youtube.com/watch?v=u7CVzssstQw&t=563) whether a marketer is still using AI as a personal thought partner or already building shareable workflow systems.
 
@@ -123,7 +128,7 @@ These answers describe quiet headcount compression: 15 of the 22 hired fewer peo
 
 As [Reema Batta](https://www.youtube.com/watch?v=tYCdY1fIeDY&t=420), VP of Growth Marketing at Figma, framed it on the show, that internal builder can come from anywhere, as long as they think in systems:
 
-[![Quote card from Reema Batta, VP of Growth Marketing at Figma: Fundamentally, marketing engineers are systems thinkers who can think end to end on how to solve multiple parallel problems at scale.](/blog/how-ai-pilled-marketers-use-ai/img/quote-reema-batta.png)](https://www.youtube.com/watch?v=tYCdY1fIeDY&t=420)
+[![Quote card from Reema Batta, VP of Growth Marketing at Figma: Fundamentally, marketing engineers are systems thinkers who can think end to end on how to solve multiple parallel problems at scale. Shown beside a survey number: 49% say they are their team's AI builder.](/blog/how-ai-pilled-marketers-use-ai/img/quote-reema-batta.png)](https://www.youtube.com/watch?v=tYCdY1fIeDY&t=420)
 
 ## Shift 4: Personal agents are normal now, until account trust gets in the way
 
@@ -161,7 +166,7 @@ Maddy Osman, Sr Content Marketing Manager at DigitalOcean, holds both jobs at on
 
 [Sam Richard](https://www.youtube.com/watch?v=x11ggQ59DAE&t=1883), Chief Revenue Officer at ngrok, put shipping unedited AI output more bluntly on the podcast:
 
-[![Quote card from Sam Richard, Chief Revenue Officer at ngrok: It's rude from a manners perspective to just give someone very obviously AI-generated outputs without QA-ing them, double-checking them, and adding your own personal element to it.](/blog/how-ai-pilled-marketers-use-ai/img/quote-sam-richard.png)](https://www.youtube.com/watch?v=x11ggQ59DAE&t=1883)
+[![Quote card from Sam Richard, Chief Revenue Officer at ngrok: It's rude from a manners perspective to just give someone very obviously AI-generated outputs without QA-ing them, double-checking them, and adding your own personal element to it. Shown beside a survey number: 63% rate their career outlook 4 or 5 out of 5.](/blog/how-ai-pilled-marketers-use-ai/img/quote-sam-richard.png)](https://www.youtube.com/watch?v=x11ggQ59DAE&t=1883)
 
 Three other day-to-day shifts showed up repeatedly across the open-text responses:
 
