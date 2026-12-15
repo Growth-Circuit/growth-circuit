@@ -98,6 +98,10 @@ Among the 43 respondents working on a team, 21 (49%) say they are the team's AI 
 
 "Marketing engineer" has become a real job. Whatever the formal title (Marketing Engineer, Content Engineer, Head of Growth, Enterprise Marketing Lead), half of the team respondents in this survey are already the internal software builder for their team.
 
+The job has a hard part. Vaidehi Patel, the first AI hire at the agency LaunchSquad, described it in the survey:
+
+![Quote card from Vaidehi Patel, AI Implementation Specialist at LaunchSquad: Building something is the easy part to show off, but getting people to use it on a random Tuesday is the real challenge. Shown beside a survey number: 79% of teams have a dedicated AI builder.](/blog/how-ai-pilled-marketers-use-ai/img/quote-vaidehi-patel.png)
+
 Software engineering habits are taking over how teams organize knowledge too:
 
 - **A version-controlled repo is the most common home for prompts.** 20 of 43 team respondents (47%) keep prompts and skills in a shared library or Git repo with version control. 14 (33%) leave each person to keep their own, and 9 (21%) rely on a shared doc or drive.
@@ -110,6 +114,10 @@ On the podcast, [Lucy Hoyle](https://www.youtube.com/watch?v=0ledpRF5LTI&t=855),
 Inside much larger enterprises, that shared repo pattern is already standard infrastructure. [Andy McCutcheon](https://youtu.be/2XpMl9vIiJ0?t=1233), Marketing AI Lead at Block, described how Block runs a central GitHub agent monorepo where marketers contribute skills alongside engineering teams. [Holly Chen](https://www.youtube.com/watch?v=u7CVzssstQw&t=1334), VP of Growth Marketing at Samsara (where the team built 90 AI agents inside a $2B ARR org), keeps a shared repo of approved skills that ops and engineering push live, and [checks in interviews](https://www.youtube.com/watch?v=u7CVzssstQw&t=563) whether a marketer is still using AI as a personal thought partner or already building shareable workflow systems.
 
 This is already showing up in headcount. I asked the 28 team leads, managers, and founders how AI affected hiring. With fewer than 30 answers, read these as counts and nothing more. **22 of 28** hired fewer people than planned (15) or reduced headcount (7) because of AI. 3 saw no change and 3 hired more. All 3 "hired more" answers came from the low-effort entries, so in the cleaned sample it is **17 of 20**, with 3 seeing no change and none hiring more.
+
+Cheryl Wolf, Enterprise Marketing Lead at Vercel, described the same shift from inside a team:
+
+![Quote card from Cheryl Wolf, Enterprise Marketing Lead at Vercel: Headcount is no longer the constraint on what a marketing team can run. Every program I used to be blocked on for lack of hands, like event ops, exec outreach, and follow-up, I unblocked by building for the operational layer. Shown beside a survey number: 84% build tools, automations, or agents with AI.](/blog/how-ai-pilled-marketers-use-ai/img/quote-cheryl-wolf.png)
 
 These answers describe quiet headcount compression: 15 of the 22 hired fewer people than planned, and 7 reduced headcount. When one systems-minded marketer can ship the internal tools, event ops, reporting pipelines, and landing pages that used to take two extra hires or an agency retainer, companies stop opening the middle-layer reqs. [Matt Swulinski](https://www.youtube.com/watch?v=T8o96yHj0WU&t=1594) at Wispr Flow described that moment on the podcast: "We've had roles that were on the docket to be hired, and we've paused interviewing and hiring for them" because existing teammates were able to take on the extra scope with their shared AI system.
 
@@ -145,7 +153,11 @@ You would expect that much pressure to show up as burnout and pessimism. Here, 3
 
 ![Vertical bar chart of career optimism on a 1 to 5 scale across 49 respondents: 2% rated 1 very pessimistic, 8% rated 2, 27% rated 3, 37% rated 4, and 27% rated 5 very optimistic](/blog/how-ai-pilled-marketers-use-ai/img/6-optimism.png)
 
-Why do high pressure and high optimism coexist? My read: AI rewards the two ends of the split and squeezes the middle. In the open-text answers, **taste and editorial judgment** came up more than any other skill. (I summarize those answers by theme. Survey quotes only run after I confirm the wording by email.) When anyone can generate 30 creative hooks, a competitor teardown, or a working HTML prototype before lunch, production speed stops being impressive. The scarce skill is knowing what to cut, spotting when a model is confidently wrong, and keeping your brand from sounding like generic AI filler. [Luke Harries](https://www.youtube.com/watch?v=P-BuXyQZMi4&t=1542) said the same about hiring: they index on "the copywriting, the taste, the ideas, the agency, the ownership, the drive."
+Why do high pressure and high optimism coexist? My read: AI rewards the two ends of the split and squeezes the middle. In the open-text answers, **taste and editorial judgment** came up more than any other skill. When anyone can generate 30 creative hooks, a competitor teardown, or a working HTML prototype before lunch, production speed stops being impressive. The scarce skill is knowing what to cut, spotting when a model is confidently wrong, and keeping your brand from sounding like generic AI filler. [Luke Harries](https://www.youtube.com/watch?v=P-BuXyQZMi4&t=1542) said the same about hiring: they index on "the copywriting, the taste, the ideas, the agency, the ownership, the drive."
+
+Maddy Osman, Sr Content Marketing Manager at DigitalOcean, holds both jobs at once:
+
+![Quote card from Maddy Osman, Sr Content Marketing Manager at DigitalOcean: As an editor, I'm still the tastemaker for our brand voice and positioning, but now I'm also translating the AI workflows I built for myself into ones other writers and marketers can adopt without friction. Shown beside a survey number: 76% rank building tools in their top 3 AI uses.](/blog/how-ai-pilled-marketers-use-ai/img/quote-maddy-osman.png)
 
 [Sam Richard](https://www.youtube.com/watch?v=x11ggQ59DAE&t=1883), Chief Revenue Officer at ngrok, put shipping unedited AI output more bluntly on the podcast:
 
@@ -156,6 +168,10 @@ Three other day-to-day shifts showed up repeatedly across the open-text response
 - **Cognitive bandwidth replaced hours as the bottleneck.** Several operators described losing their old sense of capacity. The constraint used to be the hours one campaign takes. Now it is how many parallel agents, experiments, and review queues you can direct at once without dropping quality.
 - **Marketers stopped waiting on engineering backlogs.** People across growth, content, and enterprise marketing talked about unblocking themselves: shipping internal tools, interactive demos, automated reporting, and AI search visibility workflows directly instead of filing Jira tickets and waiting a quarter.
 - **Even the builders feel the strain.** Respondents flagged rising expectations to ship faster with smaller teams, the unglamorous change-management work of getting coworkers to adopt a new internal tool week after week, the isolation of talking to agents all day instead of teammates, and anxiety from a few heavy automators about how quickly traditional white-collar roles are shrinking.
+
+On that first shift, Nicole Alonso, Head of Growth at Windmill, wrote:
+
+![Quote card from Nicole Alonso, Head of Growth at Windmill: I no longer know my own capacity. The limiting factor used to be hours. Now, it's more about cognitive bandwidth: how many experiments, projects, and workflows I can manage at once. Shown beside a survey number: 63% feel much more pressure to use AI than a year ago.](/blog/how-ai-pilled-marketers-use-ai/img/quote-nicole-alonso.png)
 
 If you're the marketer who can build the workflow *and* make the taste call on what ships, rising AI pressure feels like a career tailwind. If your job was mostly moving information between SaaS tabs or producing average drafts, that work is going away.
 
@@ -173,6 +189,10 @@ Four moves follow from this data:
 3. **Change what you test in interviews.** [Matt Swulinski](https://www.youtube.com/watch?v=T8o96yHj0WU&t=2019) again: "You can give anyone a chat window and they can talk to an AI." Test how candidates design feedback loops around a system, whether they've built something durable, and whether they can spot bad output immediately.
 4. **Automate the plumbing, protect the taste.** Let agents crawl data, score leads, audit pages, and prep research on a schedule. Keep sharp humans in charge of positioning, narrative, creative direction, and what ships.
 
+Aalap Tanna, Founder and CEO of Word Force, described where this leaves a small team:
+
+![Quote card from Aalap Tanna, Founder and CEO at Word Force: A one-person company used to be limited by how much one person could do in a day. Now it is limited mostly by that person’s curiosity and judgment. Shown beside a survey number: 63% rate their career outlook 4 or 5 out of 5.](/blog/how-ai-pilled-marketers-use-ai/img/quote-aalap-tanna.png)
+
 The teams I see pulling ahead are small groups of builders and tastemakers. They wire their workflows into code and let agents handle everything in between.
 
 If you're building marketing tools or agent workflows and want to trade notes with other operators doing the same thing, join the [Growth Circuit newsletter](https://growthcircuit.club/newsletter) or come to one of our [NYC events](https://growthcircuit.club/events).
@@ -185,7 +205,7 @@ Where the data and the podcast evidence come from:
 
 - I'm Founding Marketing Engineer and Head of Growth Marketing at [Profound](https://www.tryprofound.com/). I host [The Marketing Engineer Podcast](https://marketingengineerpodcast.com/), which is Profound's show, and I shared this survey in Profound's weekly Marketing Engineer job board roundup on LinkedIn.
 - Growth Circuit is my community, co-run with Lucy Hoyle. 28 of the 49 responses came through Growth Circuit: our newsletter (13), a December 3 email to about 547 subscribers (9), the website banner (5), and our welcome email (1). Another 11 came from LinkedIn and 10 from untagged links.
-- The survey offered a $100 gift card for any named quote I publish. That drew a short burst of low-effort entries right after the LinkedIn post. Two respondents are existing project contacts and are included in the counts.
+- The survey offered a $100 gift card for any named quote I publish. That drew a short burst of low-effort entries right after the LinkedIn post. Two respondents are existing project contacts and are included in the counts. The five survey quotes in this post come from respondents who agreed to be quoted by name.
 
 **All 49** removes only my own test entry. **The cleaned 40** also removes 1 confirmed repeat submission and 8 low-effort or gift-card-style entries. Seven of the eight charts use all 49. The chart of where AI work happens uses the cleaned 40, because it is the only result the cleaning flips.
 
