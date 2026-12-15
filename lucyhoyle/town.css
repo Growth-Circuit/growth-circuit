@@ -44,24 +44,6 @@ main { isolation: isolate; background: #f9e3bb }
   transform: translateY(calc(var(--depth) * .4));
   background: url(/art/bristol.webp) center / 100% 100% no-repeat;
 }
-.flag {
-  display: block; width: 1.58em; aspect-ratio: 1.5; border-radius: 3px;
-  background: url(/art/uk.svg) center / cover;
-  box-shadow: inset 0 0 0 1px #4c31232e;
-}
-.pole {
-  position: absolute; left: 50.3%; bottom: 64.2%; width: 5.6vh; height: 6.1vh;
-  border-left: max(1.5px,.2vh) solid var(--ink);
-}
-.pole .flag {
-  position: absolute; left: 0; top: 0; width: 4.4vh; border-radius: 0;
-  animation: flutter 3s ease-in-out infinite alternate;
-  filter: drop-shadow(1px 2px 1px #784e3426);
-}
-@keyframes flutter {
-  from {clip-path: polygon(0 0,28% 6%,67% 0,100% 7%,100% 100%,64% 93%,30% 100%,0 94%)}
-  to {clip-path: polygon(0 6%,35% 0,64% 8%,100% 1%,100% 94%,60% 100%,32% 92%,0 100%)}
-}
 header {
   position: absolute; top: 4.8%; width: 100%; text-align: center;
   opacity: var(--fade); pointer-events: none;
@@ -287,8 +269,6 @@ figcaption { font-size: 13px }
     mask-image: url(/art/town-tall-horizon.png);
   }
   .horizon::before { height: 76% }
-  .pole { bottom: 50.5%; left: 51%; height: 5.9dvh }
-  .pole .flag { width: 4dvh }
   header { top: 12% }
   h1 img { width: min(63vw,38dvh) }
   header p { font-size: min(3.6vw,2.1dvh,22px); max-width: 50vw; text-wrap: balance }

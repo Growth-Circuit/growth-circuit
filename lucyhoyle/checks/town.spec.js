@@ -83,7 +83,7 @@ test("old language preferences do not override English or affect avatar saves", 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByText("Library")).toBeVisible();
-  await expect(page.locator("#language, button#flag")).toHaveCount(0);
+  await expect(page.locator("#language, #flag, .flag, .pole")).toHaveCount(0);
   await page.locator("#edit").click();
   await page.getByRole("radio", { name: "Green" }).check();
   await page.getByRole("group", { name: "Hair" }).getByRole("radio", { name: "Brown" }).check();
