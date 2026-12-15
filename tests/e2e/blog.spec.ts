@@ -161,7 +161,7 @@ test("the AI builders and tastemakers post renders its infographic, charts, quot
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(surveyTitle);
   await expect(page.locator(".blog-post-category")).toHaveText("Research");
   await expect(page.locator(".blog-post-body .section-takeaway")).toHaveCount(7);
-  await expect(page.locator(".blog-post-body img")).toHaveCount(20);
+  await expect(page.locator(".blog-post-body img")).toHaveCount(22);
 
   const imageFiles = [
     "infographic.png",
@@ -184,6 +184,8 @@ test("the AI builders and tastemakers post renders its infographic, charts, quot
     "quote-maddy-osman.png",
     "quote-nicole-alonso.png",
     "quote-aalap-tanna.png",
+    "quote-matt-henderson.png",
+    "quote-aaron-lu.png",
   ];
   for (const file of imageFiles) {
     const img = await request.get(`${surveyPath}/img/${file}`);
