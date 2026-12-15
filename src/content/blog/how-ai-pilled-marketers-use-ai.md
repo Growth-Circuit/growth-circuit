@@ -8,11 +8,11 @@ featured: true
 category: Research
 ---
 
-Most conversations about AI in marketing are stuck two years in the past, debating whether ChatGPT writes decent blog posts or saves time on subject lines. That looks nothing like the marketing teams I talk to every week.
+The best marketing teams I talk to barely touch AI for final copy anymore. They're shipping internal software from Claude Code, running scheduled agents in the background, and skipping headcount they would have hired a year ago. Those marketers are living in terminals, maintaining Git repos, and running functions that used to take three people.
 
-AI is splitting the marketing function into two layers: an engineering layer (code, terminals, scheduled agents, shared repos) and a taste layer (positioning, creative calls, editorial judgment). The middle is getting hollowed out: manual campaign coordination, reporting glue, generic content.
+AI is splitting the marketing function into two layers: an engineering layer that builds and runs those systems, and a taste layer that owns positioning, creative calls, and editorial judgment. The middle is getting hollowed out: manual campaign coordination, reporting glue, generic content.
 
-To test whether what I keep hearing on [The Marketing Engineer Podcast](https://marketingengineerpodcast.com/) shows up in the numbers, I surveyed 49 marketers, founders, and operators in my network between November 21 and December 14, 2026. Paired with 17 interviews from the podcast, the pattern is hard to miss: the most AI-forward marketers stopped treating AI as a writing assistant and started treating it as infrastructure.
+To test whether what I keep hearing on [The Marketing Engineer Podcast](https://marketingengineerpodcast.com/) shows up in the numbers, I surveyed 49 marketers, founders, and operators in my network between November 21 and December 14, 2026, and paired the results with 17 interviews from the podcast. It shows up: 84% build tools, automations, or agents with AI, and only 27% rank writing copy in their top three uses.
 
 <figure class="blog-infographic">
   <img src="/blog/how-ai-pilled-marketers-use-ai/img/infographic.png" alt="Growth Circuit infographic summarizing the cleaned N=40 marketer AI survey and 17 podcast interviews: 93% build tools or agents, 80% pick building tools vs 25% writing copy, 78% use Claude, 50% work in a terminal vs 40% in chat, 74% of teams have an AI builder, 47% use a version-controlled Git repo, 17 of 20 leads hired fewer or cut headcount, and 85% feel more pressure while 60% stay optimistic." width="576" height="1024" loading="eager" />
