@@ -27,7 +27,7 @@ To test whether what I keep hearing on [The Marketing Engineer Podcast](https://
 
 The full method and my disclosures are [at the end](#disclosures-and-method).
 
-## Shift 1: Building tools came first. Writing copy came fifth.
+## Marketers are building software, not generating copy
 
 <aside class="section-takeaway">
   <p class="section-takeaway-label">Key takeaway</p>
@@ -60,7 +60,7 @@ Other builders on the show described the same shift into tooling:
 
 [![Quote card from Aaron Lu, Growth Engineering Manager at SpaceX Super Intelligence: What I think the future holds for us is the ability to discern when you actually need an agent to do the work versus when you want to run a cron job or script. Shown beside a survey number: 49% run agents on a schedule.](/blog/how-ai-pilled-marketers-use-ai/img/quote-aaron-lu.png)](https://www.youtube.com/watch?v=ZsGuZl-IwIs&t=803)
 
-## Shift 2: The terminal is overtaking the chat window and the SaaS UI
+## The terminal beat the chat box (and the SaaS UI)
 
 <aside class="section-takeaway">
   <p class="section-takeaway-label">Key takeaway</p>
@@ -89,7 +89,7 @@ My read: once marketing work moves into a coding agent, people default to the mo
 
 Marketers going deep on AI are skipping both the bolted-on sidebar buttons and the brittle 40-node visual workflow canvases. Plain code, markdown, MCPs, and Git repos are faster to debug, easier to version, and more durable when an API or prompt needs to change.
 
-## Shift 3: Marketing org charts are compressing around an internal builder
+## One internal builder is replacing the next two hires
 
 <aside class="section-takeaway">
   <p class="section-takeaway-label">Key takeaway</p>
@@ -129,7 +129,7 @@ As [Reema Batta](https://www.youtube.com/watch?v=tYCdY1fIeDY&t=420), VP of Growt
 
 [![Quote card from Reema Batta, VP of Growth Marketing at Figma: Fundamentally, marketing engineers are systems thinkers who can think end to end on how to solve multiple parallel problems at scale. Shown beside a survey number: 49% say they are their team's AI builder.](/blog/how-ai-pilled-marketers-use-ai/img/quote-reema-batta.png)](https://www.youtube.com/watch?v=tYCdY1fIeDY&t=420)
 
-## Shift 4: Personal agents are normal now, until account trust gets in the way
+## Personal agents are (mostly) normal now
 
 <aside class="section-takeaway">
   <p class="section-takeaway-label">Key takeaway</p>
@@ -142,7 +142,7 @@ More than half of the sample, 26 of 49 (53%), runs a personal agent for both wor
 
 Awareness is no longer the bottleneck. 47 of the 49 have either used a personal agent or decided against one. The ceiling is trust: 7 won't give an agent access to their accounts, and 4 tried one and stopped. I didn't ask why.
 
-## Shift 5: High pressure and high optimism are two sides of the same split
+## Marketers are feeling more pressure than ever
 
 <aside class="section-takeaway">
   <p class="section-takeaway-label">Key takeaway</p>
