@@ -1,14 +1,17 @@
-import { cpSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, expect } from "@playwright/test";
 import { build } from "vite";
 import { loadContent } from "../content.js";
+import { topics } from "../content.config.js";
 import config, { publishing } from "../vite.config.js";
 
 function fixture(info) {
   const directory = info.outputPath("content");
   mkdirSync(join(directory, "blog"), { recursive: true });
-  cpSync("content", directory, { filter: path => path !== "content/blog" });
+  for (const topic of Object.values(topics)) {
+    copyFileSync(`content/${topic}.md`, join(directory, `${topic}.md`));
+  }
   return directory;
 }
 
