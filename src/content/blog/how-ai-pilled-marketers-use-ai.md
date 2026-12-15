@@ -83,9 +83,9 @@ That move from browser tabs into code fits the model breakdown. Anthropic's Clau
 
 ![Horizontal bar chart of primary model family across 49 respondents: Anthropic Claude 65%, OpenAI GPT 20%, xAI Grok 10%, and Google Gemini 4%](/blog/how-ai-pilled-marketers-use-ai/img/3-model-family.png)
 
-My read: once marketing work moves into a coding agent, people default to the model they trust to write and edit code. [Matt Swulinski](https://www.youtube.com/watch?v=T8o96yHj0WU&t=537), Head of Growth at Wispr Flow, built his team's entire AI Marketing OS out of VS Code and markdown files so he can spin up parallel terminal sessions, see where context is pulled from, and inspect every file change in real time:
+My read: once marketing work moves into a coding agent, people default to the model they trust to write and edit code. [Matt Swulinski](https://www.youtube.com/watch?v=T8o96yHj0WU&t=537), now Head of Growth at Viktor, built his team's entire AI Marketing OS at Wispr Flow out of VS Code and markdown files so he can spin up parallel terminal sessions, see where context is pulled from, and inspect every file change in real time:
 
-[![Quote card from Matt Swulinski, Head of Growth at Wispr Flow: Claude Code in the terminal is where all of this starts. Shown beside a survey number: 65% say Claude is their go-to model.](/blog/how-ai-pilled-marketers-use-ai/img/quote-matt-swulinski.png)](https://www.youtube.com/watch?v=T8o96yHj0WU&t=537)
+[![Quote card from Matt Swulinski, Head of Growth at Viktor: Claude Code in the terminal is where all of this starts. Shown beside a survey number: 65% say Claude is their go-to model.](/blog/how-ai-pilled-marketers-use-ai/img/quote-matt-swulinski.png)](https://www.youtube.com/watch?v=T8o96yHj0WU&t=537)
 
 Marketers going deep on AI are skipping both the bolted-on sidebar buttons and the brittle 40-node visual workflow canvases. Plain code, markdown, MCPs, and Git repos are faster to debug, easier to version, and more durable when an API or prompt needs to change.
 
@@ -123,7 +123,7 @@ Cheryl Wolf, Enterprise Marketing Lead at Vercel, described the same shift from 
 
 ![Quote card from Cheryl Wolf, Enterprise Marketing Lead at Vercel: Headcount is no longer the constraint on what a marketing team can run. Every program I used to be blocked on for lack of hands, like event ops, exec outreach, and follow-up, I unblocked by building for the operational layer. Shown beside a survey number: 84% build tools, automations, or agents with AI.](/blog/how-ai-pilled-marketers-use-ai/img/quote-cheryl-wolf.png)
 
-Most of this is quiet headcount compression: more teams skipped a planned hire (15) than cut people (7). When one systems-minded marketer can ship the internal tools, event ops, reporting pipelines, and landing pages that used to take two extra hires or an agency retainer, companies stop opening the middle-layer reqs. [Matt Swulinski](https://www.youtube.com/watch?v=T8o96yHj0WU&t=1594) at Wispr Flow described that moment on the podcast: "We've had roles that were on the docket to be hired, and we've paused interviewing and hiring for them" because existing teammates were able to take on the extra scope with their shared AI system.
+Most of this is quiet headcount compression: more teams skipped a planned hire (15) than cut people (7). When one systems-minded marketer can ship the internal tools, event ops, reporting pipelines, and landing pages that used to take two extra hires or an agency retainer, companies stop opening the middle-layer reqs. [Matt Swulinski](https://www.youtube.com/watch?v=T8o96yHj0WU&t=1594) described that moment from his time at Wispr Flow: "We've had roles that were on the docket to be hired, and we've paused interviewing and hiring for them" because existing teammates were able to take on the extra scope with their shared AI system.
 
 As [Reema Batta](https://www.youtube.com/watch?v=tYCdY1fIeDY&t=420), VP of Growth Marketing at Figma, framed it on the show, that internal builder can come from anywhere, as long as they think in systems:
 
