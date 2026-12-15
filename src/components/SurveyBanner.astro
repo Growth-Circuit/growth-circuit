@@ -1,11 +1,7 @@
 ---
-interface Props {
-  results?: boolean;
-}
-
-const { results = false } = Astro.props;
-const storageKey = results ? "gc-ai-survey-results-banner" : "gc-ai-survey-banner";
-const href = results ? "/blog/how-ai-pilled-marketers-use-ai/" : "https://tally.so/r/e5rbyx?source=website";
+const storageKey = "gc-ai-survey-results-banner";
+const href = "/blog/how-ai-pilled-marketers-use-ai/";
+if (Astro.url.pathname.replace(/\/?$/, "/") === href) return null;
 ---
 
 <script is:inline define:vars={{ storageKey }}>
@@ -18,13 +14,9 @@ const href = results ? "/blog/how-ai-pilled-marketers-use-ai/" : "https://tally.
   }
 </script>
 <div class="survey-banner" data-survey-banner={storageKey} role="region" aria-label="Survey announcement">
-  <a class="survey-banner-link" href={href} target={results ? undefined : "_blank"} rel={results ? undefined : "noopener noreferrer"}>
-    <span class="survey-banner-copy">
-      {results
-        ? "How AI is splitting marketing into builders and tastemakers"
-        : "Take our 90-second survey on how you use AI and get a $100 gift card."}
-    </span>
-    <span class="survey-banner-cta">{results ? "Read the study" : "Take the survey"}</span>
+  <a class="survey-banner-link" href={href}>
+    <span class="survey-banner-copy">How AI is splitting marketing into builders and tastemakers</span>
+    <span class="survey-banner-cta">Read the study</span>
   </a>
   <button class="survey-banner-dismiss" type="button" data-survey-dismiss aria-label="Dismiss announcement">
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">

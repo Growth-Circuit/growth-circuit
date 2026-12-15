@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-const surveyUrl = "https://tally.so/r/e5rbyx?source=website";
-
 const resultsUrl = "/blog/how-ai-pilled-marketers-use-ai/";
 const resultsTitle = "How AI is splitting marketing into builders and tastemakers";
 
@@ -49,6 +47,7 @@ test("the homepage links to the results even after dismissing the original surve
 
   await link.click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(resultsTitle);
+  await expect(page.locator(".survey-banner")).toHaveCount(0);
   await page.goBack();
   await banner.getByRole("button", { name: "Dismiss announcement" }).click();
   await expect(banner).toBeHidden();
@@ -57,11 +56,23 @@ test("the homepage links to the results even after dismissing the original surve
   await expect(page.locator(".gc-header")).toBeVisible();
 });
 
-test("interior pages keep the survey banner above the header", async ({ page }) => {
-  await page.goto("/events");
+test("other pages link to the study above the header and share dismissal", async ({ page }) => {
   const banner = page.getByRole("region", { name: "Survey announcement" });
-  await expect(banner.getByRole("link", { name: "Take the survey" })).toHaveAttribute("href", surveyUrl);
-  const bannerBox = await banner.boundingBox();
-  const headerBox = await page.locator(".gc-header").boundingBox();
-  expect(bannerBox!.y).toBeLessThan(headerBox!.y);
+  for (const path of ["/events", "/blog/", "/blog/how-our-weekly-newsletter-system-works/"]) {
+    await page.goto(path);
+    await expect(banner.getByRole("link", { name: resultsTitle })).toHaveAttribute("href", resultsUrl);
+    const bannerBox = await banner.boundingBox();
+    const headerBox = await page.locator(".gc-header").boundingBox();
+    expect(bannerBox!.y).toBeLessThan(headerBox!.y);
+  }
+  await banner.getByRole("button", { name: "Dismiss announcement" }).click();
+  await page.goto("/blog/");
+  await expect(page.locator(".survey-banner")).toBeHidden();
+});
+
+test("the survey article keeps its navigation without a survey banner", async ({ page }) => {
+  await page.goto(resultsUrl.slice(0, -1));
+  await expect(page.locator(".gc-header")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(resultsTitle);
+  await expect(page.locator(".survey-banner")).toHaveCount(0);
 });
