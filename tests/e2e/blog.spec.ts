@@ -102,43 +102,45 @@ test("the blog features the newest post when it is marked featured", async ({ pa
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Community notes.");
   await expect(page.locator(".gc-nav").getByRole("link", { name: "Blog", exact: true })).toHaveAttribute("href", "/blog");
 
-  const newsletterTitle = "How we use Jev to quickly source events for our NYC marketing events newsletter";
+  const aiSurveyTitle = "How AI is splitting marketing into builders and tastemakers";
   const featured = page.getByRole("region", { name: "Featured post" });
   await expect(featured).toBeVisible();
-  await expect(featured.getByRole("heading", { name: newsletterTitle })).toBeVisible();
+  await expect(featured.getByRole("heading", { name: aiSurveyTitle })).toBeVisible();
   await expect(featured.getByText("Featured · December 14, 2026")).toBeVisible();
-  await expect(featured.getByRole("link", { name: new RegExp(newsletterTitle) })).toHaveAttribute(
+  await expect(featured.getByRole("link", { name: new RegExp(aiSurveyTitle) })).toHaveAttribute(
     "href",
-    "/blog/how-our-weekly-newsletter-system-works",
+    "/blog/how-ai-pilled-marketers-use-ai",
   );
 
-  // Older posts stay in the list, newest first, without repeating the featured post
+  await expect(featured.locator(".cover-stat")).toHaveText("84% of respondents", { useInnerText: true });
+
+  // Other posts stay in the list, newest first, without repeating the featured post
   const listed = page.getByRole("region", { name: "All posts" });
   await expect(listed).toBeVisible();
   await expect(page.getByText("No posts yet.")).toHaveCount(0);
-  await expect(listed.getByRole("heading", { name: newsletterTitle })).toHaveCount(0);
+  await expect(listed.getByRole("heading", { name: aiSurveyTitle })).toHaveCount(0);
 
-  const aiSurveyTitle = "How AI is splitting marketing into builders and tastemakers";
+  const newsletterTitle = "How we use Jev to quickly source events for our NYC marketing events newsletter";
   const latestShowAndTellTitle = "Show & Tell: LinkedIn Job Roundups, Website Visitor Outreach and an AI Content Editor";
   const showAndTellTitle = "Show & Tell: Proactive Agents, Jev and Agent Marketing";
   const grokBotTitle = "How We Run Growth Circuit With Grok Bot";
 
-  await expect(listed.getByRole("heading", { name: aiSurveyTitle })).toBeVisible();
+  await expect(listed.getByRole("heading", { name: newsletterTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: latestShowAndTellTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: showAndTellTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: grokBotTitle })).toBeVisible();
 
-  // Newest remaining first: Dec 14 AI survey post, Nov 13 recap, Oct 25 Show & Tell, Oct 7 Grok Bot post
+  // Newest remaining first: Dec 14 newsletter post, Nov 13 recap, Oct 25 Show & Tell, Oct 7 Grok Bot post
   const cards = listed.locator(".blog-index-card");
   await expect(cards).toHaveCount(4);
-  await expect(cards.first().getByRole("heading")).toHaveText(aiSurveyTitle);
+  await expect(cards.first().getByRole("heading")).toHaveText(newsletterTitle);
   await expect(cards.nth(1).getByRole("heading")).toHaveText(latestShowAndTellTitle);
   await expect(cards.nth(2).getByRole("heading")).toHaveText(showAndTellTitle);
   await expect(cards.nth(3).getByRole("heading")).toHaveText(grokBotTitle);
 
-  await expect(listed.getByRole("link", { name: new RegExp(aiSurveyTitle) })).toHaveAttribute(
+  await expect(listed.getByRole("link", { name: new RegExp(newsletterTitle) })).toHaveAttribute(
     "href",
-    "/blog/how-ai-pilled-marketers-use-ai",
+    "/blog/how-our-weekly-newsletter-system-works",
   );
   await expect(listed.getByRole("link", { name: new RegExp(latestShowAndTellTitle) })).toHaveAttribute(
     "href",
@@ -160,6 +162,14 @@ test("the AI builders and tastemakers post renders its infographic, charts, quot
   await expect(page).toHaveTitle(`${surveyTitle} | Growth Circuit`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(surveyTitle);
   await expect(page.locator(".blog-post-category")).toHaveText("Research");
+  const cover = page.locator(".blog-post-header .research-cover");
+  await expect(cover.locator(".cover-stat")).toHaveText("84% of respondents", { useInnerText: true });
+  await expect(cover.locator(".cover-heading")).toHaveText("Marketers are building software, not generating copy");
+  const socialImage = `https://growthcircuit.club${surveyPath}/img/cover.png`;
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", socialImage);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", socialImage);
+  const png = await (await request.get(new URL(socialImage).pathname)).body();
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
   await expect(page.locator(".blog-post-body .section-takeaway")).toHaveCount(7);
   await expect(page.locator(".blog-post-body img")).toHaveCount(22);
 

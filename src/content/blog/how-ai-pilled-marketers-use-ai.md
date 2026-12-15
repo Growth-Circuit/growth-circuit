@@ -1,6 +1,6 @@
 ---
 title: "How AI is splitting marketing into builders and tastemakers"
-description: "I surveyed 49 AI-heavy marketers and compared the results with 17 podcast interviews. 84% build tools or agents. Only 27% rank writing copy in their top three."
+description: "I surveyed 49 AI-heavy marketers and compared the results with 17 podcast interviews. 84% of respondents build tools, automations, or agents with AI."
 publishDate: 2026-12-14
 updatedDate: 2026-12-14
 authors: [nick]
@@ -25,6 +25,14 @@ members:
   - sam-richard
   - nicole-alonso
   - aalap-tanna
+heroImage: /blog/how-ai-pilled-marketers-use-ai/img/cover.png
+heroImageAlt: "How AI is splitting marketing into builders and tastemakers. 84% of respondents build tools, automations, or agents with AI."
+showHeroInOg: false
+researchCover:
+  heading: "Marketers are building software, not generating copy"
+  number: "84%"
+  label: "of respondents"
+  caption: "41 of 49 build tools, automations, or agents with AI."
 ---
 
 The best marketing teams I talk to barely touch AI for final copy anymore. They're shipping internal software from Claude Code, running scheduled agents in the background, and skipping headcount they would have hired a year ago. One marketer living in a terminal with a Git repo is now running functions that used to take three people.

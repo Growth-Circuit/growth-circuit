@@ -25,6 +25,12 @@ export const blogPostSchema = z
     heroImageAlt: z.string().trim().min(1).optional(),
     /** Use the standard illustration when the hero artwork does not suit the social card crop. */
     showHeroInOg: z.boolean().optional(),
+    researchCover: z.object({
+      heading: z.string().trim().min(1),
+      number: z.string().trim().min(1),
+      label: z.string().trim().min(1),
+      caption: z.string().trim().min(1),
+    }).optional(),
     /**
      * Set `false` to skip FAQPage JSON-LD. Otherwise an H2 titled "FAQ"
      * is detected automatically.

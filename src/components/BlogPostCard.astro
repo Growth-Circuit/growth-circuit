@@ -1,4 +1,5 @@
 ---
+import ResearchCover from "./ResearchCover.astro";
 import { blogPostPath, formatAuthorNames, formatBlogDate, resolveAuthors, type BlogListItem } from "@/lib/blog";
 
 type Props = { post: BlogListItem; featured?: boolean };
@@ -10,8 +11,14 @@ const date = formatBlogDate(post.publishDate);
 
 <a class="blog-index-card" href={blogPostPath(post.id)}>
   <p class="eyebrow">{featured ? `Featured · ${date}` : date}</p>
-  <h2>{post.title}</h2>
-  <p>{post.description}</p>
+  {featured && post.researchCover ? (
+    <ResearchCover title={post.title} data={post.researchCover} heading="h2" />
+  ) : (
+    <>
+      <h2>{post.title}</h2>
+      <p>{post.description}</p>
+    </>
+  )}
   <p class="blog-card-byline">{names}</p>
   <span>Read this post →</span>
 </a>
