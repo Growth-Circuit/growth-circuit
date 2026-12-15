@@ -116,6 +116,30 @@ export const tools: Tool[] = [
     source: "Favicon for luma.com via Google's favicon service (google.com/s2/favicons), downloaded into the repo. Luma has no Simple Icons entry.",
     license: "Mark © Luma. Used only to identify the tool by name, unaltered. Fallback source approved by Nick.",
   },
+  {
+    slug: "cursor",
+    name: "Cursor",
+    url: "https://cursor.com",
+    icon: "/tool-icons/cursor.svg",
+    source: "Simple Icons (github.com/simple-icons/simple-icons, icons/cursor.svg), recolored with Simple Icons' official hex (#000000).",
+    license: "SVG path released CC0 1.0 by Simple Icons; Cursor brandmark © Anysphere, Inc. Used only to identify the tool by name.",
+  },
+  {
+    slug: "github",
+    name: "GitHub",
+    url: "https://github.com",
+    icon: "/tool-icons/github.svg",
+    source: "Simple Icons (github.com/simple-icons/simple-icons, icons/github.svg), recolored with Simple Icons' official hex (#181717).",
+    license: "SVG path released CC0 1.0 by Simple Icons; GitHub mark © GitHub, Inc., used per github.com/logos. Used only to identify the tool by name.",
+  },
+  {
+    slug: "gemini",
+    name: "Gemini",
+    url: "https://gemini.google.com",
+    icon: "/tool-icons/gemini.svg",
+    source: "Simple Icons (github.com/simple-icons/simple-icons, icons/googlegemini.svg), recolored with Simple Icons' official hex (#8E75B2).",
+    license: "SVG path released CC0 1.0 by Simple Icons; Gemini brandmark © Google LLC. Used only to identify the tool by name.",
+  },
 ];
 
 const toolsBySlug = new Map(tools.map((tool) => [tool.slug, tool]));

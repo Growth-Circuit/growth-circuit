@@ -6,6 +6,25 @@ updatedDate: 2026-12-14
 authors: [nick]
 featured: true
 category: Research
+tools:
+  - claude
+  - cursor
+  - github
+  - gemini
+members:
+  - luke-harries
+  - matt-henderson
+  - aaron-lu
+  - ravish-agrawal
+  - matt-swulinski
+  - vaidehi-patel
+  - lucy-hoyle
+  - cheryl-wolf
+  - reema-batta
+  - maddy-osman
+  - sam-richard
+  - nicole-alonso
+  - aalap-tanna
 heroImage: /blog/how-ai-pilled-marketers-use-ai/img/cover.png
 heroImageAlt: "How AI is splitting marketing into builders and tastemakers. 84% of respondents build tools, automations, or agents with AI."
 showHeroInOg: false

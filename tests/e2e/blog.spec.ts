@@ -176,6 +176,32 @@ test("the AI builders and tastemakers post renders its infographic, charts, quot
   await expect(page.locator(".blog-post-body .section-takeaway")).toHaveCount(7);
   await expect(page.locator(".blog-post-body img")).toHaveCount(22);
 
+  const surveySidebar = page.locator(".blog-post-sidebar");
+  await expect(surveySidebar.getByRole("heading", { name: "Tools", exact: true })).toBeVisible();
+  await expect(surveySidebar.getByRole("heading", { name: "People quoted" })).toBeVisible();
+  await expect(surveySidebar.getByRole("heading", { name: "Who was there" })).toHaveCount(0);
+  const surveyTools = surveySidebar.locator(".tool-icon");
+  await expect(surveyTools).toHaveText(["Claude", "Cursor", "GitHub", "Gemini"]);
+  const quoted = surveySidebar.locator(".post-members-list .blog-author");
+  await expect(quoted).toHaveCount(13);
+  await expect(quoted.first().getByRole("link", { name: "Luke Harries", exact: true })).toHaveAttribute(
+    "href",
+    "https://www.linkedin.com/in/luke-harries/",
+  );
+  await expect(quoted.filter({ hasText: "Aalap Tanna" }).locator(".blog-author-role")).toHaveText(
+    "Founder and CEO, Word Force",
+  );
+  await expect(quoted.filter({ hasText: "Lucy Hoyle" }).locator(".blog-author-role")).toHaveText(
+    "Senior Content Engineer, Carta",
+  );
+  await expect(quoted.filter({ hasText: "Cheryl Wolf" }).locator(".blog-author-role")).toHaveText(
+    "Member of Marketing Staff, Vercel",
+  );
+  await expect(quoted.getByRole("img", { name: "Nicole Alonso", exact: true })).toHaveAttribute(
+    "src",
+    "/community/members/nicole-alonso.jpg",
+  );
+
   const imageFiles = [
     "infographic.png",
     "1-ai-user-type.png",

@@ -65,6 +65,8 @@ for (const member of featuredMembers) {
     id,
     name: member.name,
     company: member.company,
+    /** Job title shown beside the company in post sidebars. Optional. */
+    role: "role" in member ? member.role : undefined,
     detail: member.detail,
     photo: member.photo,
     initials: member.initials,
