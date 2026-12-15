@@ -6,10 +6,10 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
 });
 
-test("each sign opens the right room and returns to the street", async ({ page }) => {
-  for (const [id, heading] of Object.entries({
-    library: "Writing", theatre: "Speaking", cafe: "Community", workshop: "Projects", about: "Hi, I’m Lucy!",
-  })) {
+for (const [id, heading] of Object.entries({
+  library: "Writing", theatre: "Speaking", cafe: "Community", workshop: "Projects", about: "Hi, I’m Lucy!",
+})) {
+  test(`${id} sign opens ${heading} and returns to the street`, async ({ page }) => {
     await page.locator(`#${id} .sign`).click();
     await expect(page.locator(".visitor")).toHaveClass(/walking/);
     await expect(page.locator(`#${id}.destination .sign`)).toBeInViewport();
@@ -19,8 +19,8 @@ test("each sign opens the right room and returns to the street", async ({ page }
     await page.getByRole("button", { name: "Back to the street" }).click();
     await expect(page.locator("main")).not.toHaveClass(/entering/);
     await expect(page.locator(".destination")).toHaveCount(0);
-  }
-});
+  });
+}
 
 test("walk, enter a door, jump via the map, and return", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
