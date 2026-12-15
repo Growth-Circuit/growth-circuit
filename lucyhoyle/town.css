@@ -117,6 +117,7 @@ header p {
 #map,.start { left: var(--margin) }
 .settings,#help { right: var(--margin) }
 .settings { display: flex; gap: .8em }
+.settings a { display: flex; align-items: center; text-decoration: none }
 #music[aria-pressed=true] { background: #ffd5d0 }
 #music[aria-pressed=true] .mute { display: none }
 #music .mute { stroke: var(--paper); stroke-width: 5; filter: drop-shadow(-1px 1.8px var(--ink)) }
@@ -337,6 +338,8 @@ figcaption { font-size: 13px }
   .actions { margin-top: 5px }
 }
 @media (max-width: 365px) {
+  .settings a [data-icon] { display: none }
+  #map,.settings a { padding-inline: .55em }
   .edit { gap: 12px; padding: 14px }
   .welcome #edit { padding-inline: .85em }
   .welcome #edit [data-icon] { display: none }

@@ -25,6 +25,12 @@ First-time visitors can explore as Lucy or customise one of five starting looks.
 
 `avatar.js` pairs each traveller’s `public/art/<id>-{front,back}.webp` with matching PNG masks. The red, green and blue channels select outfit, hair and skin respectively. The first swatch in each row restores the original colours. Keep the front and back views aligned at the feet when replacing the art.
 
+## Agent access
+
+The **For agents** link opens `/agents/`, a static HTML profile with direct links and anchors for `#about`, `#writing`, `#speaking`, `#community` and `#projects`. `/llms.txt` provides the same material as plain-text Markdown, and `/profile.json` provides structured facts and labelled links. No JavaScript, avatar, cookies or special user agent are required.
+
+Edit `person` and `rooms` in `content.js` once. `profile.js` and `vite.config.js` generate these formats and the `ProfilePage` JSON-LD metadata from the same source when you build. Both HTML pages advertise the machine-readable formats with `rel="alternate"`.
+
 ## One-time production setup
 
 The [GitHub workflow](../.github/workflows/lucyhoyle.yml) builds and tests on relevant pull requests and every push to `main`. It never deploys from a pull request. Without the account variable it reports a notice and skips publishing.

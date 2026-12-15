@@ -1,6 +1,15 @@
 const circuit = "https://growthcircuit.club";
 const linkedin = "https://www.linkedin.com/in/lucyjanehoyle/";
 
+export const person = {
+  name: "Lucy Hoyle",
+  url: "https://lucyhoyle.com/",
+  jobTitle: "Senior Content Engineer",
+  employer: "Carta",
+  location: "Brooklyn",
+  coFounderOf: "Growth Circuit",
+};
+
 export const copy = {
   tagline: "Content engineer & community builder",
   map: "Town map",
@@ -26,13 +35,13 @@ export const copy = {
   library: "Library",
   theatre: "Theatre",
   cafe: "Café",
-  workshop: "Workshop"
+  workshop: "Workshop",
 };
 
 export const rooms = {
   about: {
     title: "Hi, I’m Lucy!",
-    description: "I’m a Senior Content Engineer at Carta, based in Brooklyn. I co-founded Growth Circuit with Nick Lafferty so people building tools for marketing could meet and learn from each other.",
+    description: `I’m a ${person.jobTitle} at ${person.employer}, based in ${person.location}. I co-founded ${person.coFounderOf} with Nick Lafferty so people building tools for marketing could meet and learn from each other.`,
     links: [
       { label: "Find me on LinkedIn", url: linkedin },
       { label: "My Growth Circuit profile", url: `${circuit}/people/lucy-jane-hoyle` },
