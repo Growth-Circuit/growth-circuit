@@ -25,6 +25,7 @@ import { blogPostSchema } from "./blog-schema";
 const postFile = new URL("../content/blog/how-we-run-growth-circuit-with-grok-bot.md", import.meta.url);
 const showAndTellFile = new URL("../content/blog/show-and-tell-proactive-agents.md", import.meta.url);
 const newsletterSystemFile = new URL("../content/blog/how-our-weekly-newsletter-system-works.md", import.meta.url);
+const decisionModelEvalsFile = new URL("../content/blog/decision-model-evals-with-jev.md", import.meta.url);
 
 const validPost = {
   title: "How We Run Growth Circuit With Grok Bot",
@@ -165,20 +166,44 @@ describe("blog posts", () => {
     ]);
   });
 
+  it("reads the decision model evals post's tools, metadata, and FAQ", () => {
+    const source = readFileSync(decisionModelEvalsFile, "utf8");
+    const { frontmatter, content } = parseFrontmatter(source);
+    const data = blogPostSchema.parse(frontmatter);
+    expect(data.publishDate).toBe("2026-12-16");
+    expect(data.featured).toBe(false);
+    expect(data.category).toBe("Evals");
+    expect(data.tools).toEqual(["jev", "openrouter"]);
+    expect(assertBlogBody("decision-model-evals-with-jev", content)).toBeUndefined();
+    expect(resolveTools(data.tools ?? []).map((tool) => tool.name)).toEqual(["Jev", "OpenRouter"]);
+    expect(extractFaq(content)).toHaveLength(4);
+  });
+
   it("honors the featured flag across posts published on the same day", () => {
     const posts = [item({ id: "z-news" }), item({ id: "a-research", featured: true })];
     expect(selectFeaturedPost(posts)?.id).toBe("a-research");
   });
 
-  it("features the newest post only when it is marked featured", () => {
+  it("features the newest post marked featured even when newer unfeatured posts exist", () => {
     const postsNewestNotFeatured = [
       item({ id: "older", publishDate: "2026-01-02", featured: false }),
       item({ id: "newer", publishDate: "2026-03-04", featured: false }),
       item({ id: "featured-old", publishDate: "2026-02-02", featured: true }),
       item({ id: "featured-new", publishDate: "2026-02-20", featured: true }),
     ];
-    expect(selectFeaturedPost(postsNewestNotFeatured)).toBeNull();
-    expect(postsBelowFeatured(postsNewestNotFeatured, null)).toEqual(postsNewestNotFeatured);
+    expect(selectFeaturedPost(postsNewestNotFeatured)?.id).toBe("featured-new");
+    expect(
+      postsBelowFeatured(sortPostsNewestFirst(postsNewestNotFeatured), selectFeaturedPost(postsNewestNotFeatured)).map(
+        (post) => post.id,
+      ),
+    ).toEqual(["newer", "featured-old", "older"]);
+
+    const noneFeatured = [
+      item({ id: "older", publishDate: "2026-01-02", featured: false }),
+      item({ id: "newer", publishDate: "2026-03-04", featured: false }),
+    ];
+    expect(selectFeaturedPost(noneFeatured)).toBeNull();
+    expect(postsBelowFeatured(noneFeatured, null)).toEqual(noneFeatured);
 
     const postsNewestIsFeatured = [
       item({ id: "older", publishDate: "2026-01-02", featured: false }),

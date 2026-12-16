@@ -73,14 +73,10 @@ export function sortPostsNewestFirst<T extends Pick<BlogListItem, "publishDate" 
   );
 }
 
-/**
- * Only feature posts from the latest publication day. A same-day sibling
- * should not displace the featured post just because of its filename.
- */
+/** Feature the newest post marked featured, even when newer unfeatured posts exist. */
 export function selectFeaturedPost<T extends Pick<BlogListItem, "featured" | "publishDate" | "id">>(posts: T[]) {
   if (!posts.length) return null;
-  const sorted = sortPostsNewestFirst(posts);
-  return sorted.find((post) => post.publishDate === sorted[0].publishDate && post.featured) ?? null;
+  return sortPostsNewestFirst(posts).find((post) => post.featured) ?? null;
 }
 
 /** Listing cards under the featured block. The featured post is not repeated. */
