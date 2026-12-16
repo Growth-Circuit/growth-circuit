@@ -117,6 +117,15 @@ test("the blog features the newest post when it is marked featured", async ({ pa
   await expect(featured.locator("h2 + p")).toContainText(
     "I surveyed 49 AI-heavy marketers and compared the results with 17 podcast interviews.",
   );
+  const featuredHeadlineSize = await featured
+    .locator("h2")
+    .evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
+  const listedHeadlineSize = await page
+    .getByRole("region", { name: "All posts" })
+    .locator(".blog-index-card h2")
+    .first()
+    .evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
+  expect(featuredHeadlineSize).toBeGreaterThan(listedHeadlineSize);
 
   // Other posts stay in the list, newest first, without repeating the featured post
   const listed = page.getByRole("region", { name: "All posts" });

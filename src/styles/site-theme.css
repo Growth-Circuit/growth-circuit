@@ -39,6 +39,9 @@
 #gc-site .calendar-section .section-intro{max-width:740px;margin-bottom:32px}
 #gc-site .blog-index-card{border-radius:20px;box-shadow:none;background:#fffefb;border-color:#c6d8db}
 #gc-site .blog-index-card h2{font-size:clamp(26px,2.8vw,36px);letter-spacing:-.03em;line-height:1.15}
+#gc-site .blog-featured .blog-index-card{padding:clamp(28px,4vw,48px);border:2px solid var(--theme-ink);background:#fffefb;margin-bottom:0}
+#gc-site .blog-featured .blog-index-card h2{max-width:980px;margin:14px 0 18px;font-size:clamp(34px,4.6vw,58px);line-height:1.03;letter-spacing:-.04em}
+#gc-site .blog-featured .blog-index-card p:not(.eyebrow):not(.blog-card-byline){max-width:740px;margin:0 0 22px;font-size:clamp(18px,1.5vw,21px);line-height:1.55}
 #gc-site .blog-post-header h1{font-size:clamp(40px,5.6vw,80px);line-height:1.08}
 #gc-site .blog-content,#gc-site .blog-prose{font-size:18px;line-height:1.85}
 #gc-site .sidebar-email-cta{border-radius:22px;background:#e8f3f6;border-color:#c6d8db}
@@ -68,7 +71,7 @@
 #gc-site .blog-index-card{padding:32px;margin-bottom:20px}
 #gc-site .blog-post-body,#gc-site .blog-post-sidebar{min-width:0;overflow-wrap:anywhere}
 @media(max-width:900px){#gc-site .blog-post-layout{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){#gc-site .blog-post-body .keep-together{white-space:normal}#gc-site .blog-index-card{padding:24px}#gc-site .blog-post-layout{padding-top:24px}}
+@media(max-width:760px){#gc-site .blog-post-body .keep-together{white-space:normal}#gc-site .blog-index-card{padding:24px}#gc-site .blog-featured .blog-index-card{padding:26px 24px}#gc-site .blog-post-layout{padding-top:24px}}
 
 #gc-site .jobs-post-layout{padding-top:50px}
 #gc-site .jobs-post-layout .jobs-issue-body{padding-top:0}

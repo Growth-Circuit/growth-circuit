@@ -3910,12 +3910,6 @@ h1 {
   padding-block: 36px 12px;
 }
 
-@media (max-width: 620px) {
-  #gc-site .blog-featured .blog-index-card:has(.research-cover) {
-    padding: 16px 10px;
-  }
-}
-
 .blog-index {
   padding-bottom: 72px;
 }
@@ -3948,12 +3942,6 @@ h1 {
   color: var(--sky-muted);
   font-size: 18px;
   line-height: 1.6;
-}
-
-.blog-featured .blog-index-card .research-cover + p {
-  font-size: clamp(16px, 4.5vw, 18px);
-  max-width: 80ch;
-  text-wrap: balance;
 }
 
 .blog-index-card p.blog-card-byline {
