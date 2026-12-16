@@ -28,6 +28,7 @@ test("the sidebar email CTA stays visible through the article on desktop", async
 
 test("the opening paragraph starts below the hero on every blog post", async ({ page }) => {
   const posts = [
+    "/blog/decision-model-evals-with-jev/",
     "/blog/how-our-weekly-newsletter-system-works/",
     "/blog/how-ai-pilled-marketers-use-ai/",
     "/blog/show-and-tell-job-roundups-visitor-outreach-ai-editing/",
@@ -124,24 +125,31 @@ test("the blog features the newest post when it is marked featured", async ({ pa
   await expect(page.getByText("No posts yet.")).toHaveCount(0);
   await expect(listed.getByRole("heading", { name: aiSurveyTitle })).toHaveCount(0);
 
+  const evalsTitle = "I tested three decision models on my own CRM. My questions were the problem.";
   const newsletterTitle = "How we use Jev to quickly source events for our NYC marketing events newsletter";
   const latestShowAndTellTitle = "Show & Tell: LinkedIn Job Roundups, Website Visitor Outreach and an AI Content Editor";
   const showAndTellTitle = "Show & Tell: Proactive Agents, Jev and Agent Marketing";
   const grokBotTitle = "How We Run Growth Circuit With Grok Bot";
 
+  await expect(listed.getByRole("heading", { name: evalsTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: newsletterTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: latestShowAndTellTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: showAndTellTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: grokBotTitle })).toBeVisible();
 
-  // Newest remaining first: Dec 14 newsletter post, Nov 13 recap, Oct 25 Show & Tell, Oct 7 Grok Bot post
+  // Newest remaining first: Dec 16 evals post, Dec 14 newsletter post, Nov 13 recap, Oct 25 Show & Tell, Oct 7 Grok Bot post
   const cards = listed.locator(".blog-index-card");
-  await expect(cards).toHaveCount(4);
-  await expect(cards.first().getByRole("heading")).toHaveText(newsletterTitle);
-  await expect(cards.nth(1).getByRole("heading")).toHaveText(latestShowAndTellTitle);
-  await expect(cards.nth(2).getByRole("heading")).toHaveText(showAndTellTitle);
-  await expect(cards.nth(3).getByRole("heading")).toHaveText(grokBotTitle);
+  await expect(cards).toHaveCount(5);
+  await expect(cards.first().getByRole("heading")).toHaveText(evalsTitle);
+  await expect(cards.nth(1).getByRole("heading")).toHaveText(newsletterTitle);
+  await expect(cards.nth(2).getByRole("heading")).toHaveText(latestShowAndTellTitle);
+  await expect(cards.nth(3).getByRole("heading")).toHaveText(showAndTellTitle);
+  await expect(cards.nth(4).getByRole("heading")).toHaveText(grokBotTitle);
 
+  await expect(listed.getByRole("link", { name: new RegExp(evalsTitle) })).toHaveAttribute(
+    "href",
+    "/blog/decision-model-evals-with-jev",
+  );
   await expect(listed.getByRole("link", { name: new RegExp(newsletterTitle) })).toHaveAttribute(
     "href",
     "/blog/how-our-weekly-newsletter-system-works",
@@ -155,6 +163,53 @@ test("the blog features the newest post when it is marked featured", async ({ pa
     "/blog/show-and-tell-proactive-agents",
   );
   await expect(listed.getByRole("link", { name: new RegExp(grokBotTitle) })).toHaveAttribute("href", postPath);
+});
+
+test("the decision model evals post renders its charts, tools, byline, and FAQ", async ({ page, request }) => {
+  const evalsPath = "/blog/decision-model-evals-with-jev";
+  const evalsTitle = "I tested three decision models on my own CRM. My questions were the problem.";
+  const response = await page.goto(evalsPath);
+
+  expect(response?.ok()).toBe(true);
+  await expect(page).toHaveTitle(`${evalsTitle} | Growth Circuit`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(evalsTitle);
+  await expect(page.locator(".blog-post-category")).toHaveText("Evals");
+  await expect(page.getByText("Updated December 16, 2026")).toBeVisible();
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    `https://growthcircuit.club/og${evalsPath}.png`,
+  );
+
+  const sidebar = page.locator(".blog-post-sidebar");
+  await expect(sidebar.getByRole("heading", { name: "Tools", exact: true })).toBeVisible();
+  const toolIcons = sidebar.locator(".tool-icon");
+  await expect(toolIcons).toHaveCount(2);
+  await expect(toolIcons.nth(0)).toHaveAccessibleName("Jev");
+  await expect(toolIcons.nth(1)).toHaveAccessibleName("OpenRouter");
+
+  const images = [
+    ["accuracy-vague-vs-clear.png", "1600", "820"],
+    ["crm-impact-before-after.png", "1600", "680"],
+    ["cost-and-speed.png", "1600", "620"],
+  ] as const;
+  const rendered = page.locator(".blog-post-body img");
+  await expect(rendered).toHaveCount(images.length);
+  for (const [index, [file, width, height]] of images.entries()) {
+    const image = rendered.nth(index);
+    await expect(image).toHaveAttribute("src", `${evalsPath}/img/${file}`);
+    await expect(image).toHaveAttribute("width", width);
+    await expect(image).toHaveAttribute("height", height);
+    await expect(image).toHaveAttribute("loading", "lazy");
+    const asset = await request.get(`${evalsPath}/img/${file}`);
+    expect(asset.status(), file).toBe(200);
+    expect(asset.headers()["content-type"], file).toContain("image/png");
+  }
+
+  const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((text) =>
+    JSON.parse(text),
+  );
+  const faq = blocks.find((block) => block["@type"] === "FAQPage");
+  expect(faq.mainEntity).toHaveLength(4);
 });
 
 test("the AI builders and tastemakers post renders its infographic, charts, quote cards, takeaways, and FAQ", async ({ page, request }) => {
@@ -588,6 +643,8 @@ test("the blog feed and sitemap include the post", async ({ request }) => {
   expect(rss).toContain("<rss");
   expect(rss).toContain(title);
   expect(rss).toContain(postPath);
+  expect(rss).toContain("I tested three decision models on my own CRM. My questions were the problem.");
+  expect(rss).toContain("/blog/decision-model-evals-with-jev");
   expect(rss).toContain("How we use Jev to quickly source events for our NYC marketing events newsletter");
   expect(rss).toContain("/blog/how-our-weekly-newsletter-system-works");
   expect(rss).toContain("How AI is splitting marketing into builders and tastemakers");
@@ -608,6 +665,7 @@ test("the blog feed and sitemap include the post", async ({ request }) => {
     expect(child.ok()).toBe(true);
     combined += await child.text();
   }
+  expect(combined).toContain("/blog/decision-model-evals-with-jev");
   expect(combined).toContain("/blog/how-we-run-growth-circuit-with-grok-bot");
   expect(combined).toContain("/blog/how-our-weekly-newsletter-system-works");
   expect(combined).toContain("/blog/how-ai-pilled-marketers-use-ai");

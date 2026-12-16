@@ -23,7 +23,7 @@ category: Community ops
 - `title`, `description`, `publishDate`, `updatedDate`, `authors`, and `featured` are required.
 - `authors` is a list of ids from `src/data/authors.ts`. An unknown id fails the build. Nick’s id is `nick`. Lucy’s id is `lucy`.
 - `publishDate` and `updatedDate` are calendar dates (`YYYY-MM-DD`). `updatedDate` cannot be earlier than `publishDate`.
-- `featured: true` promotes a post to the top of `/blog`. Only posts from the newest publication date qualify. Mark one of the posts from that day to feature it. If none qualify, all posts appear in the list.
+- `featured: true` promotes a post to the top of `/blog`. The newest post marked `featured: true` stays featured even when newer unfeatured posts are published. If none are marked featured, all posts appear in the list.
 - `category` is optional. It appears on the post next to the date.
 - `heroImage` is an optional site path (`/images/post.png`) or `https://` URL. When you set it, `heroImageAlt` is required. Every post gets a generated social image with its title and description at `/og/blog/<slug>.png`. A PNG or JPEG hero appears beside the title in that image. Use `showHeroInOg: false` to skip the social crop.
 - For a research cover, supply `researchCover` with `heading`, `number`, `label`, and `caption`. Only the featured card on `/blog` displays the cover. The article keeps its standard headline and uses the full 1200 × 630 PNG in `heroImage` for social sharing.
