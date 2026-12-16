@@ -9,6 +9,8 @@ featured: false
 category: Evals
 tools:
   - jev
+  - gemini
+  - openai
   - openrouter
 ---
 
