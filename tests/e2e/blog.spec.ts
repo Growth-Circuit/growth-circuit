@@ -197,6 +197,7 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
 
   const images = [
     ["accuracy-vague-vs-clear.png", "1600", "820"],
+    ["leader-question-three-versions.png", "1600", "700"],
     ["crm-impact-before-after.png", "1600", "680"],
     ["cost-and-speed.png", "1600", "620"],
   ] as const;

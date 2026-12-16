@@ -112,13 +112,25 @@ Then I did the same thing to three more questions.
 
 | Question | Jev | GPT-6 Luna | Gemini |
 |---|---|---|---|
-| Leads a marketing area | 73% → 93% | 80% → 93% | 85% → 92% |
-| Company is an AI company | 88% → 98% | 86% → 98% | 96% → 94% |
+| Leads marketing | 75% → 97% | 81% → 96% | 88% → 95% |
+| Company is an AI company | 84% → 97% | 85% → 97% | 94% → 94% |
 | Works as an investor | 98% → 100% | 98% → 100% | 98% → 100% |
 
 Same pattern every time. Vague question, big gap between models. Clear question, basically a tie.
 
-(Those three I haven't confirmed on unseen people yet, so treat the right-hand numbers as a ceiling.)
+Then I checked the leader question on the 80 people nobody had seen, and it was humbling.
+
+My first rewrite did not hold up. On the set I'd tuned it on, it scored 92%. On unseen people it scored 77% to 84%. Every miss was the same: titles like "Senior Marketing Manager" and "GTM Lead" that my own written rule said should count, and that I'd marked as no.
+
+So the rule I wrote down still wasn't the rule I was grading by. I'd told the model "senior manager and up." What I meant was Head of, Director, VP or CMO, or the most senior marketer at a small company. Senior managers and leads don't count.
+
+I wrote that down instead, in about one sentence, and ran it again on the same unseen people. 92% to 98%, up from 69% to 82% with the original wording.
+
+![Three-stage progression chart of the Leads marketing question on 80 unseen people: original vague wording scored 69% to 82%, first rewrite scored 77% to 84% on unseen people despite hitting 92% on the tuned set, and the final rewrite excluding senior managers and leads reached 92% to 98%](/blog/decision-model-evals-with-jev/img/leader-question-three-versions.png)
+
+It took me three versions of the question to earn that. (The table above shows that final wording on my first set.)
+
+The AI company question held too (95% to 100% on unseen people), but only 21 of them had a label, so I'd call that encouraging and leave it there.
 
 ## What it changed in the real CRM
 
