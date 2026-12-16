@@ -113,11 +113,10 @@ test("the blog features the newest post when it is marked featured", async ({ pa
     "/blog/how-ai-pilled-marketers-use-ai",
   );
 
-  await expect(featured.locator(".cover-stat")).toHaveText("84% of respondents", { useInnerText: true });
-  await expect(featured.locator(".cover-heading")).toHaveText("Marketers are building software, not generating copy");
-  const blurb = featured.locator(".research-cover + p");
-  await expect(blurb).toBeVisible();
-  await expect(blurb).toContainText("I surveyed 49 AI-heavy marketers and compared the results with 17 podcast interviews.");
+  await expect(featured.locator(".research-cover")).toHaveCount(0);
+  await expect(featured.locator("h2 + p")).toContainText(
+    "I surveyed 49 AI-heavy marketers and compared the results with 17 podcast interviews.",
+  );
 
   // Other posts stay in the list, newest first, without repeating the featured post
   const listed = page.getByRole("region", { name: "All posts" });
