@@ -88,6 +88,44 @@ test("the sidebar email CTA stays in normal flow on mobile", async ({ page }) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
+test("mobile collapses TOC and people quoted into compact toggles and puts the email CTA below the article", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/blog/how-ai-pilled-marketers-use-ai/");
+
+  const tocToggle = page.locator(".toc-mobile-toggle");
+  const membersToggle = page.locator(".sidebar-members-toggle");
+  const tocList = page.locator("#toc-list");
+  const membersList = page.locator("#post-members-list");
+
+  await expect(tocToggle).toBeVisible();
+  await expect(tocToggle).toHaveAttribute("aria-expanded", "false");
+  await expect(tocList).toBeHidden();
+
+  await expect(membersToggle).toBeVisible();
+  await expect(membersToggle).toHaveAttribute("aria-expanded", "false");
+  await expect(membersList).toBeHidden();
+  await expect(membersToggle.locator(".sidebar-avatar-chip")).toHaveCount(8);
+
+  const [bodyBox, ctaBox] = await Promise.all([
+    page.locator(".blog-post-body").boundingBox(),
+    page.locator(".sidebar-email-cta").boundingBox(),
+  ]);
+  expect(bodyBox).not.toBeNull();
+  expect(ctaBox).not.toBeNull();
+  expect(ctaBox!.y).toBeGreaterThanOrEqual(bodyBox!.y + bodyBox!.height - 1);
+
+  await tocToggle.click();
+  await expect(tocToggle).toHaveAttribute("aria-expanded", "true");
+  await expect(tocList).toBeVisible();
+
+  await membersToggle.click();
+  await expect(membersToggle).toHaveAttribute("aria-expanded", "true");
+  await expect(membersList).toBeVisible();
+  await expect(membersList.locator(".blog-author")).toHaveCount(13);
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 test("the blog features the newest post when it is marked featured", async ({ page }) => {
   const response = await page.goto("/blog");
 

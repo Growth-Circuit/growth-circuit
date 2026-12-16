@@ -140,6 +140,7 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
   @media (max-width: 900px) {
     .blog-post-layout {
       grid-template-columns: 1fr;
+      gap: 24px;
     }
 
     .blog-post-body {
@@ -147,10 +148,15 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
     }
 
     .blog-post-layout :global(.blog-post-sidebar) {
+      display: contents;
+    }
+
+    .blog-post-layout :global(.blog-sidebar-content) {
       order: -1;
     }
 
     .blog-post-layout :global(.sidebar-email-cta) {
+      order: 1;
       position: static;
     }
   }

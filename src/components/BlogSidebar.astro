@@ -24,6 +24,10 @@ const members = resolvePostMembers(memberIds);
 const showTools = tools.length > 0;
 const showMembers = members.length > 0;
 const hasSidebarCards = showTools || showMembers;
+const membersHeading = isShowAndTell ? "Who was there" : "People quoted";
+const avatarPreviewLimit = 7;
+const previewMembers = members.slice(0, avatarPreviewLimit);
+const extraMemberCount = Math.max(0, members.length - previewMembers.length);
 ---
 
 <aside class="blog-post-sidebar" aria-label="Article navigation and resources">
@@ -49,9 +53,46 @@ const hasSidebarCards = showTools || showMembers;
             </section>
           )}
           {showMembers && (
-            <section class="sidebar-section">
-              <h2 class="sidebar-heading">{isShowAndTell ? "Who was there" : "People quoted"}</h2>
-              <ul class="post-members-list blog-author-list" role="list">
+            <section class="sidebar-section sidebar-members-section" data-mobile-collapsible>
+              <h2 class="sidebar-heading sidebar-members-heading">{membersHeading}</h2>
+              <button
+                type="button"
+                class="sidebar-members-toggle"
+                aria-expanded="false"
+                aria-controls="post-members-list"
+              >
+                <span class="sidebar-members-toggle-top">
+                  <span class="sidebar-members-toggle-label">
+                    <span>{membersHeading}</span>
+                    <span class="sidebar-members-count">{members.length}</span>
+                  </span>
+                  <svg class="sidebar-members-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span class="sidebar-avatar-stack" aria-hidden="true">
+                  {previewMembers.map((member) =>
+                    member.photo ? (
+                      <img
+                        class="sidebar-avatar-chip"
+                        src={member.photo}
+                        alt=""
+                        width="30"
+                        height="30"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span class="sidebar-avatar-chip sidebar-avatar-initials">
+                        {(member.initials ?? member.name.slice(0, 1)).toUpperCase()}
+                      </span>
+                    ),
+                  )}
+                  {extraMemberCount > 0 && (
+                    <span class="sidebar-avatar-chip sidebar-avatar-more">+{extraMemberCount}</span>
+                  )}
+                </span>
+              </button>
+              <ul id="post-members-list" class="post-members-list blog-author-list" role="list">
                 {members.map((member) => {
                   const href = communityMemberHref(member);
                   const internal = Boolean(member.github);
@@ -107,6 +148,18 @@ const hasSidebarCards = showTools || showMembers;
   <SidebarEmailCta />
 </aside>
 
+<script>
+  for (const container of document.querySelectorAll<HTMLElement>("[data-mobile-collapsible]")) {
+    const toggle = container.querySelector<HTMLButtonElement>("button[aria-controls]");
+    if (!toggle) continue;
+    toggle.addEventListener("click", () => {
+      const expanded = container.dataset.expanded === "true";
+      container.dataset.expanded = expanded ? "false" : "true";
+      toggle.setAttribute("aria-expanded", expanded ? "false" : "true");
+    });
+  }
+</script>
+
 <style>
   .blog-post-sidebar {
     position: relative;
@@ -142,6 +195,10 @@ const hasSidebarCards = showTools || showMembers;
     font-weight: 700;
     letter-spacing: 0.02em;
     text-transform: uppercase;
+  }
+
+  .sidebar-members-toggle {
+    display: none;
   }
 
   .sidebar-show-tell .tool-icons {
@@ -205,5 +262,136 @@ const hasSidebarCards = showTools || showMembers;
     color: #355e49;
     font-size: 17px;
     font-weight: 700;
+  }
+
+  @media (max-width: 900px) {
+    .blog-sidebar-content {
+      gap: 12px;
+      padding-top: 14px;
+    }
+
+    .sidebar-show-tell {
+      padding: 16px 18px;
+    }
+
+    .sidebar-section {
+      margin-bottom: 14px;
+    }
+
+    .sidebar-heading {
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .sidebar-members-heading {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .sidebar-members-toggle {
+      display: flex;
+      width: 100%;
+      flex-direction: column;
+      gap: 10px;
+      padding: 2px 0;
+      border: 0;
+      background: transparent;
+      color: var(--pivot-navy);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .sidebar-members-toggle-top {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 750;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .sidebar-members-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-members-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: #e8f3f6;
+      color: var(--pivot-navy);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .sidebar-members-chevron {
+      flex-shrink: 0;
+      color: var(--sky-muted);
+      transition: transform 0.18s ease;
+    }
+
+    .sidebar-members-section[data-expanded="true"] .sidebar-members-chevron {
+      transform: rotate(180deg);
+    }
+
+    .sidebar-avatar-stack {
+      display: flex;
+      align-items: center;
+      padding-left: 8px;
+    }
+
+    .sidebar-avatar-chip {
+      width: 30px;
+      height: 30px;
+      margin-left: -8px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      object-fit: cover;
+      background: #dceef5;
+      flex: 0 0 30px;
+    }
+
+    .sidebar-avatar-initials,
+    .sidebar-avatar-more {
+      display: inline-grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 750;
+      color: var(--pivot-navy);
+    }
+
+    .sidebar-avatar-more {
+      background: #e8f3f6;
+    }
+
+    .sidebar-show-tell .post-members-list {
+      display: none;
+    }
+
+    .sidebar-members-section[data-expanded="true"] .sidebar-avatar-stack {
+      display: none;
+    }
+
+    .sidebar-members-section[data-expanded="true"] .post-members-list {
+      display: flex;
+      margin-top: 14px;
+    }
   }
 </style>
