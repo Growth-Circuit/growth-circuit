@@ -127,7 +127,8 @@ test('mobile article content and table of contents fit their column', async ({ p
   await page.goto('/blog');
   await page.locator('a[href^="/blog/"]').first().click();
   await page.evaluate(() => document.fonts.ready);
-  for (const selector of ['.blog-post-body', '.blog-post-sidebar', '.toc-list']) {
+  await page.locator('.toc-mobile-toggle').click();
+  for (const selector of ['.blog-post-body', '.blog-sidebar-content', '.toc-list', '.sidebar-email-cta']) {
     const box = await page.locator(selector).boundingBox();
     expect(box).not.toBeNull();
     expect(box!.x + box!.width, selector).toBeLessThanOrEqual(390);
