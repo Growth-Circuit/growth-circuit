@@ -64,6 +64,13 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
 >
   <article>
     <header class="shell listing-hero blog-post-header">
+      <nav class="blog-breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li aria-current="page">{post.data.title}</li>
+        </ol>
+      </nav>
       <div class="blog-post-meta">
         <p class="blog-post-kicker">
           <time datetime={post.data.publishDate}>{formatBlogDate(post.data.publishDate)}</time>
@@ -103,6 +110,65 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
 </BaseLayout>
 
 <style>
+  .blog-breadcrumbs {
+    margin: 0 0 20px;
+  }
+
+  .blog-breadcrumbs ol {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    overflow: hidden;
+  }
+
+  .blog-breadcrumbs li {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    color: var(--sky-muted);
+  }
+
+  .blog-breadcrumbs li + li::before {
+    content: "/";
+    margin: 0 0.5em;
+    color: var(--sky-muted);
+    opacity: 0.7;
+  }
+
+  .blog-breadcrumbs a {
+    color: var(--pivot-navy);
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-color: rgba(23, 49, 58, 0.35);
+    text-underline-offset: 3px;
+  }
+
+  .blog-breadcrumbs a:hover {
+    text-decoration-color: var(--pivot-navy);
+  }
+
+  .blog-breadcrumbs a:focus-visible {
+    outline: 2px solid var(--sky-deep);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  .blog-breadcrumbs li[aria-current="page"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
   :global(#gc-site) .blog-post-header h1.research-title {
     max-width: none;
     font-size: min(6.8vw, 72px);

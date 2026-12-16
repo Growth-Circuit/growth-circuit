@@ -269,6 +269,11 @@ test("the AI builders and tastemakers post renders its infographic, charts, quot
   expect(response?.ok()).toBe(true);
   await expect(page).toHaveTitle(`${surveyTitle} | Growth Circuit`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(surveyTitle);
+  const breadcrumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+  await expect(breadcrumbs).toBeVisible();
+  await expect(breadcrumbs.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("href", "/");
+  await expect(breadcrumbs.getByRole("link", { name: "Blog", exact: true })).toHaveAttribute("href", "/blog");
+  await expect(breadcrumbs.locator('[aria-current="page"]')).toHaveText(surveyTitle);
   await expect(page.locator(".blog-post-category")).toHaveText("Research");
   await expect(page.locator(".research-cover")).toHaveCount(0);
   await expect(page.locator('.blog-post-header img[src$="/cover.png"]')).toHaveCount(0);
