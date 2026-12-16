@@ -140,6 +140,14 @@ export const tools: Tool[] = [
     source: "Simple Icons (github.com/simple-icons/simple-icons, icons/googlegemini.svg), recolored with Simple Icons' official hex (#8E75B2).",
     license: "SVG path released CC0 1.0 by Simple Icons; Gemini brandmark © Google LLC. Used only to identify the tool by name.",
   },
+  {
+    slug: "openai",
+    name: "OpenAI",
+    url: "https://openai.com",
+    icon: "/tool-icons/openai.png",
+    source: "Favicon for openai.com via Google's favicon service (google.com/s2/favicons), downloaded into the repo. OpenAI has no Simple Icons entry.",
+    license: "Mark © OpenAI. Used only to identify OpenAI by name, unaltered. Fallback source approved by Nick.",
+  },
 ];
 
 const toolsBySlug = new Map(tools.map((tool) => [tool.slug, tool]));

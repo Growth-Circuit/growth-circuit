@@ -173,9 +173,9 @@ describe("blog posts", () => {
     expect(data.publishDate).toBe("2026-12-16");
     expect(data.featured).toBe(false);
     expect(data.category).toBe("Evals");
-    expect(data.tools).toEqual(["jev", "openrouter"]);
+    expect(data.tools).toEqual(["jev", "gemini", "openai", "openrouter"]);
     expect(assertBlogBody("decision-model-evals-with-jev", content)).toBeUndefined();
-    expect(resolveTools(data.tools ?? []).map((tool) => tool.name)).toEqual(["Jev", "OpenRouter"]);
+    expect(resolveTools(data.tools ?? []).map((tool) => tool.name)).toEqual(["Jev", "Gemini", "OpenAI", "OpenRouter"]);
     expect(extractFaq(content)).toHaveLength(4);
   });
 

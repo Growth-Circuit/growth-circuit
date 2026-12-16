@@ -191,9 +191,11 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
   const sidebar = page.locator(".blog-post-sidebar");
   await expect(sidebar.getByRole("heading", { name: "Tools", exact: true })).toBeVisible();
   const toolIcons = sidebar.locator(".tool-icon");
-  await expect(toolIcons).toHaveCount(2);
+  await expect(toolIcons).toHaveCount(4);
   await expect(toolIcons.nth(0)).toHaveAccessibleName("Jev");
-  await expect(toolIcons.nth(1)).toHaveAccessibleName("OpenRouter");
+  await expect(toolIcons.nth(1)).toHaveAccessibleName("Gemini");
+  await expect(toolIcons.nth(2)).toHaveAccessibleName("OpenAI");
+  await expect(toolIcons.nth(3)).toHaveAccessibleName("OpenRouter");
 
   const images = [
     ["accuracy-vague-vs-clear.png", "1600", "820"],
