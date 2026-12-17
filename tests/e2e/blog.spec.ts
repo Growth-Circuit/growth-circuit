@@ -220,7 +220,7 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
   await expect(page).toHaveTitle(`${evalsTitle} | Growth Circuit`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(evalsTitle);
   await expect(page.locator(".blog-post-category")).toHaveText("Evals");
-  await expect(page.getByText("Updated December 16, 2026")).toBeVisible();
+  await expect(page.getByText("Updated December 17, 2026")).toBeVisible();
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
     `https://growthcircuit.club/og${evalsPath}.png`,
@@ -240,6 +240,7 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
     ["leader-question-three-versions.png", "1600", "700"],
     ["crm-impact-before-after.png", "1600", "680"],
     ["cost-and-speed.png", "1600", "620"],
+    ["rules-first-vs-model-only.png", "1600", "740"],
   ] as const;
   const rendered = page.locator(".blog-post-body img");
   await expect(rendered).toHaveCount(images.length);
@@ -258,7 +259,7 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
     JSON.parse(text),
   );
   const faq = blocks.find((block) => block["@type"] === "FAQPage");
-  expect(faq.mainEntity).toHaveLength(4);
+  expect(faq.mainEntity).toHaveLength(5);
 });
 
 test("the AI builders and tastemakers post renders its infographic, charts, quote cards, takeaways, and FAQ", async ({ page, request }) => {
