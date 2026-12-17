@@ -16,6 +16,7 @@ const { authors } = Astro.props;
           alt={author.name}
           width="48"
           height="48"
+          decoding="async"
           style={author.photoPosition ? `object-position: ${author.photoPosition}` : undefined}
         />
         <div class="blog-author-copy">
