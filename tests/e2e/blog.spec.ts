@@ -317,7 +317,7 @@ test("the AI builders and tastemakers post renders its infographic, charts, quot
   );
 
   const imageFiles = [
-    "marketing-barbell.png",
+    "marketing-barbell-ink.png",
     "infographic.png",
     "1-ai-user-type.png",
     "2-what-ai-does.png",
@@ -342,7 +342,7 @@ test("the AI builders and tastemakers post renders its infographic, charts, quot
     "quote-aaron-lu.png",
   ];
   await expect(page.locator(".blog-post-body img")).toHaveCount(imageFiles.length);
-  for (const file of [...imageFiles, "marketing-barbell-mobile.png"]) {
+  for (const file of [...imageFiles, "marketing-barbell-ink-mobile.png"]) {
     const img = await request.get(`${surveyPath}/img/${file}`);
     expect(img.status(), file).toBe(200);
     expect(img.headers()["content-type"], file).toContain("image/png");

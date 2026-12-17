@@ -41,8 +41,8 @@ That shift is splitting marketing into two layers: an engineering layer that bui
 
 <p>
   <picture>
-    <source media="(max-width: 480px)" srcset="/blog/how-ai-pilled-marketers-use-ai/img/marketing-barbell-mobile.png" width="1140" height="960" />
-    <img src="/blog/how-ai-pilled-marketers-use-ai/img/marketing-barbell.png" width="1520" height="960" loading="lazy" alt="Taste and engineering are the weights on a barbell. The thin bar represents the shrinking middle of manual campaign coordination, reporting glue and generic content." />
+    <source media="(max-width: 560px)" srcset="/blog/how-ai-pilled-marketers-use-ai/img/marketing-barbell-ink-mobile.png" width="1140" height="1086" />
+    <img src="/blog/how-ai-pilled-marketers-use-ai/img/marketing-barbell-ink.png" width="1520" height="646" loading="lazy" alt="Taste and engineering are the weights on a barbell. The thin bar represents the shrinking middle of manual campaign coordination, reporting glue and generic content." />
   </picture>
 </p>
 
