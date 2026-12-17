@@ -40,7 +40,7 @@ Here's how all six lessons showed up in the actual numbers.
 
 ## The setup
 
-I started by benchmarking Jev 1.14, Gemini Decision 2, and GPT-6 Luna Decisions across 330 people from my LinkedIn connections, then added Perplexity's free decision model, plain regex rules, and a profile-field ablation test, totaling 29,460 requests for $2.73 with zero failed requests.
+I started by benchmarking Jev 1.14, Gemini Decision 2, and GPT-6 Luna Decisions across 330 people from my LinkedIn connections, then added Perplexity's free decision model, plain regex rules, and a profile-field ablation test (testing one piece of profile data at a time to see which fields actually moved accuracy), totaling 29,460 requests for $2.73 with zero failed requests.
 
 - **4 models + rules baseline:** Jev 1.14, Gemini Decision 2, GPT-6 Luna Decisions, Perplexity's free decision model on OpenRouter, plus plain keyword/column rules
 - **330 people** from my LinkedIn connections, across four test sets
@@ -313,7 +313,7 @@ The paid models bought me about 2.5 points over a regex. At $0.06 per thousand p
 
 Sending a person's full enriched profile only added about one percentage point of accuracy over sending just name, title, and employer, and career history didn't help a single question.
 
-Each person goes to the model with a title, a headline and bio, a career history, and facts about their employer. I'd never checked which of those earned their spot. So I ran every question five times, adding one layer each time. (One pass per layer, 1,003 labels, so treat differences under a point as noise.)
+Each person goes to the model with a title, a headline and bio, a career history, and facts about their employer. I'd never checked which of those earned their spot. So I ran an ablation test: I started with just name, title, and employer and added one layer of data at a time across five runs to isolate which fields actually improved accuracy and which didn't pull their weight. (One pass per layer, 1,003 labels, so treat differences under a point as noise.)
 
 | What the model sees | Jev | GPT-6 | Gemini | Perplexity |
 |---|---|---|---|---|
