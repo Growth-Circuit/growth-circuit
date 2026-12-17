@@ -229,18 +229,20 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
   const sidebar = page.locator(".blog-post-sidebar");
   await expect(sidebar.getByRole("heading", { name: "Tools", exact: true })).toBeVisible();
   const toolIcons = sidebar.locator(".tool-icon");
-  await expect(toolIcons).toHaveCount(4);
+  await expect(toolIcons).toHaveCount(5);
   await expect(toolIcons.nth(0)).toHaveAccessibleName("Jev");
   await expect(toolIcons.nth(1)).toHaveAccessibleName("Gemini");
   await expect(toolIcons.nth(2)).toHaveAccessibleName("OpenAI");
-  await expect(toolIcons.nth(3)).toHaveAccessibleName("OpenRouter");
+  await expect(toolIcons.nth(3)).toHaveAccessibleName("Perplexity");
+  await expect(toolIcons.nth(4)).toHaveAccessibleName("OpenRouter");
 
   const images = [
     ["accuracy-vague-vs-clear.png", "1600", "820"],
     ["leader-question-three-versions.png", "1600", "700"],
     ["crm-impact-before-after.png", "1600", "680"],
-    ["cost-and-speed.png", "1600", "620"],
+    ["cost-and-speed.png", "1600", "680"],
     ["rules-first-vs-model-only.png", "1600", "740"],
+    ["free-vs-paid-accuracy.png", "1600", "800"],
   ] as const;
   const rendered = page.locator(".blog-post-body img");
   await expect(rendered).toHaveCount(images.length);
@@ -259,7 +261,7 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
     JSON.parse(text),
   );
   const faq = blocks.find((block) => block["@type"] === "FAQPage");
-  expect(faq.mainEntity).toHaveLength(5);
+  expect(faq.mainEntity).toHaveLength(6);
 });
 
 test("the AI builders and tastemakers post renders its infographic, charts, quote cards, takeaways, and FAQ", async ({ page, request }) => {

@@ -148,6 +148,14 @@ export const tools: Tool[] = [
     source: "Favicon for openai.com via Google's favicon service (google.com/s2/favicons), downloaded into the repo. OpenAI has no Simple Icons entry.",
     license: "Mark © OpenAI. Used only to identify OpenAI by name, unaltered. Fallback source approved by Nick.",
   },
+  {
+    slug: "perplexity",
+    name: "Perplexity",
+    url: "https://www.perplexity.ai",
+    icon: "/tool-icons/perplexity.svg",
+    source: "Simple Icons (github.com/simple-icons/simple-icons, icons/perplexity.svg), recolored with Simple Icons' official hex (#1FB8CD).",
+    license: "SVG path released CC0 1.0 by Simple Icons; Perplexity brandmark © Perplexity AI, Inc. Used only to identify the tool by name.",
+  },
 ];
 
 const toolsBySlug = new Map(tools.map((tool) => [tool.slug, tool]));
