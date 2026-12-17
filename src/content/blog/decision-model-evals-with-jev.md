@@ -1,6 +1,6 @@
 ---
 title: "I tested three decision models on my own CRM. My questions were the problem."
-description: "I ran 13,770 eval requests across Jev 1.14, Gemini Decision 2, and GPT-6 Luna on my CRM. Rewriting vague questions beat swapping models."
+description: "I ran 29,460 eval requests across Jev, Gemini, GPT-6, and Perplexity's free model on my CRM. Better rules beat swapping models."
 publishDate: 2026-12-16
 updatedDate: 2026-12-17
 authors:
@@ -11,6 +11,7 @@ tools:
   - jev
   - gemini
   - openai
+  - perplexity
   - openrouter
 ---
 
@@ -26,25 +27,26 @@ I did find out. Just not the way I expected.
 
 If you only take one thing from this post, most eval gains come from tightening your rules and skipping the model when a plain column already has the answer, not from swapping models.
 
-After testing three models across 13,770 requests and rewriting almost every prompt in my CRM, here's the playbook I'd use next time:
+After running 29,460 requests across four models (including a free one from Perplexity) and rewriting almost every prompt in my CRM, here's the playbook I'd use next time:
 
-1. **Check your existing columns before calling a model.** Headcount, follower count, and clean industry labels beat all three models on employer type (78% vs. 65% to 67%) and now handle 56% of my CRM without an API call. Save models for real judgment calls.
-2. **Write the rule down before you label.** If you can't explain your rule in two sentences, the model can't follow it either. Spelling out which marketing titles count and which don't moved Jev from 81% to 98%.
-3. **Read the errors, one by one.** A single accuracy score won't tell you a question is vague or overlaps with another filter. Twenty misses that all look the same will.
-4. **Assume your own labels have mistakes.** Mine had 11 across 885 rows (plus four more on VC titles). Run more than one model and audit every row where they all confidently disagree with you.
-5. **Re-test on unseen people after every rewrite.** My first rewrite of the marketing leader question hit 92% on the set I tuned it on, then dropped to 77% to 84% on 80 unseen contacts. Always hold out fresh rows.
+1. **Check your existing columns before calling a model.** Headcount, follower count, and clean industry labels beat all three paid models on employer type (78% vs. 65% to 67%) and now handle 56% of my CRM without an API call. Save models for real judgment calls.
+2. **Benchmark a free model and plain rules first.** Perplexity's free decision model on OpenRouter hit 95.7% across 1,061 labels (virtually tied with Jev at 95.8%), and simple keyword rules hit 93.3% for $0. Always know what you're actually paying for.
+3. **Write the rule down before you label.** If you can't explain your rule in two sentences, the model can't follow it either. Spelling out which marketing titles count and which don't moved Jev from 81% to 98%.
+4. **Read the errors, one by one.** A single accuracy score won't tell you a question is vague or overlaps with another filter. Twenty misses that all look the same will.
+5. **Assume your own labels have mistakes.** Mine had 11 across 885 rows (plus four more on VC titles). Run more than one model and audit every row where they all confidently disagree with you.
+6. **Re-test on unseen people and trim the fields you send.** My first rewrite of the marketing leader question hit 92% on the set I tuned it on, then dropped to 77% to 84% on 80 unseen contacts. And sending career history added nothing while inflating cost by a third.
 
-Here's how all five lessons showed up in the actual numbers.
+Here's how all six lessons showed up in the actual numbers.
 
 ## The setup
 
-I tested Jev 1.14, Gemini Decision 2, and GPT-6 Luna Decisions across 330 people from my LinkedIn connections, running 13,770 total requests for $1.42 with zero failed requests.
+I started by benchmarking Jev 1.14, Gemini Decision 2, and GPT-6 Luna Decisions across 330 people from my LinkedIn connections, then added Perplexity's free decision model, plain regex rules, and a profile-field ablation test, totaling 29,460 requests for $2.73 with zero failed requests.
 
-- **3 models:** Jev 1.14, Gemini Decision 2, GPT-6 Luna Decisions
+- **4 models + rules baseline:** Jev 1.14, Gemini Decision 2, GPT-6 Luna Decisions, Perplexity's free decision model on OpenRouter, plus plain keyword/column rules
 - **330 people** from my LinkedIn connections, across four test sets
-- **885 labels**, all by hand, all by me, all blind (I couldn't see any model's answer while labeling)
-- **13,770 requests**, three trials per person per model
-- **Total cost: $1.42.** Zero failed requests.
+- **1,061 total yes/no labels** (plus 100 multi-class employer labels), all by hand, all by me, all blind (I couldn't see any model's answer while labeling)
+- **29,460 requests** across every experiment this week, three trials per person on the main evals
+- **Total OpenRouter bill: $2.73.** Zero failed requests.
 
 Every model got the identical input: public profile facts only. Title, headline, career history, and what their company does.
 
@@ -164,19 +166,40 @@ About 1,700 people who were never marketers had been floating to the top of my i
 
 ## Cost and speed
 
-Jev 1.14 was the cheapest and fastest of the three models at $0.05 per 1,000 people and a 181 ms median response time, asking all seven of my questions in one request.
+Running all 29,460 eval requests across the entire week cost $2.73 total on OpenRouter with zero failures, and scoring my whole 13,146-person CRM once costs $0.74 on Jev ($0 on Perplexity's free model or plain rules).
 
-![Side-by-side horizontal bar chart of cost per 1,000 people and median latency across all seven CRM questions: Jev 1.14 costs $0.05 at 181 ms, Gemini Decision 2 costs $0.12 at 279 ms, and GPT-6 Luna costs $0.19 at 314 ms](/blog/decision-model-evals-with-jev/img/cost-and-speed.png)
+Every number below is what OpenRouter billed, read straight from the saved response of every request.
 
-| Model | Cost per 1,000 | Median response |
-|---|---|---|
-| Jev 1.14 | $0.05 | 181 ms |
-| Gemini Decision 2 | $0.12 | 279 ms |
-| GPT-6 Luna | $0.19 | 314 ms |
+![Side-by-side horizontal bar chart of cost per 1,000 people and median latency across all seven CRM questions: Perplexity free costs $0, Jev 1.14 costs $0.056 at 181 ms, Gemini Decision 2 costs $0.123 at 279 ms, and GPT-6 Luna costs $0.195 at 314 ms](/blog/decision-model-evals-with-jev/img/cost-and-speed.png)
 
-To run my whole database: about $0.70 on Jev, $1.50 on Gemini, and $2.50 on GPT-6.
+Asking all seven questions in a single request per person across all 13,146 contacts:
 
-So cost isn't the deciding factor at my size. Nothing here is expensive. But Jev is half the price of Gemini, under a third of GPT-6, and the fastest of the three.
+| Model | Cost per 1,000 | Whole list (13,146) | Median response |
+|---|---|---|---|
+| Rules only, no model | $0 | $0 | Instant |
+| Perplexity (free) | $0 | $0 | Not timed |
+| Jev 1.14 | $0.056 | **$0.74** | 181 ms |
+| Gemini Decision 2 | $0.123 | $1.62 | 279 ms |
+| GPT-6 Luna | $0.195 | $2.57 | 314 ms |
+
+Here is what the full week of experiments cost:
+
+| Experiment | Requests | Jev | Gemini | GPT-6 | Perplexity | Total |
+|---|---|---|---|---|---|---|
+| First comparison, original wording | 5,130 | $0.07 | $0.13 | $0.24 | - | $0.44 |
+| Rewording rounds (5 rewrites, 4 sets) | 14,580 | $0.26 | $0.55 | $0.91 | - | $1.72 |
+| Kind of employer (multiple choice) | 2,970 | $0.04 | $0.07 | $0.07 | - | $0.19 |
+| Free model on every question | 1,980 | - | - | - | $0.00 | $0.00 |
+| Profile data, four levels | 4,800 | $0.06 | $0.12 | $0.21 | $0.00 | $0.39 |
+| **Total** | **29,460** | **$0.42** | **$0.88** | **$1.43** | **$0.00** | **$2.73** |
+
+A few practical numbers that make iterating easy:
+
+- **Testing one rewrite across everything costs ~37 cents.** Running all four test sets (330 people, three passes each) on all three paid models runs about $0.37 and takes a few minutes. The rewording rounds made up 63% of my whole research bill.
+- **Re-scoring the live CRM is cheap.** I re-scored all 13,146 contacts about six times this week as the questions changed (roughly $4.50 total at Jev's OpenRouter rate). A new contact costs about $0.00006, or six cents per thousand.
+- **Profile size drives cost more than question count.** Three questions cost $0.036 per 1,000 people and seven cost $0.056. Sending only name, title, and employer drops Jev to $0.036 per 1,000 ($0.47 for the whole list) while giving up about one point of accuracy.
+
+Two caveats on billing: the live CRM calls Jev directly at TypeSafe rather than through OpenRouter (the whole-list figure uses OpenRouter's rate for the same model), and these totals cover model calls only, not the separate Firecrawl and Deepline credits spent enriching profiles.
 
 Two other things I noticed:
 
@@ -253,11 +276,71 @@ The lesson, though, I'm confident in. **Before you ask a model, check whether a 
 
 Models are for the judgment calls. A surprising amount of what I was asking them wasn't one.
 
+## How far can you get for $0?
+
+Across all 1,061 yes/no labels pooled together, Perplexity's free decision model scored 95.7%, practically tying Jev (95.8%) and finishing well ahead of plain regex rules (93.3%) and the 79.0% guessing baseline.
+
+After all that model comparing I had a nagging question. Did I need to pay for any of this?
+
+So I added two more contestants: a free decision model from [Perplexity](https://www.perplexity.ai/) on OpenRouter, and a set of plain rules with no model at all. The rules are dumb on purpose. "Title contains marketing, isn't a founder or a salesperson." "Title says Head of, Director, VP or CMO." That kind of thing.
+
+Here's every yes/no question I've labeled, pooled together (1,061 labels):
+
+![Horizontal bar chart comparing pooled accuracy across 1,061 yes/no labels and cost per 1,000 people: majority-class guess 79.0% ($0), rules only 93.3% ($0), Gemini Decision 2 94.8% ($0.12), Perplexity free 95.7% ($0), Jev 1.14 95.8% ($0.06), and GPT-6 Luna 96.0% ($0.19)](/blog/decision-model-evals-with-jev/img/free-vs-paid-accuracy.png)
+
+| Approach | Accuracy | Cost per 1,000 people |
+|---|---|---|
+| Always guess the common answer | 79.0% | $0 |
+| Rules, no model | 93.3% | $0 |
+| Perplexity (free) | 95.7% | $0 |
+| Jev 1.14 | 95.8% | $0.06 |
+| Gemini Decision 2 | 94.8% | $0.12 |
+| GPT-6 Luna | 96.0% | $0.19 |
+
+Yuck. The free model tied the one I pay for.
+
+A few things I want to be honest about:
+
+- **The 79% floor matters.** Most people in my network aren't investors, so "no" is right 99% of the time on that question. Any accuracy number you read should come with the number you'd get by guessing.
+- **I wrote the rules after I'd seen the labels.** That flatters them. On the 80 people I held back, rules still scored 94% on marketer and 96% on leader, so it's not all hindsight.
+- **Rules win when you encode your exact edge-case definition.** On my 30 tricky investor profiles (operating partners, VC marketing staff, angel-on-the-side founders), rules got 82% while every model got 68% to 71%, because I wrote my exact definition straight into the rules.
+- **Rules lose where the answer isn't in a column.** "Is this an AI company" was 81% to 90% for rules and 95% to 100% for models on the held-back set.
+- **Kind of employer is still the weak spot for everyone.** Rules hit 78%, every standalone model hit 65% to 67%, and the rule-first combo hit 81%.
+
+The paid models bought me about 2.5 points over a regex. At $0.06 per thousand people that is a fine trade. It's also a much smaller gap than I assumed going in.
+
+## Does more profile data help?
+
+Sending a person's full enriched profile only added about one percentage point of accuracy over sending just name, title, and employer, and career history didn't help a single question.
+
+Each person goes to the model with a title, a headline and bio, a career history, and facts about their employer. I'd never checked which of those earned their spot. So I ran every question five times, adding one layer each time. (One pass per layer, 1,003 labels, so treat differences under a point as noise.)
+
+| What the model sees | Jev | GPT-6 | Gemini | Perplexity |
+|---|---|---|---|---|
+| Name, title, employer | 95.7% | 94.9% | 95.0% | 95.5% |
+| + headline and bio | 95.9% | 95.0% | 95.7% | 96.5% |
+| + career history | 94.9% | 94.8% | 95.8% | 96.7% |
+| + company facts | 96.4% | 96.0% | 95.5% | 96.7% |
+| Everything | 96.8% | 96.8% | 95.6% | 96.5% |
+
+One point. The whole profile is worth about one point over a title and a company name.
+
+It depends on the question though:
+
+- **Marketer, leader, investor:** title only is as good as everything. For leader, more data made two of the four models worse by about 2 points and helped only one. The answer is in the title.
+- **Sells software:** title only was 70% to 89%. The bio helped and company facts finished the job at 90%.
+- **AI product:** company facts were worth 2 to 4 points. Nothing else moved it.
+- **Career history earned nothing.** It's the longest field I send and it didn't help a single question I ask today. For Jev it cost a point.
+
+Sending less is also about a third cheaper ($0.036 vs. $0.056 per 1,000 people on Jev), which matters very little at my list size, though it adds up if you're scoring millions of rows.
+
+So the fields that earned it are the title for questions about the person and the company facts for questions about the company. Which, written down, sounds extremely obvious. I still had to run 4,800 requests to believe it.
+
 ## So which one am I keeping?
 
-I'm keeping Jev. Once my questions were clear, it tied or led on every question I tested, it's the cheapest and fastest of the three, and it's already wired in.
+I'm keeping Jev for the live CRM, paired with plain rules up front. Once my questions were clear, Jev tied or led on accuracy, costs $0.74 to re-score the whole database, runs the fastest at 181 ms median, and is already wired in directly at TypeSafe.
 
-But I'd be lying if I said round one didn't matter. **If your questions are a little vague, Jev will fall short of the other two.** It takes you literally. Gemini was the best mind reader of the three by a wide margin, and if I knew I'd never go back and tighten my questions, I'd pick Gemini.
+If I were starting from scratch on OpenRouter today, I'd test Perplexity's free decision model first (it hit 95.7% across 1,061 labels for $0) and put plain column rules ahead of whatever model I picked. And I'd be lying if I said round one didn't matter: **if your questions are a little vague, Jev will fall short of the other two paid models.** It takes you literally. Gemini was the best mind reader of the bunch by a wide margin, and if I knew I'd never go back and tighten my questions, I'd pick Gemini.
 
 I'd rather just write better questions.
 
@@ -267,7 +350,7 @@ The model comparison is what I set out to do, but the real finding was that my f
 
 Most of the accuracy jump came from two unglamorous fixes: checking whether a column I already had could answer the question, and writing down the exact rule I had in my head for the judgment calls that were left.
 
-The whole thing cost $1.42 and one afternoon of pressing Y and N. Cheap lesson.
+The whole week of experiments cost $2.73 across 29,460 requests and an afternoon of pressing Y and N. Cheap lesson.
 
 If you've run evals like this and landed somewhere different, come talk about it at one of our [NYC events](https://growthcircuit.club/events) or reply to any issue of the [Growth Circuit newsletter](https://growthcircuit.club/newsletter). I'd love to compare notes.
 
@@ -277,7 +360,7 @@ Nick
 
 ### How much did it cost to run this decision model eval?
 
-Running 13,770 requests across Jev 1.14, Gemini Decision 2, and GPT-6 Luna Decisions cost $1.42 total with zero failed requests. At production scale asking all seven CRM questions per person, Jev costs about $0.05 per 1,000 people ($0.70 for the full 13,000-person database), compared with $0.12 for Gemini Decision 2 and $0.19 for GPT-6 Luna.
+Running all 29,460 eval requests across Jev 1.14, Gemini Decision 2, GPT-6 Luna Decisions, and Perplexity's free decision model cost $2.73 total on OpenRouter with zero failed requests, and testing one new prompt wording across all four test sets and all three paid models costs about $0.37. Scoring the full 13,146-person CRM once (all seven questions in a single request per person) costs $0 on plain rules or Perplexity's free model, $0.74 on Jev ($0.056 per 1,000), $1.62 on Gemini Decision 2 ($0.123 per 1,000), and $2.57 on GPT-6 Luna ($0.195 per 1,000).
 
 ### Why did Jev lose in round one and win in round two?
 
@@ -294,3 +377,7 @@ Pick Gemini Decision 2 if your questions will stay loose and you want a model th
 ### When should you use rules instead of a decision model?
 
 Use plain rules whenever an existing data column already answers the question cleanly, and only fall back to a decision model for ambiguous or missing rows. On employer type across 100 labeled contacts, checking headcount (three or fewer employees as independent) and clear LinkedIn industry labels first before calling a model raised 7-way accuracy from 67% to 81%, lifted the agency filter to 90%, and decided 56% of the CRM without an API call.
+
+### How well did Perplexity's free decision model perform compared with paid models?
+
+Across 1,061 pooled yes/no labels, Perplexity's free decision model on OpenRouter scored 95.7% at $0 cost, virtually tying Jev 1.14 (95.8% at $0.056 per 1,000 people) and GPT-6 Luna (96.0% at $0.195 per 1,000) while edging out Gemini Decision 2 (94.8% at $0.123 per 1,000). Simple regex rules with no model scored 93.3%, compared with a 79.0% baseline for always guessing the most common answer.

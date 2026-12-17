@@ -174,10 +174,16 @@ describe("blog posts", () => {
     expect(data.updatedDate).toBe("2026-12-17");
     expect(data.featured).toBe(false);
     expect(data.category).toBe("Evals");
-    expect(data.tools).toEqual(["jev", "gemini", "openai", "openrouter"]);
+    expect(data.tools).toEqual(["jev", "gemini", "openai", "perplexity", "openrouter"]);
     expect(assertBlogBody("decision-model-evals-with-jev", content)).toBeUndefined();
-    expect(resolveTools(data.tools ?? []).map((tool) => tool.name)).toEqual(["Jev", "Gemini", "OpenAI", "OpenRouter"]);
-    expect(extractFaq(content)).toHaveLength(5);
+    expect(resolveTools(data.tools ?? []).map((tool) => tool.name)).toEqual([
+      "Jev",
+      "Gemini",
+      "OpenAI",
+      "Perplexity",
+      "OpenRouter",
+    ]);
+    expect(extractFaq(content)).toHaveLength(6);
   });
 
   it("honors the featured flag across posts published on the same day", () => {
