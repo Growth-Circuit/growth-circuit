@@ -289,7 +289,6 @@ test("the AI builders and tastemakers post renders its infographic, charts, quot
   const png = await (await request.get(new URL(socialImage).pathname)).body();
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
   await expect(page.locator(".blog-post-body .section-takeaway")).toHaveCount(7);
-  await expect(page.locator(".blog-post-body img")).toHaveCount(22);
 
   const surveySidebar = page.locator(".blog-post-sidebar");
   await expect(surveySidebar.getByRole("heading", { name: "Tools", exact: true })).toBeVisible();
@@ -318,6 +317,7 @@ test("the AI builders and tastemakers post renders its infographic, charts, quot
   );
 
   const imageFiles = [
+    "marketing-barbell.png",
     "infographic.png",
     "1-ai-user-type.png",
     "2-what-ai-does.png",
@@ -341,7 +341,8 @@ test("the AI builders and tastemakers post renders its infographic, charts, quot
     "quote-matt-henderson.png",
     "quote-aaron-lu.png",
   ];
-  for (const file of imageFiles) {
+  await expect(page.locator(".blog-post-body img")).toHaveCount(imageFiles.length);
+  for (const file of [...imageFiles, "marketing-barbell-mobile.png"]) {
     const img = await request.get(`${surveyPath}/img/${file}`);
     expect(img.status(), file).toBe(200);
     expect(img.headers()["content-type"], file).toContain("image/png");
