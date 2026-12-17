@@ -30,7 +30,7 @@ If you only take one thing from this post, most eval gains come from tightening 
 After running 29,460 requests across four models (including a free one from Perplexity) and rewriting almost every prompt in my CRM, here's the playbook I'd use next time:
 
 1. **Check your existing columns before calling a model.** Headcount, follower count, and clean industry labels beat all three paid models on employer type (78% vs. 65% to 67%) and now handle 56% of my CRM without an API call. Save models for real judgment calls.
-2. **Benchmark a free model and plain rules first.** Perplexity's free decision model on OpenRouter hit 95.7% across 1,061 labels (virtually tied with Jev at 95.8%), and simple keyword rules hit 93.3% for $0. Always know what you're actually paying for.
+2. **Benchmark a free model and plain rules first.** Perplexity's free decision model on OpenRouter (Decider V1.3) hit 95.7% across 1,061 labels (virtually tied with Jev at 95.8%), and simple keyword rules hit 93.3% for $0. Always know what you're actually paying for.
 3. **Write the rule down before you label.** If you can't explain your rule in two sentences, the model can't follow it either. Spelling out which marketing titles count and which don't moved Jev from 81% to 98%.
 4. **Read the errors, one by one.** A single accuracy score won't tell you a question is vague or overlaps with another filter. Twenty misses that all look the same will.
 5. **Assume your own labels have mistakes.** Mine had 11 across 885 rows (plus four more on VC titles). Run more than one model and audit every row where they all confidently disagree with you.
@@ -52,9 +52,9 @@ To make those filters work, the CRM sends each person's public profile facts to 
 
 ### How I ran the evals
 
-I started by benchmarking Jev 1.14, Gemini Decision 2, and GPT-6 Luna Decisions across 330 people from the CRM, then added Perplexity's free decision model, plain regex rules, and a profile-field ablation test (testing one piece of profile data at a time to see which fields actually moved accuracy), totaling 29,460 requests for $2.73 with zero failed requests.
+I started by benchmarking Jev 1.14, Gemini Decision 2, and GPT-6 Luna Decisions across 330 people from the CRM, then added Perplexity's free decision model (Decider V1.3), plain regex rules, and a profile-field ablation test (testing one piece of profile data at a time to see which fields actually moved accuracy), totaling 29,460 requests for $2.73 with zero failed requests.
 
-- **4 models + rules baseline:** Jev 1.14, Gemini Decision 2, GPT-6 Luna Decisions, Perplexity's free decision model on OpenRouter, plus plain keyword/column rules
+- **4 models + rules baseline:** Jev 1.14, Gemini Decision 2, GPT-6 Luna Decisions, Perplexity Decider V1.3 (the free tier on OpenRouter), plus plain keyword/column rules
 - **330 people** from my LinkedIn connections, across four test sets
 - **1,061 total yes/no labels** (plus 100 multi-class employer labels), all by hand, all by me, all blind (I couldn't see any model's answer while labeling)
 - **29,460 requests** across every experiment this week, three trials per person on the main evals
@@ -296,7 +296,7 @@ Across all 1,061 yes/no labels pooled together, Perplexity's free decision model
 
 After all that model comparing I had a nagging question. Did I need to pay for any of this?
 
-So I added two more contestants: a free decision model from [Perplexity](https://www.perplexity.ai/) on OpenRouter, and a set of plain rules with no model at all. The rules are dumb on purpose. "Title contains marketing, isn't a founder or a salesperson." "Title says Head of, Director, VP or CMO." That kind of thing.
+So I added two more contestants: a free decision model from [Perplexity](https://www.perplexity.ai/) on OpenRouter (Decider V1.3, the full model, not Decider Flash), and a set of plain rules with no model at all. The rules are dumb on purpose. "Title contains marketing, isn't a founder or a salesperson." "Title says Head of, Director, VP or CMO." That kind of thing.
 
 Here's every yes/no question I've labeled, pooled together (1,061 labels):
 
@@ -396,4 +396,4 @@ Use plain rules whenever an existing data column already answers the question cl
 
 ### How well did Perplexity's free decision model perform compared with paid models?
 
-Across 1,061 pooled yes/no labels, Perplexity's free decision model on OpenRouter scored 95.7% at $0 cost, virtually tying Jev 1.14 (95.8% at $0.056 per 1,000 people) and GPT-6 Luna (96.0% at $0.195 per 1,000) while edging out Gemini Decision 2 (94.8% at $0.123 per 1,000). Simple regex rules with no model scored 93.3%, compared with a 79.0% baseline for always guessing the most common answer.
+Across 1,061 pooled yes/no labels, Perplexity's free decision model on OpenRouter (Decider V1.3) scored 95.7% at $0 cost, virtually tying Jev 1.14 (95.8% at $0.056 per 1,000 people) and GPT-6 Luna (96.0% at $0.195 per 1,000) while edging out Gemini Decision 2 (94.8% at $0.123 per 1,000). Simple regex rules with no model scored 93.3%, compared with a 79.0% baseline for always guessing the most common answer.
