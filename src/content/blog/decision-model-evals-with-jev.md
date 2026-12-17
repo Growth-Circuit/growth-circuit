@@ -31,6 +31,35 @@ My personal CRM holds 13,146 people from my LinkedIn network, enriched with publ
 
 Every row in the database is someone from my LinkedIn connections. On the person side, I store their name, current job title, LinkedIn headline and bio, career history, and follower count. On the company side, I enrich each profile using data tools called Firecrawl and Deepline to pull extra public details automatically: employer name, employee count, LinkedIn industry label, and short facts about what the company does (though about a third of my contacts still have no company data).
 
+Here's every column the evals touched, and whether it gets sent to the model:
+
+<details class="blog-collapse" data-open-desktop>
+<summary>The columns in my CRM</summary>
+
+| Column | What it holds | Sent to the model? |
+|---|---|---|
+| Name | First and last name | Yes |
+| Title | Current job title | Yes |
+| Employer | Current company name | Yes |
+| Headline | LinkedIn headline | Yes |
+| Bio | LinkedIn "About" text | Yes |
+| Career history | Past roles with dates | Yes |
+| Location | City and metro area | Yes |
+| Seniority | A bucket worked out from the title, like Director or VP | Yes |
+| Function | A bucket worked out from the title, like growth or content | Yes |
+| Follower count | LinkedIn followers | No, a rule uses it |
+| Company size | Employee count | Yes, and a rule uses it |
+| Company industry | LinkedIn's industry label | Yes, and a rule uses it |
+| Company description | What the company says it does | Yes |
+| Company tagline | The one-line pitch | Yes |
+| Latest funding round | Seed, Series A and so on, when known | Yes |
+| Emails, messages and calls | Counts and dates only, never the content | No |
+| My notes and tags | Things I wrote down myself | No |
+| Model answers | A yes/no probability for each question | It's the output |
+| Score | One number built from the answers and how well I know them | It's the output |
+
+</details>
+
 I use all of this to build invite lists without manually clicking through thousands of LinkedIn tabs. When I'm putting together a Growth Circuit dinner or NYC meetup, I want to pull specific slices of my network: hands-on marketers, marketing leaders (Head of, Director, VP, or CMO), people at AI or software companies, or full-time investors.
 
 To make those filters work, the CRM sends each person's public profile facts to a decision model in a single request covering all seven questions (marketer, marketing leader, investor, AI company, software company, employer type, and so on). Those answers feed a score that decides who shows up at the top of my lists.
@@ -53,8 +82,6 @@ As the week went on, those first results sparked follow-up tests: rewriting my q
 I started with the simplest question in my CRM.
 
 ## Round one: Jev lost
-
-On my original marketing-role question, Jev finished last at 81% accuracy on the random sample, behind GPT-6 Luna (85%) and Gemini Decision 2 (91%).
 
 I started with `"Is the current job of this person a marketing or growth role?"` That was the question word for word as it sat in my CRM.
 
