@@ -98,6 +98,12 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
       <div class="blog-post-body">
         <Content />
       </div>
+      <script is:inline>
+        // Collapsible blocks marked data-open-desktop start open on wide screens and closed on phones.
+        document.querySelectorAll("details[data-open-desktop]").forEach((d) => {
+          d.open = window.matchMedia("(min-width: 721px)").matches;
+        });
+      </script>
       <BlogSidebar
         headings={headings}
         tools={post.data.tools}

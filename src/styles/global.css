@@ -4267,6 +4267,52 @@ a.blog-author-name:hover {
   min-width: 520px;
 }
 
+.blog-post-body .blog-collapse {
+  margin: 0 0 1.15rem;
+}
+
+.blog-post-body .blog-collapse > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: var(--pivot-blue);
+  color: var(--pivot-navy);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.blog-post-body .blog-collapse > summary::-webkit-details-marker {
+  display: none;
+}
+
+.blog-post-body .blog-collapse > summary::after {
+  content: "Show";
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.blog-post-body .blog-collapse[open] > summary::after {
+  content: "Hide";
+}
+
+.blog-post-body .blog-collapse > summary:focus-visible {
+  outline: 2px solid var(--pivot-navy);
+  outline-offset: 2px;
+}
+
+.blog-post-body .blog-collapse[open] > summary {
+  margin-bottom: 12px;
+}
+
+.blog-post-body .blog-collapse .blog-table-scroll {
+  margin-bottom: 0;
+}
+
 .blog-post-back {
   padding-bottom: 72px;
 }
