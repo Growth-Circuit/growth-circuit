@@ -204,6 +204,7 @@ export async function consumeCrmSync(message: Message<unknown>, env: Env) {
 }
 
 async function fetchStaticAsset(request: Request, env: WorkerEnv): Promise<Response | null> {
+  if (!env.ASSETS) return null;
   const asset = await env.ASSETS.fetch(new Request(request.url, {
     method: request.method,
     headers: request.headers,
