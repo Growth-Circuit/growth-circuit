@@ -96,8 +96,6 @@ The people the models were "wrong" about looked like this:
 - VP of Business Development
 - Associate Account Manager, Affiliate Marketing
 
-Are those marketing or growth roles? Honestly, kind of! A reasonable person could say yes to every one of them.
-
 I had a rule in my head. I wanted people whose actual job title names a marketing discipline. Founders don't count unless the title says marketing. Sales doesn't count. GTM engineers don't count.
 
 I never wrote that rule down. I wrote one vague sentence and then graded three models on whether they could read my mind.
