@@ -171,7 +171,7 @@ test("the blog features the newest post when it is marked featured", async ({ pa
   await expect(page.getByText("No posts yet.")).toHaveCount(0);
   await expect(listed.getByRole("heading", { name: aiSurveyTitle })).toHaveCount(0);
 
-  const evalsTitle = "I tested three decision models on my own CRM. My questions were the problem.";
+  const evalsTitle = "I tested four decision models on my own CRM. My questions were the problem.";
   const newsletterTitle = "How we use Jev to quickly source events for our NYC marketing events newsletter";
   const latestShowAndTellTitle = "Show & Tell: LinkedIn Job Roundups, Website Visitor Outreach and an AI Content Editor";
   const showAndTellTitle = "Show & Tell: Proactive Agents, Jev and Agent Marketing";
@@ -213,7 +213,7 @@ test("the blog features the newest post when it is marked featured", async ({ pa
 
 test("the decision model evals post renders its charts, tools, byline, and FAQ", async ({ page, request }) => {
   const evalsPath = "/blog/decision-model-evals-with-jev";
-  const evalsTitle = "I tested three decision models on my own CRM. My questions were the problem.";
+  const evalsTitle = "I tested four decision models on my own CRM. My questions were the problem.";
   const response = await page.goto(evalsPath);
 
   expect(response?.ok()).toBe(true);
@@ -700,7 +700,7 @@ test("the blog feed and sitemap include the post", async ({ request }) => {
   expect(rss).toContain("<rss");
   expect(rss).toContain(title);
   expect(rss).toContain(postPath);
-  expect(rss).toContain("I tested three decision models on my own CRM. My questions were the problem.");
+  expect(rss).toContain("I tested four decision models on my own CRM. My questions were the problem.");
   expect(rss).toContain("/blog/decision-model-evals-with-jev");
   expect(rss).toContain("How we use Jev to quickly source events for our NYC marketing events newsletter");
   expect(rss).toContain("/blog/how-our-weekly-newsletter-system-works");

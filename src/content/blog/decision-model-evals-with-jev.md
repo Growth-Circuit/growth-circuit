@@ -1,5 +1,5 @@
 ---
-title: "I tested three decision models on my own CRM. My questions were the problem."
+title: "I tested four decision models on my own CRM. My questions were the problem."
 description: "I ran 29,460 eval requests across Jev, Gemini, GPT-6, and Perplexity's free model on my CRM. Better rules beat swapping models."
 publishDate: 2026-12-16
 updatedDate: 2026-12-17
@@ -17,7 +17,7 @@ tools:
 
 I ran an eval this week and the first thing it caught was me.
 
-Quick context. I built a personal CRM over the last couple of weeks. It has about 13,000 people in it, and it uses a decision model to answer yes/no questions about each one. Is this person a marketer? Do they lead a marketing team? Does their company sell software? Those answers feed a score, and the score decides who shows up when I'm building an invite list.
+I built a personal CRM over the last couple of weeks. It has about 13,000 people in it, and it uses a decision model to answer yes/no questions about each one. Is this person a marketer? Do they lead a marketing team? Does their company sell software? Those answers feed a score, and the score decides who shows up when I'm building an invite list.
 
 I've been using [Jev](https://typesafe.ai/) from TypeSafe for this (the same model we use to [score events for our weekly newsletter](/blog/how-our-weekly-newsletter-system-works)). Then Google shipped Gemini Decision 2 on Monday, OpenAI has GPT-6 Luna Decisions, and all three sit behind the same [OpenRouter](https://openrouter.ai/) endpoint with the same request format. So I figured I'd spend an afternoon finding out if I was using the right one.
 
@@ -40,7 +40,19 @@ Here's how all six lessons showed up in the actual numbers.
 
 ## The setup
 
-I started by benchmarking Jev 1.14, Gemini Decision 2, and GPT-6 Luna Decisions across 330 people from my LinkedIn connections, then added Perplexity's free decision model, plain regex rules, and a profile-field ablation test, totaling 29,460 requests for $2.73 with zero failed requests.
+The CRM is a personal database of 13,146 people from my LinkedIn network that I enrich with public profile and company data, then score with a decision model to build targeted invite lists for events.
+
+### What's in the CRM and what I use it for
+
+Every row is someone from my LinkedIn connections. On the person side, I have their name, current title, headline and bio, career history, and follower count. On the company side, I enrich profiles with Firecrawl and Deepline to pull employer name, employee count, LinkedIn industry label, and facts about what the company does (though about a third of contacts still have no company data).
+
+I use it to build invite lists without manually clicking through thousands of LinkedIn tabs. When I'm putting together a Growth Circuit dinner or NYC meetup, I want to filter for specific slices of my network: hands-on marketers, marketing leaders (Head of, Director, VP, or CMO), people at AI or software companies, or full-time investors.
+
+To make those filters work, the CRM sends each person's public profile facts to a decision model in a single request covering all seven questions (marketer, marketing leader, investor, AI company, software company, employer type, and so on). Those answers feed a score that decides who floats to the top of my lists.
+
+### How I ran the evals
+
+I started by benchmarking Jev 1.14, Gemini Decision 2, and GPT-6 Luna Decisions across 330 people from the CRM, then added Perplexity's free decision model, plain regex rules, and a profile-field ablation test (testing one piece of profile data at a time to see which fields actually moved accuracy), totaling 29,460 requests for $2.73 with zero failed requests.
 
 - **4 models + rules baseline:** Jev 1.14, Gemini Decision 2, GPT-6 Luna Decisions, Perplexity's free decision model on OpenRouter, plus plain keyword/column rules
 - **330 people** from my LinkedIn connections, across four test sets
@@ -48,7 +60,7 @@ I started by benchmarking Jev 1.14, Gemini Decision 2, and GPT-6 Luna Decisions 
 - **29,460 requests** across every experiment this week, three trials per person on the main evals
 - **Total OpenRouter bill: $2.73.** Zero failed requests.
 
-Every model got the identical input: public profile facts only. Title, headline, career history, and what their company does.
+Every model got the identical input: public profile facts only. Title, headline and bio, career history, and what their company does.
 
 One note on the test sets. I built the first one by picking people Jev had been unsure about, on purpose, so I'd have hard cases. That turned out to be unfair to Jev (more on that below), so I drew a second set of 100 completely at random.
 
@@ -313,7 +325,7 @@ The paid models bought me about 2.5 points over a regex. At $0.06 per thousand p
 
 Sending a person's full enriched profile only added about one percentage point of accuracy over sending just name, title, and employer, and career history didn't help a single question.
 
-Each person goes to the model with a title, a headline and bio, a career history, and facts about their employer. I'd never checked which of those earned their spot. So I ran every question five times, adding one layer each time. (One pass per layer, 1,003 labels, so treat differences under a point as noise.)
+Each person goes to the model with a title, a headline and bio, a career history, and facts about their employer. I'd never checked which of those earned their spot. So I ran an ablation test: I started with just name, title, and employer and added one layer of data at a time across five runs to isolate which fields actually improved accuracy and which didn't pull their weight. (One pass per layer, 1,003 labels, so treat differences under a point as noise.)
 
 | What the model sees | Jev | GPT-6 | Gemini | Perplexity |
 |---|---|---|---|---|
