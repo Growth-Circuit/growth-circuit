@@ -182,14 +182,14 @@ Running all 29,460 eval requests across the entire week cost $2.73 total on Open
 
 Every number below is what OpenRouter billed, read straight from the saved response of every request.
 
-![Side-by-side horizontal bar chart of cost per 1,000 people and median latency across all seven CRM questions: Perplexity free costs $0, Jev 1.14 costs $0.056 at 181 ms, Gemini Decision 2 costs $0.123 at 279 ms, and GPT-6 Luna costs $0.195 at 314 ms](/blog/decision-model-evals-with-jev/img/cost-and-speed.png)
+![Side-by-side horizontal bar chart of cost per 1,000 people and median latency across all seven CRM questions: Perplexity free costs $0 at 254 ms, Jev 1.14 costs $0.056 at 181 ms, Gemini Decision 2 costs $0.123 at 279 ms, and GPT-6 Luna costs $0.195 at 314 ms](/blog/decision-model-evals-with-jev/img/cost-and-speed.png)
 
 Asking all seven questions in a single request per person across all 13,146 contacts:
 
 | Model | Cost per 1,000 | Whole list (13,146) | Median response |
 |---|---|---|---|
 | Rules only, no model | $0 | $0 | Instant |
-| Perplexity (free) | $0 | $0 | Not timed |
+| Perplexity (free) | $0 | $0 | 254 ms |
 | Jev 1.14 | $0.056 | **$0.74** | 181 ms |
 | Gemini Decision 2 | $0.123 | $1.62 | 279 ms |
 | GPT-6 Luna | $0.195 | $2.57 | 314 ms |

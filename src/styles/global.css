@@ -4208,9 +4208,11 @@ a.blog-author-name:hover {
 }
 
 .blog-post-body table {
-  width: 100%;
-  min-width: 520px;
-  border-collapse: collapse;
+  /* Only as wide as its columns, so row lines stop where the content does. */
+  width: auto;
+  max-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 16px;
   line-height: 1.5;
 }
@@ -4218,22 +4220,51 @@ a.blog-author-name:hover {
 .blog-post-body th,
 .blog-post-body td {
   border-bottom: 1px solid var(--pivot-line);
-  padding: 12px 16px 12px 0;
+  padding: 12px 20px 12px 14px;
   text-align: left;
   vertical-align: top;
+  /* Never split a word or a number; a table that is too wide scrolls instead. */
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .blog-post-body th {
+  border-bottom: 0;
+  background: var(--pivot-blue);
   color: var(--pivot-navy);
   font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.02em;
 }
 
+.blog-post-body th:first-child { border-radius: 10px 0 0 10px; }
+.blog-post-body th:last-child { border-radius: 0 10px 10px 0; }
+
+.blog-post-body td:first-child,
+.blog-post-body td strong {
+  color: var(--pivot-navy);
+  font-weight: 650;
+}
+
+.blog-post-body tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Long row labels wrap before the table spills past the column. */
 .blog-post-body th:first-child,
 .blog-post-body td:first-child {
-  width: 11.5rem;
-  white-space: nowrap;
+  min-width: 9rem;
+}
+
+/* Six or more columns: tighter cells so the table fits the column on desktop. */
+.blog-post-body table:has(th:nth-child(6)) :is(th, td) {
+  padding-right: 10px;
+  padding-left: 10px;
+}
+
+/* Wide tables keep a floor so they scroll sideways on phones instead of squeezing. */
+.blog-post-body table:has(th:nth-child(4)) {
+  min-width: 520px;
 }
 
 .blog-post-back {
@@ -4246,6 +4277,6 @@ a.blog-author-name:hover {
 }
 
 @media (max-width: 620px) {
-  .blog-post-body table { min-width: 460px; }
+  .blog-post-body table:has(th:nth-child(4)) { min-width: 460px; }
   .blog-author-list { gap: 18px 24px; }
 }
