@@ -4208,8 +4208,9 @@ a.blog-author-name:hover {
 }
 
 .blog-post-body table {
-  width: 100%;
-  min-width: 520px;
+  /* Only as wide as its columns, so row lines stop where the content does. */
+  width: auto;
+  max-width: 100%;
   border-collapse: collapse;
   font-size: 16px;
   line-height: 1.5;
@@ -4218,9 +4219,19 @@ a.blog-author-name:hover {
 .blog-post-body th,
 .blog-post-body td {
   border-bottom: 1px solid var(--pivot-line);
-  padding: 12px 16px 12px 0;
+  padding: 12px 28px 12px 0;
   text-align: left;
   vertical-align: top;
+}
+
+.blog-post-body th:last-child,
+.blog-post-body td:last-child {
+  padding-right: 12px;
+}
+
+/* Wide tables keep a floor so they scroll sideways on phones instead of squeezing. */
+.blog-post-body table:has(th:nth-child(4)) {
+  min-width: 520px;
 }
 
 .blog-post-body th {
@@ -4246,6 +4257,6 @@ a.blog-author-name:hover {
 }
 
 @media (max-width: 620px) {
-  .blog-post-body table { min-width: 460px; }
+  .blog-post-body table:has(th:nth-child(4)) { min-width: 460px; }
   .blog-author-list { gap: 18px 24px; }
 }
