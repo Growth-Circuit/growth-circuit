@@ -108,6 +108,9 @@ function rehypeWrapTables() {
 export default defineConfig({
   site: "https://growthcircuit.club",
   output: "server",
+  build: {
+    concurrency: 4,
+  },
   adapter: cloudflare({
     imageService: "passthrough",
     prerenderEnvironment: "node",

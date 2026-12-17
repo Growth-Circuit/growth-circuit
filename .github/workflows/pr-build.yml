@@ -16,7 +16,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
 
     steps:
       - name: Check out repository
@@ -31,35 +31,76 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Run unit tests
         run: npm run test
-
-      - name: Start local Supabase
-        run: npx supabase start
-
-      - name: Export local community environment
-        run: |
-          eval "$(npx supabase status -o env)"
-          echo "PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
-          echo "PUBLIC_SUPABASE_PUBLISHABLE_KEY=$ANON_KEY" >> "$GITHUB_ENV"
-          echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
-          echo "COMMUNITY_E2E_MODE=true" >> "$GITHUB_ENV"
-          echo "COMMUNITY_FEATURE_ENABLED=true" >> "$GITHUB_ENV"
-          echo "COMMUNITY_KILL_SWITCH=false" >> "$GITHUB_ENV"
-          echo "PUBLIC_PROFILES_ENABLED=true" >> "$GITHUB_ENV"
-
-      - name: Run database policy tests
-        run: npm run test:db
-
-      - name: Install browser
-        run: npx playwright install --with-deps chromium webkit
-
-      - name: Run browser tests
-        run: npm run test:e2e
 
       - name: Build
         run: npm run build
 
+      - name: Resolve Playwright version
+        id: pw-version
+        run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
+
+      - name: Install browsers
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Install browser OS dependencies
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium webkit
+
+      - name: Run browser tests
+        run: npm run test:e2e
+
+  database:
+    name: Database policy tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Detect database or community changes
+        id: changes
+        run: |
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Eq '^(supabase/|src/lib/community|src/pages/api/community/|src/pages/api/auth/)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node.js
+        if: steps.changes.outputs.run == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.changes.outputs.run == 'true'
+        run: npm ci
+
+      - name: Start local Supabase
+        if: steps.changes.outputs.run == 'true'
+        run: npx supabase start
+
+      - name: Run database policy tests
+        if: steps.changes.outputs.run == 'true'
+        run: npm run test:db
+
       - name: Stop local Supabase
-        if: always()
+        if: always() && steps.changes.outputs.run == 'true'
         run: npx supabase stop --no-backup

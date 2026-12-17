@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GET, POST } from "./waitlist";
+import { GET, POST } from "../../src/pages/api/waitlist";
 
 describe("/api/waitlist", () => {
   it("returns 410 Gone for retired waitlist posts", async () => {

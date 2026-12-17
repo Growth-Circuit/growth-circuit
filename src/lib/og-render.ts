@@ -318,5 +318,10 @@ export async function renderOgSvg(card: OgCard) {
 
 export async function renderOgImage(card: OgCard) {
   const svg = await renderOgSvg(card);
-  return new Resvg(svg, { fitTo: { mode: "width", value: OG_IMAGE_WIDTH } }).render().asPng();
+  return new Resvg(svg, {
+    fitTo: { mode: "width", value: OG_IMAGE_WIDTH },
+    font: { loadSystemFonts: false },
+  })
+    .render()
+    .asPng();
 }

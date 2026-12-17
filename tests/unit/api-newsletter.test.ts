@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { env } from "cloudflare:workers";
-import { POST } from "./index";
+import { POST } from "../../src/pages/api/newsletter/index";
 
 const runtime = env as { CRM_PERSON_LOCK?: { getByName(name: string): { fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> } } };
 

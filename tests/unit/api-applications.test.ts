@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GET, POST } from "./applications";
+import { GET, POST } from "../../src/pages/api/applications";
 
 describe("/api/applications", () => {
   it("returns 410 Gone for retired application posts", async () => {
