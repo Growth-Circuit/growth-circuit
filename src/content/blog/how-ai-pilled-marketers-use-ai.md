@@ -39,6 +39,13 @@ The best marketing teams I talk to barely touch AI for final copy anymore. They'
 
 That shift is splitting marketing into two layers: an engineering layer that builds and runs the systems, and a taste layer that owns positioning, creative calls, and editorial judgment. The middle is getting hollowed out: manual campaign coordination, reporting glue, generic content.
 
+<p>
+  <picture>
+    <source media="(max-width: 480px)" srcset="/blog/how-ai-pilled-marketers-use-ai/img/marketing-barbell-mobile.png" width="1140" height="960" />
+    <img src="/blog/how-ai-pilled-marketers-use-ai/img/marketing-barbell.png" width="1520" height="960" loading="lazy" alt="Taste and engineering are the weights on a barbell. The thin bar represents the shrinking middle of manual campaign coordination, reporting glue and generic content." />
+  </picture>
+</p>
+
 To test whether what I keep hearing on [The Marketing Engineer Podcast](https://marketingengineerpodcast.com/) shows up in the numbers, I surveyed 49 marketers, founders, and operators in my network between November 21 and December 14, 2026. Paired with 17 interviews from the podcast, the pattern is hard to miss: the most AI-forward marketers stopped treating AI as a writing assistant and started treating it as infrastructure.
 
 <figure class="blog-infographic">
