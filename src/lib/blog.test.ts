@@ -171,12 +171,13 @@ describe("blog posts", () => {
     const { frontmatter, content } = parseFrontmatter(source);
     const data = blogPostSchema.parse(frontmatter);
     expect(data.publishDate).toBe("2026-12-16");
+    expect(data.updatedDate).toBe("2026-12-17");
     expect(data.featured).toBe(false);
     expect(data.category).toBe("Evals");
     expect(data.tools).toEqual(["jev", "gemini", "openai", "openrouter"]);
     expect(assertBlogBody("decision-model-evals-with-jev", content)).toBeUndefined();
     expect(resolveTools(data.tools ?? []).map((tool) => tool.name)).toEqual(["Jev", "Gemini", "OpenAI", "OpenRouter"]);
-    expect(extractFaq(content)).toHaveLength(4);
+    expect(extractFaq(content)).toHaveLength(5);
   });
 
   it("honors the featured flag across posts published on the same day", () => {

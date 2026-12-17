@@ -2,7 +2,7 @@
 title: "I tested three decision models on my own CRM. My questions were the problem."
 description: "I ran 13,770 eval requests across Jev 1.14, Gemini Decision 2, and GPT-6 Luna on my CRM. Rewriting vague questions beat swapping models."
 publishDate: 2026-12-16
-updatedDate: 2026-12-16
+updatedDate: 2026-12-17
 authors:
   - nick
 featured: false
@@ -21,6 +21,20 @@ Quick context. I built a personal CRM over the last couple of weeks. It has abou
 I've been using [Jev](https://typesafe.ai/) from TypeSafe for this (the same model we use to [score events for our weekly newsletter](/blog/how-our-weekly-newsletter-system-works)). Then Google shipped Gemini Decision 2 on Monday, OpenAI has GPT-6 Luna Decisions, and all three sit behind the same [OpenRouter](https://openrouter.ai/) endpoint with the same request format. So I figured I'd spend an afternoon finding out if I was using the right one.
 
 I did find out. Just not the way I expected.
+
+## Best practices for decision model evals
+
+If you only take one thing from this post, most eval gains come from tightening your rules and skipping the model when a plain column already has the answer, not from swapping models.
+
+After testing three models across 13,770 requests and rewriting almost every prompt in my CRM, here's the playbook I'd use next time:
+
+1. **Check your existing columns before calling a model.** Headcount, follower count, and clean industry labels beat all three models on employer type (78% vs. 65% to 67%) and now handle 56% of my CRM without an API call. Save models for real judgment calls.
+2. **Write the rule down before you label.** If you can't explain your rule in two sentences, the model can't follow it either. Spelling out which marketing titles count and which don't moved Jev from 81% to 98%.
+3. **Read the errors, one by one.** A single accuracy score won't tell you a question is vague or overlaps with another filter. Twenty misses that all look the same will.
+4. **Assume your own labels have mistakes.** Mine had 11 across 885 rows (plus four more on VC titles). Run more than one model and audit every row where they all confidently disagree with you.
+5. **Re-test on unseen people after every rewrite.** My first rewrite of the marketing leader question hit 92% on the set I tuned it on, then dropped to 77% to 84% on 80 unseen contacts. Always hold out fresh rows.
+
+Here's how all five lessons showed up in the actual numbers.
 
 ## The setup
 
@@ -181,6 +195,64 @@ What I actually want is people whose full-time job is making investments. GPs, p
 
 All three landed between 68% and 71%. Better. Still my weakest question, and the misses that are left are small firms where I can't tell from the title either.
 
+## The question I didn't need a model for
+
+Putting plain rules on existing CRM columns ahead of a decision model jumped accuracy on employer type from 67% to 81% and handled 56% of my database without calling a model at all.
+
+After all that, I had one more vague question to fix: "Does this person work in-house at a company that sells its own product?"
+
+Before rewriting it, I checked what it was actually doing. Across 12,400 people, "in-house" was just "not an agency" 95% of the time. I had three questions (in-house, agency, software company) that were all asking the same thing from different angles: what kind of place does this person work?
+
+So I replaced all three with one multiple-choice question. Seven options: software company, non-software product company, agency, investor, media, public sector, or independent.
+
+I labeled 100 people. All three models scored about the same.
+
+| Model | Picked the right one of seven |
+|---|---|
+| Jev 1.14 | 67% |
+| Gemini Decision 2 | 66% |
+| GPT-6 Luna | 65% |
+
+Not great. Then I read the misses, and I felt a little silly.
+
+I had marked 21 people as "independent." One-person consultancies, mostly. Things like "Dahlin SEO Agency" with exactly one employee. The models called nearly every one of them an agency, which is fair, because that's what the company page says.
+
+But I already had the employee count. It was sitting in a column.
+
+A company with three or fewer people is somebody working for themselves. No model required.
+
+That got me wondering what else was already in a column. LinkedIn gives every company an industry label. "Software Development" is a software company. "Marketing Services" is an agency. "Airlines and Aviation" is neither.
+
+So I wrote a plain rule. Industry label plus headcount, no model at all. On the first 74 people I'd labeled, it scored 78%. It beat all three models.
+
+The rule isn't perfect. LinkedIn files Vibe.co under "Advertising Services" and it's ad software. Deel is "Human Resources Services." Anything under "Financial Services" could be a bank or a fintech startup. And a third of my contacts have no company data at all.
+
+That's where the model earns its keep. So the version I shipped goes in this order:
+
+1. If the company has three or fewer people, they're independent.
+2. If the industry label is clear, use it.
+3. If the label is one of the misleading ones, or there's no company data, ask the model.
+
+**On all 100 labeled people, that combination scores 81%.** That's against 67% for the best model on its own.
+
+![Two-panel comparison chart showing rules-first plus model-second beating every standalone model on employer type (81% vs 65% to 67%) and lifting derived CRM filters: in-house to 90%, agency to 90%, and software company to 86%, while handling 56% of the CRM without calling a model](/blog/decision-model-evals-with-jev/img/rules-first-vs-model-only.png)
+
+It also fixed the three filters I started with:
+
+| Filter | Asked as its own yes/no question | Rules first, model second |
+|---|---|---|
+| In-house | 79% to 86% | 90% |
+| Agency | 71% to 74% | 90% |
+| Software company | 79% to 85% | 86% |
+
+In my real CRM, the rule now decides 56% of people without calling a model. About 1,860 people moved into "independent," most of whom had been counted as agencies or as in-house somewhere.
+
+Honest caveats: I wrote the rule after looking at my first 74 labels, and 100 people is a small test. The 81% includes 26 people the rule had never seen, which is some comfort, but I'd want a few hundred before I bragged about it.
+
+The lesson, though, I'm confident in. **Before you ask a model, check whether a column you already have answers the question.** I'd done this once before without noticing. I had a "creator with an audience" question, and replaced it with "has more than 10,000 followers." Same idea. A number I already had was better than a judgment call.
+
+Models are for the judgment calls. A surprising amount of what I was asking them wasn't one.
+
 ## So which one am I keeping?
 
 I'm keeping Jev. Once my questions were clear, it tied or led on every question I tested, it's the cheapest and fastest of the three, and it's already wired in.
@@ -193,12 +265,7 @@ I'd rather just write better questions.
 
 The model comparison is what I set out to do, but the real finding was that my first eval measured my own sloppiness as much as it measured the models.
 
-If you're building evals, here's what I'd take from this:
-
-1. **Read the errors, one by one.** A percentage won't tell you the question was bad. Twenty wrong answers that all look the same will.
-2. **Write the rule down before you label.** If you can't explain your rule in two sentences, the model can't follow it either.
-3. **Assume your labels have mistakes.** Mine had 11. Run more than one model and look hard at the rows where they all disagree with you.
-4. **Re-test after you rewrite, on people you haven't looked at.** Otherwise you've just taught the question to pass your own quiz.
+Most of the accuracy jump came from two unglamorous fixes: checking whether a column I already had could answer the question, and writing down the exact rule I had in my head for the judgment calls that were left.
 
 The whole thing cost $1.42 and one afternoon of pressing Y and N. Cheap lesson.
 
@@ -223,3 +290,7 @@ Run more than one model on the same rows and check every case where all models c
 ### When should you pick Gemini Decision 2 over Jev 1.14?
 
 Pick Gemini Decision 2 if your questions will stay loose and you want a model that guesses unstated intent, since it beat Jev 91% to 81% on the vague prompt and never flipped answers across three trials. Pick Jev 1.14 if you are willing to write explicit rules, since it matched or led the other models once the prompt was clear while running faster (181 ms median) and at less than half the cost ($0.05 per 1,000 people).
+
+### When should you use rules instead of a decision model?
+
+Use plain rules whenever an existing data column already answers the question cleanly, and only fall back to a decision model for ambiguous or missing rows. On employer type across 100 labeled contacts, checking headcount (three or fewer employees as independent) and clear LinkedIn industry labels first before calling a model raised 7-way accuracy from 67% to 81%, lifted the agency filter to 90%, and decided 56% of the CRM without an API call.
