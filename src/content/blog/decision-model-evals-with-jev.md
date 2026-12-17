@@ -313,15 +313,28 @@ Here's every yes/no question I've labeled, pooled together (1,061 labels):
 
 Yuck. The free model tied the one I pay for.
 
-A few things I want to be honest about:
+The free model does have a catch, and it's speed.
 
-- **The 79% floor matters.** Most people in my network aren't investors, so "no" is right 99% of the time on that question. Any accuracy number you read should come with the number you'd get by guessing.
-- **I wrote the rules after I'd seen the labels.** That flatters them. On the 80 people I held back, rules still scored 94% on marketer and 96% on leader, so it's not all hindsight.
-- **Rules win when you encode your exact edge-case definition.** On my 30 tricky investor profiles (operating partners, VC marketing staff, angel-on-the-side founders), rules got 82% while every model got 68% to 71%, because I wrote my exact definition straight into the rules.
-- **Rules lose where the answer isn't in a column.** "Is this an AI company" was 81% to 90% for rules and 95% to 100% for models on the held-back set.
-- **Kind of employer is still the weak spot for everyone.** Rules hit 78%, every standalone model hit 65% to 67%, and the rule-first combo hit 81%.
+In my own runs, Perplexity's median response was 254 ms, between Jev (181 ms) and Gemini (279 ms). Fine. But my runs were a few thousand requests on a quiet afternoon.
 
-The paid models bought me about 2.5 points over a regex. At $0.06 per thousand people that is a fine trade. It's also a much smaller gap than I assumed going in.
+[OpenRouter](https://openrouter.ai/perplexity/pplx-decider-v1.3:free) publishes live latency for every model across all of its users, and that tells a different story. Here's what it showed over a 30-minute window on December 17:
+
+| Model | Median | Slowest 10% | Slowest 1% |
+|---|---|---|---|
+| Jev 1.14 | 74 to 77 ms | 175 to 208 ms | 310 to 340 ms |
+| GPT-6 Luna | 247 ms | 451 ms | 1.1 s |
+| Gemini Decision 2 | 142 to 327 ms | 0.7 to 1.0 s | 1.9 to 2.5 s |
+| Perplexity Decider V1.3 (free) | 601 ms | 2.7 s | 20.8 s |
+
+(Jev and Gemini each run on two providers, so those are ranges.)
+
+One in a hundred Perplexity requests took over 20 seconds. Jev's slowest 1% took a third of a second.
+
+For a one-off job, who cares. Scoring 13,000 people overnight works at either speed. For anything live, where a new contact gets scored the moment they show up, a 20-second wait is a real problem.
+
+Two more things worth knowing. Decider V1.3 only has a free tier on OpenRouter, so there's no paid version to fall back on if it gets throttled. And I ran it on about a third as many requests as the paid models, so I trust its numbers a little less.
+
+So the free model is as accurate as the paid ones. What the $0.06 per thousand people buys you is speed you can count on.
 
 ## Does more profile data help?
 
