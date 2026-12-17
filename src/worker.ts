@@ -12,7 +12,7 @@ import {
   syncCrmPerson,
 } from "@/lib/crm-sync";
 import { handleNotionWebhook } from "@/lib/notion-webhook";
-import { isPrivateAnalyticsPath, sendProfoundAnalytics } from "@/lib/profound-agent-analytics";
+import { isPrivateAnalyticsPath, isStaticAssetPath, sendProfoundAnalytics } from "@/lib/profound-agent-analytics";
 
 export { CrmPersonLock } from "@/lib/crm-person-lock";
 
@@ -203,6 +203,18 @@ export async function consumeCrmSync(message: Message<unknown>, env: Env) {
   }
 }
 
+async function fetchStaticAsset(request: Request, env: WorkerEnv): Promise<Response | null> {
+  if (!env.ASSETS) return null;
+  const asset = await env.ASSETS.fetch(new Request(request.url, {
+    method: request.method,
+    headers: request.headers,
+    redirect: "manual",
+  }));
+  if (asset.status !== 404) return asset;
+  void asset.body?.cancel().catch(() => {});
+  return null;
+}
+
 async function serveRequest(
   request: Request,
   env: WorkerEnv,
@@ -218,13 +230,8 @@ async function serveRequest(
 
   // Keep Cloudflare's asset response, including redirects and conditional requests.
   if (url.pathname !== "/") {
-    const asset = await env.ASSETS.fetch(new Request(request.url, {
-      method: request.method,
-      headers: request.headers,
-      redirect: "manual",
-    }));
-    if (asset.status !== 404) return asset;
-    void asset.body?.cancel().catch(() => {});
+    const asset = await fetchStaticAsset(request, env);
+    if (asset) return asset;
   }
 
   const key = env.PROFOUND_CONCIERGE_KEY;
@@ -240,6 +247,10 @@ async function serveRequest(
     request.headers.has("authorization") ||
     !CONCIERGE_ASSISTANTS.test(request.headers.get("user-agent") ?? "")
   ) {
+    if (url.pathname === "/") {
+      const asset = await fetchStaticAsset(request, env);
+      if (asset) return asset;
+    }
     return handle(request, env, ctx);
   }
 
@@ -286,7 +297,7 @@ async function serveRequest(
     clearTimeout(timer);
   }
 
-  const origin = await handle(request, env, ctx);
+  const origin = (await fetchStaticAsset(request, env)) ?? (await handle(request, env, ctx));
   const response = new Response(origin.body, origin);
   response.headers.set("x-concierge-cdn-failover", "1");
   response.headers.set("cache-control", "no-store");
@@ -297,12 +308,14 @@ export default {
   async fetch(request: Request, env, ctx) {
     const url = new URL(request.url);
     const privatePath = isPrivateAnalyticsPath(url.pathname);
+    const staticAsset = isStaticAssetPath(url.pathname);
     const response = await serveRequest(request, env, ctx, url);
     const token = env.PROFOUND_LOG_INGESTION_TOKEN;
     if (
       token &&
       (url.hostname === "growthcircuit.club" || url.hostname === "www.growthcircuit.club") &&
       !privatePath &&
+      !staticAsset &&
       response.status !== 101 &&
       !request.headers.has("authorization") &&
       !request.headers.has("x-concierge-request")

@@ -189,3 +189,51 @@ export async function listHostedGrowthCircuitEvents(now = new Date(), fetchImpl:
     return { status: "unavailable" };
   }
 }
+
+const HOSTED_EVENTS_CACHE_TTL_SECONDS = 300;
+const HOSTED_EVENTS_CACHE_KEY = "https://growthcircuit.club/__cache/luma-hosted-events";
+let cachedCalendar: { expiresAt: number; value: HostedCalendar } | null = null;
+
+export async function listHostedGrowthCircuitEventsCached(now = new Date(), fetchImpl: typeof fetch = fetch): Promise<HostedCalendar> {
+  const nowMs = now.getTime();
+  if (cachedCalendar && cachedCalendar.expiresAt > nowMs) {
+    return cachedCalendar.value;
+  }
+
+  const edgeCache = typeof caches !== "undefined" && "default" in caches
+    ? (caches as unknown as { default: Cache }).default
+    : null;
+  const cacheRequest = new Request(HOSTED_EVENTS_CACHE_KEY);
+
+  if (edgeCache) {
+    try {
+      const hit = await edgeCache.match(cacheRequest);
+      if (hit) {
+        const parsed = (await hit.json()) as HostedCalendar;
+        if (parsed?.status === "ok" && Array.isArray(parsed.events)) {
+          cachedCalendar = { expiresAt: nowMs + HOSTED_EVENTS_CACHE_TTL_SECONDS * 1000, value: parsed };
+          return parsed;
+        }
+      }
+    } catch {
+      // Fall through to live fetch when edge cache is unavailable.
+    }
+  }
+
+  const fresh = await listHostedGrowthCircuitEvents(now, fetchImpl);
+  if (fresh.status === "ok") {
+    cachedCalendar = { expiresAt: nowMs + HOSTED_EVENTS_CACHE_TTL_SECONDS * 1000, value: fresh };
+    if (edgeCache) {
+      await edgeCache.put(
+        cacheRequest,
+        new Response(JSON.stringify(fresh), {
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": `public, max-age=${HOSTED_EVENTS_CACHE_TTL_SECONDS}`,
+          },
+        }),
+      ).catch(() => {});
+    }
+  }
+  return fresh;
+}
