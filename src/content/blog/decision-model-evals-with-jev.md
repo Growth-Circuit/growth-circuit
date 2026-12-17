@@ -138,6 +138,8 @@ Fair warning: I wrote that question after staring at my own labels, so some of t
 
 Then I did the same thing to three more questions.
 
+![Dumbbell chart of accuracy before and after rewriting three more questions, by model: Leads marketing rose from 75% to 97% on Jev 1.14, 81% to 96% on GPT-6 Luna, and 88% to 95% on Gemini Decision 2; Company is an AI company rose from 84% to 97% on Jev, 85% to 97% on GPT-6 Luna, and stayed at 94% on Gemini; Works as an investor rose from 98% to 100% on all three](/blog/decision-model-evals-with-jev/img/three-more-questions.png)
+
 | Question | Jev | GPT-6 Luna | Gemini |
 |---|---|---|---|
 | Leads marketing | 75% → 97% | 81% → 96% | 88% → 95% |
@@ -193,6 +195,8 @@ Asking all seven questions in a single request per person across all 13,146 cont
 | GPT-6 Luna | $0.195 | $2.57 | 314 ms |
 
 Here is what the full week of experiments cost:
+
+![Stacked horizontal bar chart of OpenRouter spend by experiment, split by model, totaling $2.73 across 29,460 requests: rewording rounds $1.72, first comparison $0.44, profile data $0.39, kind of employer $0.19, and the free Perplexity model $0.00](/blog/decision-model-evals-with-jev/img/weekly-cost-by-experiment.png)
 
 | Experiment | Requests | Jev | Gemini | GPT-6 | Perplexity | Total |
 |---|---|---|---|---|---|---|
@@ -324,6 +328,8 @@ The paid models bought me about 2.5 points over a regex. At $0.06 per thousand p
 Sending a person's full enriched profile only added about one percentage point of accuracy over sending just name, title, and employer, and career history didn't help a single question.
 
 Each person goes to the model with a title, a headline and bio, a career history, and facts about their employer. I'd never checked which of those earned their spot. So I ran an ablation test: I started with just name, title, and employer and added one layer of data at a time across five runs to isolate which fields actually improved accuracy and which didn't pull their weight. (One pass per layer, 1,003 labels, so treat differences under a point as noise.)
+
+![Line chart of pooled accuracy on 1,003 yes/no labels as profile data is added in five steps: Jev 1.14 goes from 95.7% to 96.8% with a dip to 94.9% when career history is added, GPT-6 Luna from 94.9% to 96.8%, Perplexity free from 95.5% to 96.5%, and Gemini Decision 2 from 95.0% to 95.6%](/blog/decision-model-evals-with-jev/img/profile-data-ablation.png)
 
 | What the model sees | Jev | GPT-6 | Gemini | Perplexity |
 |---|---|---|---|---|
