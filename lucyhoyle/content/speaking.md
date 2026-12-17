@@ -1,12 +1,14 @@
 ---
 title: Speaking
 links:
-  - label: Watch the conversation on YouTube
-    url: https://www.youtube.com/watch?v=0ledpRF5LTI&t=855
-  - label: Read the AI survey behind the episode
-    url: https://growthcircuit.club/blog/how-ai-pilled-marketers-use-ai
+  - label: Watch the full episode on YouTube
+    url: https://youtu.be/0ledpRF5LTI?si=LvpThOj6xMi-RjnM
+  - label: Read Profound’s episode notes
+    url: https://www.tryprofound.com/podcasts/lucy-hoyle-carta-shared-marketing-brain
   - label: Invite me to speak
     url: https://www.linkedin.com/in/lucyjanehoyle/
 ---
 
-How do you share AI tools across a whole marketing team? On the Growth Circuit podcast I talked about what happened when our collection of Claude skills outgrew a shared Google Drive.
+I joined Nick Lafferty on Profound’s *The Marketing Engineer* podcast to talk about becoming Carta’s first content engineer and helping roll out Claude across the company.
+
+We dug into the “marketing brain” I prototyped at Profound’s hackathon. I explained how I used Git to keep product messaging and competitor research in one place, and BM25 search to give Claude just the context it needed for each task.
