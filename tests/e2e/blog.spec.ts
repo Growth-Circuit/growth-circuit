@@ -238,11 +238,14 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
 
   const images = [
     ["accuracy-vague-vs-clear.png", "1600", "820"],
+    ["three-more-questions.png", "1600", "1090"],
     ["leader-question-three-versions.png", "1600", "700"],
     ["crm-impact-before-after.png", "1600", "680"],
     ["cost-and-speed.png", "1600", "680"],
+    ["weekly-cost-by-experiment.png", "1600", "760"],
     ["rules-first-vs-model-only.png", "1600", "740"],
     ["free-vs-paid-accuracy.png", "1600", "800"],
+    ["profile-data-ablation.png", "1600", "840"],
   ] as const;
   const rendered = page.locator(".blog-post-body img");
   await expect(rendered).toHaveCount(images.length);
