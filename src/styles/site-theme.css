@@ -1,4 +1,4 @@
-@font-face{font-family:Parkinsans;font-style:normal;font-weight:300 800;font-display:swap;src:url('/fonts/parkinsans-variable.ttf') format('truetype')}
+@font-face{font-family:Parkinsans;font-style:normal;font-weight:300 800;font-display:swap;src:url('/fonts/parkinsans-variable.woff2') format('woff2')}
 #gc-site{--theme-ink:#17313a;--theme-sky:#dceef5;--theme-paper:#f7fcfd;--theme-sun:#f6a93b;--theme-green:#6fb23f;--sky-muted:#4d6570;--pivot-navy:#17313a;--pivot-line:#b8ced3;background:var(--theme-paper);color:var(--theme-ink);font-family:Parkinsans,'Avenir Next',system-ui,sans-serif;-webkit-font-smoothing:antialiased;color-scheme:light}
 #gc-site .shell{width:min(100% - 64px,1240px);max-width:1240px}
 #gc-site main{overflow:clip}

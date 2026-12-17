@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "validate:members": "node --experimental-strip-types scripts/validate-members.mjs",
+    "optimize:images": "node scripts/optimize-images.mjs",
     "typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check",
     "build": "npm run validate:members && ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
