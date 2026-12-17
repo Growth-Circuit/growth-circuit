@@ -1,5 +1,5 @@
 ---
-title: "I tested three decision models on my own CRM. My questions were the problem."
+title: "I tested four decision models on my own CRM. My questions were the problem."
 description: "I ran 29,460 eval requests across Jev, Gemini, GPT-6, and Perplexity's free model on my CRM. Better rules beat swapping models."
 publishDate: 2026-12-16
 updatedDate: 2026-12-17
@@ -17,7 +17,7 @@ tools:
 
 I ran an eval this week and the first thing it caught was me.
 
-Quick context. I built a personal CRM over the last couple of weeks. It has about 13,000 people in it, and it uses a decision model to answer yes/no questions about each one. Is this person a marketer? Do they lead a marketing team? Does their company sell software? Those answers feed a score, and the score decides who shows up when I'm building an invite list.
+I built a personal CRM over the last couple of weeks. It has about 13,000 people in it, and it uses a decision model to answer yes/no questions about each one. Is this person a marketer? Do they lead a marketing team? Does their company sell software? Those answers feed a score, and the score decides who shows up when I'm building an invite list.
 
 I've been using [Jev](https://typesafe.ai/) from TypeSafe for this (the same model we use to [score events for our weekly newsletter](/blog/how-our-weekly-newsletter-system-works)). Then Google shipped Gemini Decision 2 on Monday, OpenAI has GPT-6 Luna Decisions, and all three sit behind the same [OpenRouter](https://openrouter.ai/) endpoint with the same request format. So I figured I'd spend an afternoon finding out if I was using the right one.
 
