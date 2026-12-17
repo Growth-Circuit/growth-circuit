@@ -9,6 +9,20 @@ const CAMPAIGN_QUERY_PARAMS = [
   "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id",
 ];
 
+const STATIC_ASSET_PREFIXES = [
+  "/_astro/", "/fonts/", "/community/members/", "/community/logos/", "/hosts/", "/tool-icons/", "/og/",
+];
+const STATIC_ASSET_EXTENSION = /\.(?:png|jpe?g|webp|avif|gif|svg|ico|css|m?js|map|woff2?|ttf|otf)$/i;
+
+export function isStaticAssetPath(pathname: string): boolean {
+  try {
+    const path = decodeURIComponent(pathname).toLowerCase().replace(/\/{2,}/g, "/");
+    return STATIC_ASSET_PREFIXES.some((prefix) => path.startsWith(prefix)) || STATIC_ASSET_EXTENSION.test(path);
+  } catch {
+    return false;
+  }
+}
+
 export function isPrivateAnalyticsPath(pathname: string): boolean {
   try {
     const path = decodeURIComponent(pathname).toLowerCase().replace(/\/{2,}/g, "/");

@@ -1,11 +1,14 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import NewsletterSignup from "@/components/NewsletterSignup.astro";
-import { listHostedGrowthCircuitEvents, GROWTH_CIRCUIT_CALENDAR_URL } from "@/lib/luma-hosted-events";
+import { listHostedGrowthCircuitEventsCached, GROWTH_CIRCUIT_CALENDAR_URL } from "@/lib/luma-hosted-events";
 import { EVENTS_DESCRIPTION } from "@/lib/page-copy";
 
-const calendar = await listHostedGrowthCircuitEvents();
+const calendar = await listHostedGrowthCircuitEventsCached();
 const events = calendar.status === "ok" ? calendar.events : [];
+if (calendar.status === "ok") {
+  Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=3600");
+}
 ---
 
 <BaseLayout title="Events" description={EVENTS_DESCRIPTION} path="/events" bodyClass="sky-page pivot-page">
