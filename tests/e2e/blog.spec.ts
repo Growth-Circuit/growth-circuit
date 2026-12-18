@@ -223,7 +223,12 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
   await expect(page.getByText("Updated December 17, 2026")).toBeVisible();
   const authorBox = await page.locator(".blog-post-header .blog-author-list").boundingBox();
   const metaBox = await page.locator(".blog-post-header .blog-post-meta").boundingBox();
+  const kickerBox = await page.locator(".blog-post-header .blog-post-kicker").boundingBox();
+  const updatedBox = await page.locator(".blog-post-header .blog-post-updated").boundingBox();
   expect(authorBox && metaBox && metaBox.y >= authorBox.y + authorBox.height - 2).toBe(true);
+  expect(kickerBox && updatedBox && updatedBox.y >= kickerBox.y + kickerBox.height - 2).toBe(true);
+  await expect(page.locator(".blog-post-header .blog-post-kicker")).toHaveCSS("font-size", "12px");
+  await expect(page.locator(".blog-post-header .blog-post-updated")).toHaveCSS("font-size", "12px");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
     `https://growthcircuit.club/og${evalsPath}.png`,
@@ -282,7 +287,7 @@ test("the AI builders and tastemakers post renders its infographic, charts, quot
   await expect(breadcrumbs).toBeVisible();
   await expect(breadcrumbs.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("href", "/");
   await expect(breadcrumbs.getByRole("link", { name: "Blog", exact: true })).toHaveAttribute("href", "/blog");
-  await expect(breadcrumbs.locator('[aria-current="page"]')).toHaveText(surveyTitle);
+  await expect(breadcrumbs.locator("li")).toHaveCount(2);
   await expect(page.locator(".blog-post-category")).toHaveText("Research");
   await expect(page.locator(".research-cover")).toHaveCount(0);
   await expect(page.locator('.blog-post-header img[src$="/cover.png"]')).toHaveCount(0);
