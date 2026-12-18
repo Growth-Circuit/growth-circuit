@@ -221,6 +221,9 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(evalsTitle);
   await expect(page.locator(".blog-post-category")).toHaveText("Evals");
   await expect(page.getByText("Updated December 17, 2026")).toBeVisible();
+  const authorBox = await page.locator(".blog-post-header .blog-author-list").boundingBox();
+  const metaBox = await page.locator(".blog-post-header .blog-post-meta").boundingBox();
+  expect(authorBox && metaBox && metaBox.y >= authorBox.y + authorBox.height - 2).toBe(true);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
     `https://growthcircuit.club/og${evalsPath}.png`,
