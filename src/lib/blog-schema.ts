@@ -25,6 +25,9 @@ export const blogPostSchema = z
     heroImageAlt: z.string().trim().min(1).optional(),
     /** Use the standard illustration when the hero artwork does not suit the social card crop. */
     showHeroInOg: z.boolean().optional(),
+    /** A finished 1200 × 630 share image used as-is for og:image, in place of the generated card. */
+    socialImage: z.string().trim().min(1).optional(),
+    socialImageAlt: z.string().trim().min(1).optional(),
     researchCover: z.object({
       heading: z.string().trim().min(1),
       number: z.string().trim().min(1),
@@ -67,6 +70,13 @@ export const blogPostSchema = z
         });
       }
     });
+    if (data.socialImage && !data.socialImageAlt) {
+      ctx.addIssue({
+        code: "custom",
+        message: "socialImageAlt is required when socialImage is set.",
+        path: ["socialImageAlt"],
+      });
+    }
     if (data.heroImage && !data.heroImageAlt) {
       ctx.addIssue({
         code: "custom",

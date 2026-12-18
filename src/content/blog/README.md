@@ -27,6 +27,7 @@ category: Community ops
 - `category` is optional. It appears on the post next to the date.
 - `heroImage` is an optional site path (`/images/post.png`) or `https://` URL. When you set it, `heroImageAlt` is required. Every post gets a generated social image with its title and description at `/og/blog/<slug>.png`. A PNG or JPEG hero appears beside the title in that image. Use `showHeroInOg: false` to skip the social crop.
 - For a research post with a custom social card, supply `researchCover` with `heading`, `number`, `label`, and `caption` alongside `heroImage`. Both `/blog` and the article keep the standard headline and description, while `heroImage` (a 1200 × 630 PNG) is used for social sharing.
+- `socialImage` is an optional finished share image (a 1200 × 630 PNG site path). When set, it is used as-is for `og:image` in place of the generated card, and `socialImageAlt` is required. The article itself does not change.
 - `faq: false` turns off FAQ structured data. Leave it unset to publish `FAQPage` JSON-LD whenever the post has an H2 titled `FAQ`.
 
 Do not set `slug` in frontmatter. The filename is the only slug.

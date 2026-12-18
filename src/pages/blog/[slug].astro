@@ -28,7 +28,7 @@ const { Content, headings } = await render(post);
 const people = resolveAuthors(post.data.authors);
 const path = blogPostPath(post.id);
 const faq = post.data.faq === false ? [] : extractFaq(body);
-const image = post.data.heroImage ?? ogImagePath(path);
+const image = post.data.socialImage ?? post.data.heroImage ?? ogImagePath(path);
 const isShowAndTell = post.data.category === "Show & Tell";
 const jsonLd: unknown[] = [
   breadcrumbJsonLd([
@@ -55,8 +55,8 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
   path={path}
   bodyClass="sky-page pivot-page blog-page"
   socialType="article"
-  socialImage={post.data.researchCover ? post.data.heroImage : undefined}
-  socialImageAlt={post.data.heroImageAlt}
+  socialImage={post.data.socialImage ?? (post.data.researchCover ? post.data.heroImage : undefined)}
+  socialImageAlt={post.data.socialImage ? post.data.socialImageAlt : post.data.heroImageAlt}
   feedPath="/blog/rss.xml"
   articlePublishedTime={post.data.publishDate}
   articleModifiedTime={post.data.updatedDate}

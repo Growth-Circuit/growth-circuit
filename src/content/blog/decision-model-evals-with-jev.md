@@ -7,6 +7,8 @@ authors:
   - nick
 featured: false
 category: Evals
+socialImage: /blog/decision-model-evals-with-jev/img/social-card.png
+socialImageAlt: "I tested 4 AI decision models on 13,000 LinkedIn contacts. The $0 one was just as good. Accuracy and cost per 1,000 people: Perplexity free 95.7% at $0, Jev 1.14 95.8% at $0.06, Gemini Decision 2 94.8% at $0.12, GPT-6 Luna 96.0% at $0.19."
 tools:
   - jev
   - gemini

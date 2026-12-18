@@ -231,7 +231,7 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
   await expect(page.locator(".blog-post-header .blog-post-updated")).toHaveCSS("font-size", "12px");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
-    `https://growthcircuit.club/og${evalsPath}.png`,
+    `https://growthcircuit.club${evalsPath}/img/social-card.png`,
   );
 
   const sidebar = page.locator(".blog-post-sidebar");
