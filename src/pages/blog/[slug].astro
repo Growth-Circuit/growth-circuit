@@ -68,7 +68,6 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
         <ol>
           <li><a href="/">Home</a></li>
           <li><a href="/blog">Blog</a></li>
-          <li aria-current="page">{post.data.title}</li>
         </ol>
       </nav>
       <h1 class:list={{ "research-title": post.data.researchCover }}>
@@ -165,16 +164,6 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
     border-radius: 3px;
   }
 
-  .blog-breadcrumbs li[aria-current="page"] {
-    flex: 1 1 auto;
-    min-width: 0;
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-weight: 500;
-  }
-
   :global(#gc-site) .blog-post-header h1 {
     margin-top: 0;
   }
@@ -188,13 +177,12 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
   .blog-post-meta {
     margin-top: 16px;
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 16px;
+    flex-direction: column;
+    gap: 2px;
   }
 
   .blog-post-meta p {
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.4;
   }
 
