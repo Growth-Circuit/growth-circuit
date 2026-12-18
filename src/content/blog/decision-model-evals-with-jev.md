@@ -1,5 +1,5 @@
 ---
-title: "I tested four decision models on my own CRM. My questions were the problem."
+title: "I tested 4 AI decision models on 13,000 LinkedIn contacts. The $0 one was just as good."
 description: "I ran 29,460 eval requests across Jev, Gemini, GPT-6, and Perplexity's free model on my CRM. Better rules beat swapping models."
 publishDate: 2026-12-16
 updatedDate: 2026-12-17
