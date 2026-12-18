@@ -443,6 +443,8 @@ The whole week of experiments cost $2.73 across 29,460 requests and an afternoon
 
 If you've run evals like this and landed somewhere different, come talk about it at one of our [NYC events](https://growthcircuit.club/events) or reply to any issue of the [Growth Circuit newsletter](https://growthcircuit.club/newsletter). I'd love to compare notes.
 
+Update, December 18: I've since run 42 decision models through the same tests, plus four public datasets. The full leaderboard is on my site: [I benchmarked 42 AI decision models](https://nicklafferty.com/blog/decision-model-benchmark/).
+
 Nick
 
 ## FAQ
