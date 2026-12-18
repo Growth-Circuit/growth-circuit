@@ -315,9 +315,11 @@ In my own runs, Perplexity's typical (median) response time was 254 milliseconds
 
 (Jev and Gemini each run on two hosting providers on OpenRouter, so those numbers show the range across both.)
 
-One in a hundred Perplexity requests took over 20 seconds. Jev's slowest 1% took a third of a second.
+In that window, one in a hundred Perplexity requests took over 20 seconds. Jev's slowest 1% took a third of a second.
 
-For a one-off job, who cares. Scoring 13,000 people overnight works at either speed. For anything live, where a new contact gets scored the moment they show up, a 20-second wait is a real problem.
+I checked the same stats again the next day (December 18) and got a different picture. Perplexity's slowest 1% took about 1 second, and Jev's took about two thirds of a second. So the 20-second number was one bad half hour, not the norm. The free tier swings a lot from one hour to the next. Jev stayed under a second both times.
+
+For a one-off job, who cares. Scoring 13,000 people overnight works at either speed. For anything live, where a new contact gets scored the moment they show up, a wait that might be 1 second or might be 20 is a real problem.
 
 Two more things worth knowing. Decider V1.3 only has a free tier on OpenRouter, so there's no paid version to fall back on if the free tier gets throttled (slowed down or rate-limited under heavy traffic). And I ran it on about a third as many requests as the paid models, so I trust its numbers a little less.
 
