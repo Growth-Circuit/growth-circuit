@@ -17,17 +17,17 @@ tools:
   - openrouter
 ---
 
-I ran an eval this week and the first thing it caught was me.
+I ran an eval this week (a graded accuracy test for AI models) and the first thing it caught was me.
 
-Over the last couple of weeks, I built a personal CRM: a private database of about 13,000 people from my LinkedIn network that I use to build invite lists for dinners and meetups. To filter that list without clicking through thousands of profiles by hand, the CRM sends each person's details to a decision model. Unlike a chatbot that writes paragraphs of text, a decision model is a small, fast AI built to answer structured questions like yes, no, or unsure, along with how confident it is. Is this person a marketer? Do they lead a marketing team? Does their company sell software? Those answers feed a score, and the score decides who floats to the top of my invite lists.
+Over the last couple of weeks, I built a personal CRM (short for customer relationship management, a fancy name for a contact list with notes): a private database of about 13,000 people from my LinkedIn network that I use to build invite lists for dinners and meetups. To filter that list without clicking through thousands of profiles by hand, the CRM sends each person's details to a decision model. Unlike a chatbot that writes paragraphs of text, a decision model is a small, fast AI built to answer structured questions like yes, no, or unsure, along with how confident it is. Is this person a marketer? Do they lead a marketing team? Does their company sell software? Those answers feed a score, and the score decides who floats to the top of my invite lists.
 
-I've been using [Jev](https://typesafe.ai/) from TypeSafe for this (the same model we use to [score events for our weekly newsletter](/blog/how-our-weekly-newsletter-system-works)). Then Google shipped Gemini Decision 2 on Monday, OpenAI has GPT-6 Luna Decisions, and all three are available through [OpenRouter](https://openrouter.ai/), a single service that lets you send the exact same request to models from different companies on one bill. So I figured I'd spend an afternoon running an eval (short for evaluation: a structured accuracy test where you grade AI models against your own answer key) to see if I was using the right model.
+The decision model I've been using for this is [Jev](https://typesafe.ai/), made by a company called TypeSafe (it's the same model we use to [score events for our weekly newsletter](/blog/how-our-weekly-newsletter-system-works)). Then Google shipped its own decision model, Gemini Decision 2, on Monday. OpenAI has one too, called GPT-6 Luna Decisions. All three are available through [OpenRouter](https://openrouter.ai/), a single service that lets you send the exact same request to models from different companies on one bill. So I figured I'd spend an afternoon running an eval (short for evaluation) to see if I was using the right model. The idea is simple: I answer a few hundred of those questions myself to make an answer key, then grade each model against it.
 
-I did find out. Just not the way I expected. Swapping models barely moved the needle. Almost all of the real gains came from rewriting my own sloppy questions and checking whether a data column I already had could answer the question without AI at all.
+I did find out. Just not the way I expected. Swapping models barely moved the needle. A free fourth model I added later scored about the same as the three paid ones. Almost all of the real gains came from rewriting the sloppy questions I'd been sending the model, and from checking whether a data column I already had could answer the question without AI at all.
 
 ## The setup
 
-My personal CRM holds 13,146 people from my LinkedIn network, enriched with public profile and company data and scored by a decision model to build targeted event invite lists.
+My personal CRM holds 13,146 people from my LinkedIn network. Each one is enriched (filled in with extra public profile and company data) and scored by a decision model to build targeted event invite lists.
 
 ### What's in the CRM and what I use it for
 
@@ -68,26 +68,26 @@ To make those filters work, the CRM sends each person's public profile facts to 
 
 ### How I built the answer key and ran the tests
 
-To grade an AI model, you first need an answer key. In eval speak, building that answer key is called labeling: opening contacts one by one, reading their profile, and pressing Y or N for each question myself.
+To grade an AI model, you first need an answer key. In eval speak, building that answer key is called labeling: opening contacts one by one, reading their profile, and pressing Y or N for each question myself. Each Y or N is one label, and a model's accuracy is the share of my labels it matches.
 
 I did every single label by hand, and I did all of it blind. Blind means I hid what every model had guessed while I was marking my answers, so their guesses couldn't sway my judgment.
 
 Every model got the exact same input for each contact: public profile facts only (job title, headline and bio, career history, and what their company does). On the main tests, I also asked each model every question three times. AI models don't always give the same answer twice, so running three trials per person shows whether a model stays consistent or flips its mind.
 
-I started by comparing Jev 1.14, Gemini Decision 2, and GPT-6 Luna Decisions on two groups of contacts:
+I started by comparing Jev 1.14, Gemini Decision 2, and GPT-6 Luna Decisions (GPT-6 Luna or just GPT-6 from here on) on two groups of labeled contacts, or test sets:
 
-- **A hard set:** people Jev had already marked as "unsure" in my live CRM, picked on purpose so I'd have tough edge cases. That turned out to be unfair to Jev, because hand-picking rows where one model already struggled stacked the deck against it from the start.
+- **A hard set:** people Jev had already marked as "unsure" in my live CRM (the real one I use every day), picked on purpose so I'd have tough edge cases. That turned out to be unfair to Jev, because hand-picking rows where one model already struggled stacked the deck against it from the start.
 - **A random set:** 100 people drawn completely at random from my connections, so every model started on level ground.
 
-As the week went on, those first results sparked follow-up tests: rewriting my questions, checking fresh contacts the models hadn't been tuned on, testing a multiple-choice employer question, adding a free model from Perplexity (Decider V1.3) and plain text-matching rules, and testing which profile fields actually mattered. By the end of the week, I had hand-labeled 330 people across four test sets (1,061 yes/no labels plus 100 multiple-choice employer labels) and run 29,460 requests on OpenRouter for $2.73 total, with zero failed requests.
+As the week went on, those first results sparked follow-up tests: rewriting my questions, checking the rewrites on fresh contacts I hadn't looked at yet (the unseen set), testing a multiple-choice employer question, adding a free decision model from Perplexity, the AI search company (Decider V1.3) and plain text-matching rules, and testing which profile fields actually mattered. By the end of the week, I had hand-labeled 330 people across four test sets (1,061 yes/no labels plus 100 multiple-choice employer labels) and run 29,460 requests (a request is one call to a model) on OpenRouter for $2.73 total, with zero failed requests.
 
 I started with the simplest question in my CRM.
 
 ## Round one: Jev lost
 
-I started with `"Is the current job of this person a marketing or growth role?"` That was the question word for word as it sat in my CRM.
+The question was `"Is the current job of this person a marketing or growth role?"` That's word for word how it sat in my CRM.
 
-On the random set of 100 people:
+On the random set of 100 people, here's how often each model matched my answer key:
 
 | Model | Accuracy |
 |---|---|
@@ -117,7 +117,7 @@ I had a strict rule in my head. I wanted people whose actual job title names a m
 
 I just never wrote that rule down. I wrote one vague sentence and then graded three models on whether they could read my mind.
 
-Gemini guessed what I meant most often. Jev read the question the most literally. On the random set, Jev said yes to 77% of people when the real number in my answer key was 58%. It wasn't broken. It was answering the loose question I actually asked.
+Gemini guessed what I meant most often. Jev read the question the most literally. On the random set, Jev said yes to 77% of people when the real number in my answer key was 58%. Jev was doing its job and answering the loose question I actually asked.
 
 Reading those misses showed me how sloppy my question was. Then I noticed something weirder: rows where all three models pushed back against me at the same time.
 
@@ -155,7 +155,7 @@ Same people. Same labels. Same models.
 | GPT-6 Luna | 85% | 97% |
 | Gemini Decision 2 | 91% | 95% |
 
-Fair warning: I wrote that new wording after staring at the misses in my first 100 contacts, so I could easily have tailored the rule just to pass those specific examples. To check whether the fix held up in the real world, I hand-labeled 80 fresh contacts that neither I nor the models had used while tuning the wording. On those unseen people, all three models landed between 96% and 98%. It held.
+Fair warning: I wrote that new wording after staring at the misses in my first 100 contacts, so I could easily have tailored the rule just to pass those specific examples. To check whether the fix held up in the real world, I hand-labeled 80 fresh contacts I hadn't looked at while tuning the wording. This is the unseen set. On those unseen people, all three models landed between 96% and 98%. It held.
 
 Then I ran the same rewrite exercise on three more questions in my CRM:
 
@@ -219,7 +219,7 @@ At that point, I had cleaned up the marketer, leader, AI company, and investor q
 
 ## The question I didn't need a model for
 
-Putting plain rules on existing CRM columns ahead of a decision model jumped accuracy on employer type from 67% to 81% and handled 56% of my database without calling an AI model at all.
+Putting plain rules on existing CRM columns ahead of a decision model jumped accuracy on employer type (what kind of place someone works) from 67% to 81% and handled 56% of my database without calling an AI model at all.
 
 The last vague question in my CRM was: "Does this person work in-house at a company that sells its own product?" (meaning directly for a product company, rather than at an agency serving clients).
 
@@ -279,13 +279,13 @@ Watching plain column rules beat three paid AI models left me with a nagging que
 
 ## How far can you get for $0?
 
-Combining all 1,061 yes/no labels from my tests, Perplexity's free decision model (Decider V1.3) scored 95.7%, practically tying Jev (95.8%) and finishing well ahead of plain keyword rules (93.3%) and the 79.0% guessing baseline.
+Combining all 1,061 yes/no labels from my tests, Perplexity's free decision model (Decider V1.3) scored 95.7%, practically tying Jev (95.8%) and finishing well ahead of plain keyword rules (93.3%) and the 79.0% you'd get by always guessing the most common answer.
 
 To find out what $0 could buy, I added two new contestants to the test: a free decision model from [Perplexity](https://www.perplexity.ai/) on OpenRouter (Decider V1.3, the full model, not Decider Flash), and a set of simple text-matching rules (sometimes called regex) with no AI model at all. The rules were dumb on purpose: "title contains marketing, isn't a founder or a salesperson," or "title says Head of, Director, VP, or CMO."
 
 To keep the accuracy numbers honest, I also calculated a guessing baseline: the score you'd get if you ignored every profile and simply guessed the most common answer for each question. For example, almost nobody in my network is a full-time investor, so blindly guessing "no" on that question is right 99% of the time. Across all 1,061 yes/no labels combined, dumb guessing still gets you 79.0%.
 
-Here is every yes/no question I labeled, combined into one scorecard of 1,061 labels:
+Here is every yes/no question I labeled, combined into one scorecard of 1,061 labels. This is pooled accuracy: every label from every question and test set goes into one pile, and each model gets one score for the whole pile.
 
 ![Horizontal bar chart comparing pooled accuracy across 1,061 yes/no labels and cost per 1,000 people: majority-class guess 79.0% ($0), rules only 93.3% ($0), Gemini Decision 2 94.8% ($0.12), Perplexity free 95.7% ($0), Jev 1.14 95.8% ($0.06), and GPT-6 Luna 96.0% ($0.19)](/blog/decision-model-evals-with-jev/img/free-vs-paid-accuracy.png)
 
@@ -331,7 +331,7 @@ Sending a person's full enriched profile only added about one percentage point o
 
 For every contact, my CRM was sending four chunks of text to the model: current title, LinkedIn headline and bio, full career history, and facts about their employer. I'd never checked which pieces earned their spot.
 
-So I ran an ablation test: starting with just name, title, and employer, then adding one layer of profile data at a time across five runs to isolate which fields actually improved accuracy and which were dead weight. (I ran one pass per layer across 1,003 of my yes/no labels, so treat differences under a point as noise.)
+So I ran what's called an ablation test, where you change one input at a time to see what each one is worth. I started with just name, title, and employer, then added one layer of profile data at a time across five runs to see which fields actually improved accuracy and which were dead weight. (I ran one pass per layer across 1,003 of my yes/no labels, so treat differences under a point as noise.)
 
 ![Line chart of pooled accuracy on 1,003 yes/no labels as profile data is added in five steps: Jev 1.14 goes from 95.7% to 96.8% with a dip to 94.9% when career history is added, GPT-6 Luna from 94.9% to 96.8%, Perplexity free from 95.5% to 96.5%, and Gemini Decision 2 from 95.0% to 95.6%](/blog/decision-model-evals-with-jev/img/profile-data-ablation.png)
 
@@ -348,8 +348,8 @@ One point. The entire enriched profile is worth about one percentage point over 
 It does depend on the question, though:
 
 - **Marketer, leader, investor:** title only is as good as sending everything. For marketing leader, extra data actually made two of the four models worse by about 2 points and helped only one. The answer is in the title.
-- **Sells software:** title only landed at 70% to 89%. The bio helped, and company facts finished the job at 90%.
-- **AI product:** company facts were worth 2 to 4 points. Nothing else moved it.
+- **Software company:** title only landed at 70% to 89%. The bio helped, and company facts finished the job at 90%.
+- **AI company:** company facts were worth 2 to 4 points. Nothing else moved it.
 - **Career history earned nothing.** It's the longest field I send, and it didn't help a single question I ask today. On Jev, it actually cost a point.
 
 Sending less text is also about a third cheaper ($0.036 vs. $0.056 per 1,000 people on Jev). That barely registers at my list size, though it adds up fast if you're scoring millions of rows.
@@ -420,7 +420,7 @@ If you want a straight side-by-side breakdown of how these four stack up on accu
 
 ## Best practices for decision model evals
 
-If you only take one thing from this post, most eval gains come from tightening your rules and skipping the AI model when a plain data column already has the answer, not from swapping models.
+If you only take one thing from this post, take this: most eval gains come from tightening your rules and skipping the AI model when a plain data column already has the answer. Swapping models did very little.
 
 After running 29,460 requests across four models and rewriting almost every question in my CRM, here's the playbook I'd use next time:
 
@@ -429,7 +429,7 @@ After running 29,460 requests across four models and rewriting almost every ques
 3. **Write the rule down before you label.** If you can't explain your rule in two sentences, the model can't follow it either. Spelling out which marketing titles count and which don't moved Jev from 81% to 98%.
 4. **Read the errors, one by one.** A single accuracy score won't tell you a question is vague or overlaps with another filter. Twenty misses that all look the same will.
 5. **Assume your own answer key has mistakes.** Mine had 11 across my first 885 rows (plus four more on VC titles). Run more than one model and audit every row where they all confidently disagree with you.
-6. **Re-test on unseen people and trim the fields you send.** My first rewrite of the marketing leader question hit 92% on the set I tuned it on, then dropped to 77% to 84% on 80 unseen contacts. And sending career history added nothing while inflating cost by a third.
+6. **Re-test on unseen people and trim the fields you send.** My first rewrite of the marketing leader question hit 92% on the set I tuned it on, then dropped to 77% to 84% on 80 unseen contacts. And sending career history added nothing, while the full profile cost about 50% more than just name, title, and employer.
 
 ## Wrapping up
 
@@ -467,4 +467,4 @@ Use plain rules whenever an existing data column already answers the question cl
 
 ### How well did Perplexity's free decision model perform compared with paid models?
 
-Across 1,061 pooled yes/no labels, Perplexity's free decision model on OpenRouter (Decider V1.3) scored 95.7% at $0 cost, virtually tying Jev 1.14 (95.8% at $0.056 per 1,000 people) and GPT-6 Luna (96.0% at $0.195 per 1,000) while edging out Gemini Decision 2 (94.8% at $0.123 per 1,000). Simple keyword rules with no model scored 93.3%, compared with a 79.0% baseline for always guessing the most common answer.
+Across 1,061 pooled yes/no labels (every hand-graded answer from every question, counted together), Perplexity's free decision model on OpenRouter (Decider V1.3) scored 95.7% at $0 cost, virtually tying Jev 1.14 (95.8% at $0.056 per 1,000 people) and GPT-6 Luna (96.0% at $0.195 per 1,000) while edging out Gemini Decision 2 (94.8% at $0.123 per 1,000). Simple keyword rules with no model scored 93.3%, compared with a 79.0% baseline for always guessing the most common answer.
