@@ -416,6 +416,8 @@ And I'd be lying if I said round one didn't matter: **if your questions are a li
 
 I'd rather just write better questions.
 
+If you want a straight side-by-side breakdown of how these four stack up on accuracy, cost at scale, and live speed, I also put together a [Jev vs. Gemini Decision 2 vs. GPT-6 Luna vs. Perplexity Decider comparison](https://nicklafferty.com/blog/jev-vs-gemini-vs-openai-decision-models/) on my personal blog.
+
 ## Best practices for decision model evals
 
 If you only take one thing from this post, most eval gains come from tightening your rules and skipping the AI model when a plain data column already has the answer, not from swapping models.
