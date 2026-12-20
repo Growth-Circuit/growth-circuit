@@ -81,7 +81,7 @@ I started by comparing Jev 1.14, Gemini Decision 2, and GPT-6 Luna Decisions (GP
 
 As the week went on, those first results sparked follow-up tests: rewriting my questions, checking the rewrites on fresh contacts I hadn't looked at yet (the unseen set), testing a multiple-choice employer question, adding a free decision model from Perplexity, the AI search company (Decider V1.3) and plain text-matching rules, and testing which profile fields actually mattered. By the end of the week, I had hand-labeled 330 people across four test sets (1,061 yes/no labels plus 100 multiple-choice employer labels) and run 29,460 requests (a request is one call to a model) on OpenRouter for $2.73 total, with zero failed requests.
 
-**Update, December 20:** TypeSafe released Jev 1.16 after I wrote this, so I ran it through every test in this post. Its numbers are in the tables below, marked with a footnote[^1], and there's a short summary in [Jev 1.16: the same tests, rerun](#jev-116-the-same-tests-rerun). The charts still show Jev 1.14.
+**Update, December 20:** TypeSafe released Jev 1.16 after I wrote this, so I ran it through every test in this post. Its numbers are in the tables below, marked with a footnote[^1], and there's a short summary in [Jev 1.16: the same tests, rerun](#jev-116-the-same-tests-rerun). The charts include it too.
 
 I started with the simplest question in my CRM.
 
@@ -150,7 +150,7 @@ Here is the new version of the written question (or prompt) I sent to the models
 
 Same people. Same labels. Same models.
 
-![Grouped horizontal bar chart comparing vague versus clear question accuracy across three decision models on the random 100-person sample: Jev 1.14 jumped from 81% to 98%, GPT-6 Luna from 85% to 97%, and Gemini Decision 2 from 91% to 95%](/blog/decision-model-evals-with-jev/img/accuracy-vague-vs-clear.png)
+![Grouped horizontal bar chart comparing vague versus clear question accuracy across three decision models on the random 100-person sample: Jev 1.14 jumped from 81% to 98%, GPT-6 Luna from 85% to 97%, and Gemini Decision 2 from 91% to 95%. Jev 1.16 went from 79% to 99%.](/blog/decision-model-evals-with-jev/img/accuracy-vague-vs-clear.png)
 
 | Model | Vague question | Clear question |
 |---|---|---|
@@ -163,7 +163,7 @@ Fair warning: I wrote that new wording after staring at the misses in my first 1
 
 Then I ran the same rewrite exercise on three more questions in my CRM:
 
-![Dumbbell chart of accuracy before and after rewriting three more questions, by model: Leads marketing rose from 75% to 97% on Jev 1.14, 81% to 96% on GPT-6 Luna, and 88% to 95% on Gemini Decision 2; Company is an AI company rose from 84% to 97% on Jev, 85% to 97% on GPT-6 Luna, and stayed at 94% on Gemini; Works as an investor rose from 98% to 100% on all three](/blog/decision-model-evals-with-jev/img/three-more-questions.png)
+![Dumbbell chart of accuracy before and after rewriting three more questions, by model: Leads marketing rose from 75% to 97% on Jev 1.14, 81% to 96% on GPT-6 Luna, and 88% to 95% on Gemini Decision 2; Company is an AI company rose from 84% to 97% on Jev, 85% to 97% on GPT-6 Luna, and stayed at 94% on Gemini; Works as an investor rose from 98% to 100% on all three. Jev 1.16 went from 68% to 98% on Leads marketing, 87% to 97% on AI company, and 98% to 100% on investor.](/blog/decision-model-evals-with-jev/img/three-more-questions.png)
 
 | Question | Jev 1.14 | GPT-6 Luna | Gemini | Jev 1.16[^1] |
 |---|---|---|---|---|
@@ -181,7 +181,7 @@ The rule I wrote down still wasn't the rule I was grading by. I had told the mod
 
 I wrote that down instead, in about one sentence, and ran it again on the exact same 80 unseen people. Accuracy jumped to 92% to 98%, up from 69% to 82% with my original wording.
 
-![Three-stage progression chart of the Leads marketing question on 80 unseen people: original vague wording scored 69% to 82%, first rewrite scored 77% to 84% on unseen people despite hitting 92% on the tuned set, and the final rewrite excluding senior managers and leads reached 92% to 98%](/blog/decision-model-evals-with-jev/img/leader-question-three-versions.png)
+![Three-stage progression chart of the Leads marketing question on 80 unseen people: original vague wording scored 69% to 82%, first rewrite scored 77% to 84% on unseen people despite hitting 92% on the tuned set, and the final rewrite excluding senior managers and leads reached 92% to 98%.](/blog/decision-model-evals-with-jev/img/leader-question-three-versions.png)
 
 It took three versions of the question to earn that score. (The summary table above reflects that final third wording on my first test set.)
 
@@ -262,7 +262,7 @@ That's where the decision model earns its keep. So the version I shipped runs in
 
 **On all 100 labeled people, that combination scores 81%.** That's against 67% for the best model on its own.
 
-![Two-panel comparison chart showing rules-first plus model-second beating every standalone model on employer type (81% vs 65% to 67%) and lifting derived CRM filters: in-house to 90%, agency to 90%, and software company to 86%, while handling 56% of the CRM without calling a model](/blog/decision-model-evals-with-jev/img/rules-first-vs-model-only.png)
+![Two-panel comparison chart showing rules-first plus model-second beating every standalone model on employer type (81% vs 65% to 67%) and lifting derived CRM filters: in-house to 90%, agency to 90%, and software company to 86%, while handling 56% of the CRM without calling a model. Jev 1.16 scored 65% on employer type.](/blog/decision-model-evals-with-jev/img/rules-first-vs-model-only.png)
 
 It also improved all three filters I started with:
 
@@ -292,7 +292,7 @@ To keep the accuracy numbers honest, I also calculated a guessing baseline: the 
 
 Here is every yes/no question I labeled, combined into one scorecard of 1,061 labels. This is pooled accuracy: every label from every question and test set goes into one pile, and each model gets one score for the whole pile.
 
-![Horizontal bar chart comparing pooled accuracy across 1,061 yes/no labels and cost per 1,000 people: majority-class guess 79.0% ($0), rules only 93.3% ($0), Gemini Decision 2 94.8% ($0.12), Perplexity free 95.7% ($0), Jev 1.14 95.8% ($0.06), and GPT-6 Luna 96.0% ($0.19)](/blog/decision-model-evals-with-jev/img/free-vs-paid-accuracy.png)
+![Horizontal bar chart comparing pooled accuracy across 1,061 yes/no labels and cost per 1,000 people: majority-class guess 79.0% ($0), rules only 93.3% ($0), Gemini Decision 2 94.8% ($0.12), Perplexity free 95.7% ($0), Jev 1.14 95.8% ($0.06), and GPT-6 Luna 96.0% ($0.19). Jev 1.16 scored 96.3% at $0.03.](/blog/decision-model-evals-with-jev/img/free-vs-paid-accuracy.png)
 
 | Approach | Accuracy | Cost per 1,000 people |
 |---|---|---|
@@ -342,7 +342,7 @@ For every contact, my CRM was sending four chunks of text to the model: current 
 
 So I ran what's called an ablation test, where you change one input at a time to see what each one is worth. I started with just name, title, and employer, then added one layer of profile data at a time across five runs to see which fields actually improved accuracy and which were dead weight. (I ran one pass per layer across 1,003 of my yes/no labels, so treat differences under a point as noise.)
 
-![Line chart of pooled accuracy on 1,003 yes/no labels as profile data is added in five steps: Jev 1.14 goes from 95.7% to 96.8% with a dip to 94.9% when career history is added, GPT-6 Luna from 94.9% to 96.8%, Perplexity free from 95.5% to 96.5%, and Gemini Decision 2 from 95.0% to 95.6%](/blog/decision-model-evals-with-jev/img/profile-data-ablation.png)
+![Line chart of pooled accuracy on 1,003 yes/no labels as profile data is added in five steps: Jev 1.14 goes from 95.7% to 96.8% with a dip to 94.9% when career history is added, GPT-6 Luna from 94.9% to 96.8%, Perplexity free from 95.5% to 96.5%, and Gemini Decision 2 from 95.0% to 95.6%. Jev 1.16 goes from 96.4% to 97.3% with no dip.](/blog/decision-model-evals-with-jev/img/profile-data-ablation.png)
 
 | What the model sees | Jev 1.14 | GPT-6 | Gemini | Perplexity | Jev 1.16[^1] |
 |---|---|---|---|---|---|
@@ -373,7 +373,7 @@ Running all 29,460 eval requests across the entire week cost $2.73 total on Open
 
 Every number below is what OpenRouter actually billed, read straight from the saved response of every request.
 
-![Side-by-side horizontal bar chart of cost per 1,000 people and median latency across all seven CRM questions: Perplexity free costs $0 at 254 ms, Jev 1.14 costs $0.056 at 181 ms, Gemini Decision 2 costs $0.123 at 279 ms, and GPT-6 Luna costs $0.195 at 314 ms](/blog/decision-model-evals-with-jev/img/cost-and-speed.png)
+![Side-by-side horizontal bar chart of cost per 1,000 people and median latency across all seven CRM questions: Perplexity free costs $0 at 254 ms, Jev 1.14 costs $0.056 at 181 ms, Gemini Decision 2 costs $0.123 at 279 ms, and GPT-6 Luna costs $0.195 at 314 ms. Jev 1.16 costs $0.028 at 172 ms.](/blog/decision-model-evals-with-jev/img/cost-and-speed.png)
 
 Asking all seven questions in a single request per person across all 13,146 contacts:
 
@@ -431,7 +431,7 @@ The short version is that 1.16 is the same model for my purposes, at half the pr
 
 One more check. The "leads marketing" question is the one that took three tries, and on the 80 unseen people Jev 1.16 went from 57% with the original wording to 76% after the first rewrite and 92% with the final one. Jev 1.14 scored 96% on that last step. That's a gap of two people out of 51 with a label, so I wouldn't read much into it.
 
-I left the charts and the story above as they were, since Jev 1.14 is the model I actually ran that week.
+I left the story above as it was, since Jev 1.14 is the model I actually ran that week. The charts now show both versions, except three that describe the original week: the three wordings of the "leads marketing" question, the changes in my live CRM, and what the week cost.
 
 ## So which one am I keeping?
 
@@ -498,4 +498,4 @@ Use plain rules whenever an existing data column already answers the question cl
 
 Across 1,061 pooled yes/no labels (every hand-graded answer from every question, counted together), Perplexity's free decision model on OpenRouter (Decider V1.3) scored 95.7% at $0 cost, virtually tying Jev 1.14 (95.8% at $0.056 per 1,000 people) and GPT-6 Luna (96.0% at $0.195 per 1,000) while edging out Gemini Decision 2 (94.8% at $0.123 per 1,000). Simple keyword rules with no model scored 93.3%, compared with a 79.0% baseline for always guessing the most common answer.
 
-[^1]: Added December 20. Jev 1.16 came out on December 16, after the original tests. I reran every test in this post on it with the same people, the same answer key and the same wording. Each chart still shows Jev 1.14.
+[^1]: Added December 20. Jev 1.16 came out on December 16, after the original tests. I reran every test in this post on it with the same people, the same answer key and the same wording. The charts were redrawn to include it.

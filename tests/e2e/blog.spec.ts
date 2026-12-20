@@ -245,14 +245,14 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
   await expect(toolIcons.nth(4)).toHaveAccessibleName("OpenRouter");
 
   const images = [
-    ["accuracy-vague-vs-clear.png", "1600", "820"],
-    ["three-more-questions.png", "1600", "1090"],
+    ["accuracy-vague-vs-clear.png", "1600", "974"],
+    ["three-more-questions.png", "1600", "1252"],
     ["leader-question-three-versions.png", "1600", "700"],
     ["crm-impact-before-after.png", "1600", "680"],
-    ["rules-first-vs-model-only.png", "1600", "740"],
-    ["free-vs-paid-accuracy.png", "1600", "800"],
+    ["rules-first-vs-model-only.png", "1600", "806"],
+    ["free-vs-paid-accuracy.png", "1600", "876"],
     ["profile-data-ablation.png", "1600", "840"],
-    ["cost-and-speed.png", "1600", "680"],
+    ["cost-and-speed.png", "1600", "746"],
     ["weekly-cost-by-experiment.png", "1600", "760"],
   ] as const;
   const rendered = page.locator(".blog-post-body img");
