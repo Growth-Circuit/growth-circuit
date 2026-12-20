@@ -175,13 +175,13 @@ Same pattern every time. Vague question, big gap between models. Clear question,
 
 Then I checked the marketing-leader question on those 80 unseen people, and it was humbling.
 
-My first rewrite did not hold up. On the set I'd tuned it on, it scored 92%. On unseen people, it dropped to 77% to 84%. Every miss looked the same: titles like "Senior Marketing Manager" and "GTM Lead" that my own written rule said should count, even though I had marked them as no.
+My first rewrite did not hold up. On the set I'd tuned it on, it scored 89% to 92%. On unseen people, it dropped to 76% to 84%. Every miss looked the same: titles like "Senior Marketing Manager" and "GTM Lead" that my own written rule said should count, even though I had marked them as no.
 
 The rule I wrote down still wasn't the rule I was grading by. I had told the models "senior manager and up." What I actually meant was Head of, Director, VP, or CMO, or the most senior marketer at a small company. Senior managers and leads don't count.
 
-I wrote that down instead, in about one sentence, and ran it again on the exact same 80 unseen people. Accuracy jumped to 92% to 98%, up from 69% to 82% with my original wording.
+I wrote that down instead, in about one sentence, and ran it again on the exact same 80 unseen people. Accuracy jumped to 92% to 98%, up from 57% to 82% with my original wording.
 
-![Three-stage progression chart of the Leads marketing question on 80 unseen people: original vague wording scored 69% to 82%, first rewrite scored 77% to 84% on unseen people despite hitting 92% on the tuned set, and the final rewrite excluding senior managers and leads reached 92% to 98%.](/blog/decision-model-evals-with-jev/img/leader-question-three-versions.png)
+![Three-stage progression chart of the Leads marketing question on 80 unseen people: original vague wording scored 57% to 82%, first rewrite scored 76% to 84% on unseen people despite hitting 89% to 92% on the tuned set, and the final rewrite excluding senior managers and leads reached 92% to 98%.](/blog/decision-model-evals-with-jev/img/leader-question-three-versions.png)
 
 It took three versions of the question to earn that score. (The summary table above reflects that final third wording on my first test set.)
 
@@ -431,7 +431,7 @@ The short version is that 1.16 is the same model for my purposes, at half the pr
 
 One more check. The "leads marketing" question is the one that took three tries, and on the 80 unseen people Jev 1.16 went from 57% with the original wording to 76% after the first rewrite and 92% with the final one. Jev 1.14 scored 96% on that last step. That's a gap of two people out of 51 with a label, so I wouldn't read much into it.
 
-I left the story above as it was, since Jev 1.14 is the model I actually ran that week. The charts now show both versions, except three that describe the original week: the three wordings of the "leads marketing" question, the changes in my live CRM, and what the week cost.
+I left the story above as it was, since Jev 1.14 is the model I actually ran that week. The charts now show both versions, except two that describe the original week: the changes in my live CRM, and what the week cost. The ranges for the "leads marketing" question now cover all four models, which is why its low end dropped from 69% to 57%.
 
 ## So which one am I keeping?
 
@@ -456,7 +456,7 @@ After running 29,460 requests across four models and rewriting almost every ques
 3. **Write the rule down before you label.** If you can't explain your rule in two sentences, the model can't follow it either. Spelling out which marketing titles count and which don't moved Jev from 81% to 98%.
 4. **Read the errors, one by one.** A single accuracy score won't tell you a question is vague or overlaps with another filter. Twenty misses that all look the same will.
 5. **Assume your own answer key has mistakes.** Mine had 11 across my first 885 rows (plus four more on VC titles). Run more than one model and audit every row where they all confidently disagree with you.
-6. **Re-test on unseen people and trim the fields you send.** My first rewrite of the marketing leader question hit 92% on the set I tuned it on, then dropped to 77% to 84% on 80 unseen contacts. And sending career history added nothing, while the full profile cost about 50% more than just name, title, and employer.
+6. **Re-test on unseen people and trim the fields you send.** My first rewrite of the marketing leader question hit 89% to 92% on the set I tuned it on, then dropped to 76% to 84% on 80 unseen contacts. And sending career history added nothing, while the full profile cost about 50% more than just name, title, and employer.
 
 ## Wrapping up
 
