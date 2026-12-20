@@ -1,6 +1,7 @@
 ---
 const storageKey = "gc-ai-survey-results-banner";
 const href = "/blog/how-ai-pilled-marketers-use-ai/";
+const title = "How AI is splitting marketing into builders and tastemakers";
 if (Astro.url.pathname.replace(/\/?$/, "/") === href) return null;
 ---
 
@@ -14,8 +15,11 @@ if (Astro.url.pathname.replace(/\/?$/, "/") === href) return null;
   }
 </script>
 <div class="survey-banner" data-survey-banner={storageKey} role="region" aria-label="Survey announcement">
-  <a class="survey-banner-link" href={href}>
-    <span class="survey-banner-copy">How AI is splitting marketing into builders and tastemakers</span>
+  <a class="survey-banner-link" href={href} aria-label={title}>
+    <span class="survey-banner-copy">
+      <span class="survey-banner-copy--wide">{title}</span>
+      <span class="survey-banner-copy--narrow">New study: how AI is splitting marketing <span aria-hidden="true">→</span></span>
+    </span>
     <span class="survey-banner-cta">Read the study</span>
   </a>
   <button class="survey-banner-dismiss" type="button" data-survey-dismiss aria-label="Dismiss announcement">
@@ -75,6 +79,9 @@ if (Astro.url.pathname.replace(/\/?$/, "/") === href) return null;
     min-width: 0;
     text-wrap: balance;
   }
+  .survey-banner-copy--narrow {
+    display: none;
+  }
   .survey-banner-cta {
     display: inline-flex;
     align-items: center;
@@ -122,8 +129,13 @@ if (Astro.url.pathname.replace(/\/?$/, "/") === href) return null;
       line-height: 1.35;
       text-align: left;
     }
-    .survey-banner-cta {
+    .survey-banner-cta,
+    .survey-banner-copy--wide {
       display: none;
+    }
+    /* One line on phones: the full headline wrapped into two short halves. */
+    .survey-banner-copy--narrow {
+      display: inline;
     }
   }
 </style>
