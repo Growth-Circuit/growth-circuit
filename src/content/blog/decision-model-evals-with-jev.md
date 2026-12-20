@@ -81,6 +81,8 @@ I started by comparing Jev 1.14, Gemini Decision 2, and GPT-6 Luna Decisions (GP
 
 As the week went on, those first results sparked follow-up tests: rewriting my questions, checking the rewrites on fresh contacts I hadn't looked at yet (the unseen set), testing a multiple-choice employer question, adding a free decision model from Perplexity, the AI search company (Decider V1.3) and plain text-matching rules, and testing which profile fields actually mattered. By the end of the week, I had hand-labeled 330 people across four test sets (1,061 yes/no labels plus 100 multiple-choice employer labels) and run 29,460 requests (a request is one call to a model) on OpenRouter for $2.73 total, with zero failed requests.
 
+**Update, December 20:** TypeSafe released Jev 1.16 after I wrote this, so I ran it through every test in this post. Its numbers are in the tables below, marked with a footnote[^1], and there's a short summary in [Jev 1.16: the same tests, rerun](#jev-116-the-same-tests-rerun). The charts still show Jev 1.14.
+
 I started with the simplest question in my CRM.
 
 ## Round one: Jev lost
@@ -94,6 +96,7 @@ On the random set of 100 people, here's how often each model matched my answer k
 | Gemini Decision 2 | 91% |
 | GPT-6 Luna | 85% |
 | Jev 1.14 | 81% |
+| Jev 1.16[^1] | 79% |
 
 On the hard set it was even worse. Jev hit 75% against 92% for Gemini.
 
@@ -152,6 +155,7 @@ Same people. Same labels. Same models.
 | Model | Vague question | Clear question |
 |---|---|---|
 | Jev 1.14 | 81% | 98% |
+| Jev 1.16[^1] | 79% | 99% |
 | GPT-6 Luna | 85% | 97% |
 | Gemini Decision 2 | 91% | 95% |
 
@@ -161,11 +165,11 @@ Then I ran the same rewrite exercise on three more questions in my CRM:
 
 ![Dumbbell chart of accuracy before and after rewriting three more questions, by model: Leads marketing rose from 75% to 97% on Jev 1.14, 81% to 96% on GPT-6 Luna, and 88% to 95% on Gemini Decision 2; Company is an AI company rose from 84% to 97% on Jev, 85% to 97% on GPT-6 Luna, and stayed at 94% on Gemini; Works as an investor rose from 98% to 100% on all three](/blog/decision-model-evals-with-jev/img/three-more-questions.png)
 
-| Question | Jev | GPT-6 Luna | Gemini |
-|---|---|---|---|
-| Leads marketing | 75% → 97% | 81% → 96% | 88% → 95% |
-| Company is an AI company | 84% → 97% | 85% → 97% | 94% → 94% |
-| Works as an investor | 98% → 100% | 98% → 100% | 98% → 100% |
+| Question | Jev 1.14 | GPT-6 Luna | Gemini | Jev 1.16[^1] |
+|---|---|---|---|---|
+| Leads marketing | 75% → 97% | 81% → 96% | 88% → 95% | 68% → 98% |
+| Company is an AI company | 84% → 97% | 85% → 97% | 94% → 94% | 87% → 97% |
+| Works as an investor | 98% → 100% | 98% → 100% | 98% → 100% | 98% → 100% |
 
 Same pattern every time. Vague question, big gap between models. Clear question, basically a tie.
 
@@ -234,6 +238,7 @@ I hand-labeled 100 people across those seven categories. All three models scored
 | Jev 1.14 | 67% |
 | Gemini Decision 2 | 66% |
 | GPT-6 Luna | 65% |
+| Jev 1.16[^1] | 65% |
 
 Not great. Then I read the misses, and I felt a little silly.
 
@@ -295,6 +300,7 @@ Here is every yes/no question I labeled, combined into one scorecard of 1,061 la
 | Rules, no model | 93.3% | $0 |
 | Perplexity (free) | 95.7% | $0 |
 | Jev 1.14 | 95.8% | $0.06 |
+| Jev 1.16[^1] | 96.3% | $0.03 |
 | Gemini Decision 2 | 94.8% | $0.12 |
 | GPT-6 Luna | 96.0% | $0.19 |
 
@@ -309,6 +315,7 @@ In my own runs, Perplexity's typical (median) response time was 254 milliseconds
 | Model | Median | Slowest 10% | Slowest 1% |
 |---|---|---|---|
 | Jev 1.14 | 74 to 77 ms | 175 to 208 ms | 310 to 340 ms |
+| Jev 1.16[^1] (December 18 reading) | 131 ms | 200 ms | 336 ms |
 | GPT-6 Luna | 247 ms | 451 ms | 1.1 s |
 | Gemini Decision 2 | 142 to 327 ms | 0.7 to 1.0 s | 1.9 to 2.5 s |
 | Perplexity Decider V1.3 (free) | 601 ms | 2.7 s | 20.8 s |
@@ -337,13 +344,13 @@ So I ran what's called an ablation test, where you change one input at a time to
 
 ![Line chart of pooled accuracy on 1,003 yes/no labels as profile data is added in five steps: Jev 1.14 goes from 95.7% to 96.8% with a dip to 94.9% when career history is added, GPT-6 Luna from 94.9% to 96.8%, Perplexity free from 95.5% to 96.5%, and Gemini Decision 2 from 95.0% to 95.6%](/blog/decision-model-evals-with-jev/img/profile-data-ablation.png)
 
-| What the model sees | Jev | GPT-6 | Gemini | Perplexity |
-|---|---|---|---|---|
-| Name, title, employer | 95.7% | 94.9% | 95.0% | 95.5% |
-| + headline and bio | 95.9% | 95.0% | 95.7% | 96.5% |
-| + career history | 94.9% | 94.8% | 95.8% | 96.7% |
-| + company facts | 96.4% | 96.0% | 95.5% | 96.7% |
-| Everything | 96.8% | 96.8% | 95.6% | 96.5% |
+| What the model sees | Jev 1.14 | GPT-6 | Gemini | Perplexity | Jev 1.16[^1] |
+|---|---|---|---|---|---|
+| Name, title, employer | 95.7% | 94.9% | 95.0% | 95.5% | 96.4% |
+| + headline and bio | 95.9% | 95.0% | 95.7% | 96.5% | 96.6% |
+| + career history | 94.9% | 94.8% | 95.8% | 96.7% | 96.8% |
+| + company facts | 96.4% | 96.0% | 95.5% | 96.7% | 96.8% |
+| Everything | 96.8% | 96.8% | 95.6% | 96.5% | 97.3% |
 
 One point. The entire enriched profile is worth about one percentage point over a name, title, and company.
 
@@ -375,6 +382,7 @@ Asking all seven questions in a single request per person across all 13,146 cont
 | Rules only, no model | $0 | $0 | Instant |
 | Perplexity (free) | $0 | $0 | 254 ms |
 | Jev 1.14 | $0.056 | **$0.74** | 181 ms |
+| Jev 1.16[^1] | $0.028 | $0.37 | 172 ms |
 | Gemini Decision 2 | $0.123 | $1.62 | 279 ms |
 | GPT-6 Luna | $0.195 | $2.57 | 314 ms |
 
@@ -407,6 +415,23 @@ Two behavioral quirks I also noticed across the runs:
 - **Confidence.** GPT-6 almost never says "unsure." That sounds good until you check its math: when GPT-6 said it was 80%+ sure on the vague question, it was right 82% of the time. Jev hedges more often, and once the question was clear, its stated confidence lined up with reality about as well as anyone's.
 
 With accuracy, cost, speed, and quirks all on the table, it was time to make a call.
+
+## Jev 1.16: the same tests, rerun
+
+TypeSafe released Jev 1.16 on December 16, after I'd finished everything above. I ran it through every test in this post, finishing on December 20: the original wordings, all five rewrites, the multiple-choice question, and the profile data test. In total that was 8,240 requests for $0.20, with zero failures.
+
+The short version is that 1.16 is the same model for my purposes, at half the price.
+
+- **Half the cost.** $0.028 per 1,000 people against $0.056 for Jev 1.14. Scoring my whole list drops from $0.74 to $0.37.
+- **Same accuracy on clear questions.** 99% on the rewritten marketer question (1.14 got 98%), and 96.3% across all 1,061 yes/no labels (1.14 got 95.8%). Half a point on a test this size is noise.
+- **A little worse on vague questions.** 79% on the original marketer question (1.14 got 81%), and 68% on the original "leads marketing" question (1.14 got 75%). So the lesson of this post holds even more for the newer version: write the rule down.
+- **No dip from career history.** Jev 1.14 lost a point when I added career history to the profile. Jev 1.16 didn't. It went from 96.4% with only a name, title and employer to 97.3% with everything.
+- **Same speed.** A median of 172 ms across my full list, against 181 ms for 1.14.
+- **Same flip rate.** It changed its answer between identical passes on 0% to 2.5% of people, about the same as 1.14.
+
+One more check. The "leads marketing" question is the one that took three tries, and on the 80 unseen people Jev 1.16 went from 57% with the original wording to 76% after the first rewrite and 92% with the final one. Jev 1.14 scored 96% on that last step. That's a gap of two people out of 51 with a label, so I wouldn't read much into it.
+
+I left the charts and the story above as they were, since Jev 1.14 is the model I actually ran that week.
 
 ## So which one am I keeping?
 
@@ -472,3 +497,5 @@ Use plain rules whenever an existing data column already answers the question cl
 ### How well did Perplexity's free decision model perform compared with paid models?
 
 Across 1,061 pooled yes/no labels (every hand-graded answer from every question, counted together), Perplexity's free decision model on OpenRouter (Decider V1.3) scored 95.7% at $0 cost, virtually tying Jev 1.14 (95.8% at $0.056 per 1,000 people) and GPT-6 Luna (96.0% at $0.195 per 1,000) while edging out Gemini Decision 2 (94.8% at $0.123 per 1,000). Simple keyword rules with no model scored 93.3%, compared with a 79.0% baseline for always guessing the most common answer.
+
+[^1]: Added December 20. Jev 1.16 came out on December 16, after the original tests. I reran every test in this post on it with the same people, the same answer key and the same wording. Each chart still shows Jev 1.14.
