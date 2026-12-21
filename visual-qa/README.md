@@ -18,7 +18,7 @@ Run from the repository root with Node 22. Run `npm ci --prefix visual-qa --igno
 
 ## AI design critique
 
-The critique job runs after the PR preview. It does not need account credentials. Each view is measured in Chromium for heading wraps, control overflow, solid-color text contrast and changed H1s. Existing identical observations are suppressed. The model sees only the current crop, so compare the production image before treating a finding as a regression.
+Cloud critique is opt-in. Include `[design-review]` in the title before opening a PR or pushing another commit to run it after the preview. Editing a title alone does not trigger a run. Standard PRs use the browser measurements only. It does not need account credentials. Each view is measured in Chromium for heading wraps, control overflow, solid-color text contrast and changed H1s. Existing identical observations are suppressed. The model sees only the current crop, so compare the production image before treating a finding as a regression.
 
 The runner ranks views by new measurements and pixel change, then selects up to one phone and one wider crop. Unchanged views can skip inference. Changes to visual-qa force a sample review. Ollama runs Gemma 3 4B on the disposable runner, with no external inference API. The model has no tools. It can miss defects and suggest unnecessary changes. Findings never edit code. Infrastructure failures are visible as failed jobs.
 

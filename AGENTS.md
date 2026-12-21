@@ -23,3 +23,15 @@ All rules below are enforced automatically in CI via `tests/unit/perf-guardrails
   - Cache DOM measurements in `measure()` in `src/scripts/homepage-scene.js`; never call `getBoundingClientRect()` inside `drawBg()` or interleave DOM reads/writes in `readScroll()`.
   - Position hover popovers lazily on interaction (`MemberPreview.astro`), never across all elements on page load/resize.
 - **CSS budget:** Keep `src/styles/global.css` under `90 KB` (prefer scoped component styles or `site-theme.css` over adding to `global.css`).
+
+## Visual review for website changes
+
+Use these preferences when proposing, building and reviewing visible changes. Keep each site's own visual language. Do not expand a targeted fix into a redesign.
+
+- Cut redundant eyebrow labels, decorative icons, duplicated stats and unnecessary form fields. Retain useful blurbs, data qualifications and context a new reader needs.
+- Preserve approved headlines and body copy during layout work. Scope a CTA change to that CTA. Do not silently replace an existing headline to make it fit.
+- Check mobile alignment, table columns, button padding and container edges. Avoid one or two stranded words in a heading on both desktop and mobile. Try balanced wrapping or a width adjustment first. Preserve deliberate phrases.
+- Reuse existing type, color, link hover treatments, navigation and buttons. Make sure text is legible, particularly over photos. Give Submit and other action labels room.
+- Keep images sharp and proportional. Avoid oversized covers, distracting crops and overlays across faces or text.
+- Before handing off a visual change, inspect the affected page using an available browser at 375 and 1440 pixels. Also check 390 and 768 for responsive changes. Use the existing preview where possible. Verify the requested change and adjacent elements, fix clear regressions, then recheck. Report any unverified views.
+- Normal PRs skip cloud AI. For a requested second opinion, include `[design-review]` in the PR title when opening it or before pushing the next commit. Inspect the Actions summary and crops before accepting any suggestion.

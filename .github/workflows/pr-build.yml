@@ -126,6 +126,7 @@ jobs:
         run: npx supabase stop --no-backup
 
   critique:
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[design-review]')
     name: AI design critique
     needs: build
     runs-on: ubuntu-latest
