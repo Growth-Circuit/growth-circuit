@@ -1,0 +1,4 @@
+interface:
+  display_name: "Nick Design"
+  short_description: "Apply Nick’s design preferences and review screenshots"
+  default_prompt: "Use $nick-design to review the current layout on phone and desktop and fix confirmed issues."
