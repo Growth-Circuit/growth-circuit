@@ -15,3 +15,9 @@ HTTP failures, unexpected page redirects, missing titles or content, horizontal 
 ## Local reproduction
 
 Run from the repository root with Node 22. Run `npm ci --prefix visual-qa --ignore-scripts`, then `visual-qa/node_modules/.bin/playwright install chromium`. Start the preview command from the workflow using the port in site.json. Run `node visual-qa/run.mjs` and open visual-report/index.html. Use a fresh output directory per run. To check an already deployed commit run `RELEASE_SHA=$(git rev-parse HEAD) node visual-qa/run.mjs --live`. Use only a trusted release checkout. Live checks never submit forms or modify production.
+
+## AI design critique
+
+Use the vision model in the current coding session. AGENTS.md contains the instructions, also imported by CLAUDE.md. Inspect the affected page while building, before pushing. No hosted inference step, model downloads or API keys are needed.
+
+For a fuller review, open visual-report/REVIEW.md locally or in the extracted preview artifact. It links the measured changes to matching screenshots. Ask the harness to inspect the current, production and diff images and fix only confirmed regressions. Text measurements are limited to headings, button overflow and simple solid foreground and background colors. The browser suppresses identical observations already present in production. Keep private conversation history out of the project.
