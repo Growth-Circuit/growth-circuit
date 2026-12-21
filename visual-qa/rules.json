@@ -1,0 +1,8 @@
+{
+  "simplify": "Flag repeated labels, redundant eyebrow text, decorative icons that imply an action, and copy that repeats the headline. Keep useful explanations, source caveats and the featured article blurb.",
+  "alignment": "Compare left edges, button baselines, column spacing and table alignment. Flag cramped mobile controls, text touching an edge and accidental overlaps.",
+  "wrap": "Check for one or two stranded words at the end of a heading. Prefer adjusting width or balanced wrapping over changing the wording. Ignore deliberate balanced lines.",
+  "action": "Check for faint button text, cramped submit labels, unclear links and low contrast. Prefer the site's existing button style.",
+  "imagery": "Flag blurry, stretched, obstructed or oversized imagery that crowds out content. Preserve the intended subject and aspect ratio.",
+  "preserve": "Preserve approved headlines, useful blurbs, brand colors and recognizable interactions. Confirm a surprising deletion or change before suggesting a rewrite."
+}

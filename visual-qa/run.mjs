@@ -1,3 +1,4 @@
+import { measure, changes } from "./preferences.mjs";
 import { chromium } from "playwright";
 import { PNG } from "pngjs";
 import pixelmatch from "pixelmatch";
@@ -128,6 +129,7 @@ async function capture(host, path, width, height, file) {
       ]),
     );
     await page.waitForTimeout(350);
+    const design = await page.evaluate(measure);
     const data = await page.evaluate(() => {
       const errors = [],
         notes = [],
@@ -183,7 +185,7 @@ async function capture(host, path, width, height, file) {
       animations: "disabled",
       timeout: 15000,
     });
-    return { file, errors: [...errors], notes: [...notes].slice(0, 6) };
+    return { file, design, errors: [...errors], notes: [...notes].slice(0, 6) };
   } catch (e) {
     return { errors: [e.message.slice(0, 220)], notes: [] };
   } finally {
@@ -221,6 +223,7 @@ async function check({ path, width, height, id }) {
   const after = await capture(origin, path, width, height, id + "-current.png");
   row.errors = after.errors;
   row.notes = after.notes;
+  let previous;
   if (!live && after.file) {
     const before = await capture(
       site.origin,
@@ -230,6 +233,7 @@ async function check({ path, width, height, id }) {
       id + "-production.png",
     );
     if (before.file) {
+      previous = before.design;
       row.images.push(before.file, after.file);
       const diff = id + "-diff.png";
       row.delta = compare(before.file, after.file, diff);
@@ -237,6 +241,10 @@ async function check({ path, width, height, id }) {
     } else row.notes.push("No baseline: " + before.errors.join(", "));
   }
   if (!row.images.length && after.file) row.images.push(after.file);
+  if (!live && after.design) {
+    row.design = changes(after.design, previous);
+    row.notes.push(...row.design.map((f) => f.detail + " (" + f.element + ")"));
+  }
   console.log(path, width, row.errors, row.delta || "");
   rows.push(row);
 }
