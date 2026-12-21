@@ -79,3 +79,32 @@ jobs:
             --retry-all-errors \
             "https://growthcircuit.club/people?deploy=${GITHUB_SHA}" \
             > /dev/null
+
+  verify-release:
+    needs: deploy
+    name: Verify live release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci --prefix visual-qa --ignore-scripts
+      - run: visual-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Wait for this commit and inspect production
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: node visual-qa/run.mjs --live
+      - name: Save screenshots and visual report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-production-${{ github.run_attempt }}
+          path: visual-report/
+          retention-days: 14
+          if-no-files-found: warn

@@ -1,0 +1,12 @@
+{
+  "origin": "https://growthcircuit.club",
+  "port": 4331,
+  "routes": [
+    "/",
+    "/blog/",
+    "/blog/how-ai-pilled-marketers-use-ai/",
+    "/about/",
+    "/people/"
+  ],
+  "articles": "src/content/blog/"
+}
