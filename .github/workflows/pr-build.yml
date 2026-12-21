@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -61,6 +63,24 @@ jobs:
 
       - name: Run browser tests
         run: npm run test:e2e
+
+      - run: npm ci --prefix visual-qa --ignore-scripts
+      - name: Compare preview with production
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4331 > "$RUNNER_TEMP/preview.log" 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          curl -fsS --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:4331/ -o /dev/null || { cat "$RUNNER_TEMP/preview.log"; exit 1; }
+          node visual-qa/run.mjs
+      - name: Save screenshots and visual report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-preview-${{ github.run_attempt }}
+          path: visual-report/
+          retention-days: 14
+          if-no-files-found: warn
 
   database:
     name: Database policy tests
