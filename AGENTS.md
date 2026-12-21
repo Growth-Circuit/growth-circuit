@@ -26,27 +26,30 @@ All rules below are enforced automatically in CI via `tests/unit/perf-guardrails
 
 ## Copy and design rules
 
-These are the notes Nick gives most often. Check your work against them before you show it or ship it.
+These are the notes Nick gives most often. Check your work against them before you show it or ship it. The "Visual review" section and `visual-qa/` cover how to verify; this section covers what Nick wants.
 
 **Copy**
-1. Cut copy. If a line explains what the reader can already see, delete it: kickers over photos, subtext under buttons, explainer sentences, grey footnotes on charts.
-2. Headings sound like a person talking. "Where I've spoken", "Top 3 posts". Not "Heard and quoted" or "Three pages that cover most of it".
-3. Titles lead with the takeaway and make sense out of context. This covers chart titles, FAQ questions and headlines.
-4. No AI-sounding writing. No em dashes. No "it's not X, it's Y" constructions, no "here's the part that", no punchy two-part slogans. Write in Nick's voice: short, direct, specific, a number next to every claim.
-5. Use the same words for the same thing all the way through a page or post.
+1. Cut what is redundant: eyebrow labels, kickers over photos, decorative icons, duplicated stats, the same label repeated on every card, extra form fields, subtext that restates the button.
+2. Keep what helps a reader understand, choose or act: useful blurbs, sample sizes where cohorts differ, context a new reader needs. Ask what a line contributes before deleting it.
+3. Protect approved wording. Layout work does not rewrite a headline or body copy. If text does not fit, fix the container, not the words. A CTA change touches that CTA only.
+4. Headings sound like a person talking. "Where I've spoken", "Top 3 posts". Not "Heard and quoted" or "Three pages that cover most of it".
+5. Titles lead with the takeaway and make sense out of context. This covers chart titles, FAQ questions and headlines.
+6. No AI-sounding writing. No em dashes. No "it's not X, it's Y" constructions, no "here's the part that", no punchy two-part slogans. Write in Nick's voice: short, direct, specific, a number next to every claim.
+7. Use the same words for the same thing all the way through a page or post.
 
 **Design**
-6. It must not look like a generic AI website. Stay inside the existing Growth Circuit colors and type. No stock gradients or decoration that is not already in the design.
-7. Photos go big, bigger than feels safe. Lead with the image and let it carry the page.
-8. Check phones first, at 390px wide. Look for text cut off, text over faces, banners cut in half, and buttons pushed below the first screen.
-9. One treatment everywhere. When a hero, color or component changes on one page, apply it to every sibling page in the same change.
-10. Do not mix dark and light sections on one page. Do not invert photos. Do not restyle embeds you do not control.
-11. Too minimal reads as unfinished. Empty states, cards and panels need real content and hierarchy, not a lone icon.
-12. A chart must show its point at a glance. If the gap between bars is small, pick a different chart or a different comparison.
-13. Fewer clicks, wider panels, sensible default sort.
-14. Give buttons and tight groups a little more padding than the first pass.
+8. It must not look like a generic AI website. Stay inside the existing Growth Circuit colors and type. No stock gradients or decoration that is not already in the design.
+9. Reuse what exists: type, colors, link hovers, navigation, buttons. A targeted fix stays a targeted fix, never a redesign.
+10. Keep covers and heroes modest so they never bury the article, especially on phones. Always sharp and proportional. No crops or overlays across faces or text.
+11. Text must be easy to read, especially over photos. No pale buttons or dim grey labels. Give Submit and other action labels room and a little more padding than the first pass.
+12. Check phones first. Look for text cut off, banners cut in half, buttons pushed below the first screen, misaligned tables, and a heading that ends on one or two stranded words (try balanced wrapping or a width change; keep deliberate phrases like "AI search" together).
+13. One treatment everywhere. When a hero, color or component changes on one page, apply it to every sibling page in the same change.
+14. Do not mix dark and light sections on one page. Do not invert photos. Do not restyle embeds you do not control.
+15. Too minimal reads as unfinished. Empty states, cards and panels need real content and hierarchy, not a lone icon.
+16. A chart must show its point at a glance. If the gap between bars is small, pick a different chart or a different comparison.
+17. Fewer clicks, wider panels, sensible default sort.
 
 **Process**
-15. For a new design or a redesign, show 3 options and expect Nick to pick one and borrow from another. For small fixes, just do it.
-16. Ship without asking. Only stop for things that cost money or cannot be undone.
-17. Look at the real page before calling it done: desktop and phone, and the live site after deploy where it is reachable.
+18. For a new design or a redesign, show 3 options and expect Nick to pick one and borrow from another. For small fixes, just do it.
+19. Ship without asking. Only stop for things that cost money or cannot be undone.
+20. Look at the rendered page before calling it done: 375 and 1440 pixels wide, plus 390 and 768 for responsive changes, and the live site after deploy where it is reachable. Say which views you did not check.
