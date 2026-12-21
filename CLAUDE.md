@@ -1,3 +1,5 @@
-@AGENTS.md
+# CLAUDE.md
 
-Follow the project guidance above for visual review.
+The rules for this repo live in AGENTS.md. Read them before any change.
+
+@AGENTS.md
