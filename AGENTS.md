@@ -23,3 +23,30 @@ All rules below are enforced automatically in CI via `tests/unit/perf-guardrails
   - Cache DOM measurements in `measure()` in `src/scripts/homepage-scene.js`; never call `getBoundingClientRect()` inside `drawBg()` or interleave DOM reads/writes in `readScroll()`.
   - Position hover popovers lazily on interaction (`MemberPreview.astro`), never across all elements on page load/resize.
 - **CSS budget:** Keep `src/styles/global.css` under `90 KB` (prefer scoped component styles or `site-theme.css` over adding to `global.css`).
+
+## Copy and design rules
+
+These are the notes Nick gives most often. Check your work against them before you show it or ship it.
+
+**Copy**
+1. Cut copy. If a line explains what the reader can already see, delete it: kickers over photos, subtext under buttons, explainer sentences, grey footnotes on charts.
+2. Headings sound like a person talking. "Where I've spoken", "Top 3 posts". Not "Heard and quoted" or "Three pages that cover most of it".
+3. Titles lead with the takeaway and make sense out of context. This covers chart titles, FAQ questions and headlines.
+4. No AI-sounding writing. No em dashes. No "it's not X, it's Y" constructions, no "here's the part that", no punchy two-part slogans. Write in Nick's voice: short, direct, specific, a number next to every claim.
+5. Use the same words for the same thing all the way through a page or post.
+
+**Design**
+6. It must not look like a generic AI website. Stay inside the existing Growth Circuit colors and type. No stock gradients or decoration that is not already in the design.
+7. Photos go big, bigger than feels safe. Lead with the image and let it carry the page.
+8. Check phones first, at 390px wide. Look for text cut off, text over faces, banners cut in half, and buttons pushed below the first screen.
+9. One treatment everywhere. When a hero, color or component changes on one page, apply it to every sibling page in the same change.
+10. Do not mix dark and light sections on one page. Do not invert photos. Do not restyle embeds you do not control.
+11. Too minimal reads as unfinished. Empty states, cards and panels need real content and hierarchy, not a lone icon.
+12. A chart must show its point at a glance. If the gap between bars is small, pick a different chart or a different comparison.
+13. Fewer clicks, wider panels, sensible default sort.
+14. Give buttons and tight groups a little more padding than the first pass.
+
+**Process**
+15. For a new design or a redesign, show 3 options and expect Nick to pick one and borrow from another. For small fixes, just do it.
+16. Ship without asking. Only stop for things that cost money or cannot be undone.
+17. Look at the real page before calling it done: desktop and phone, and the live site after deploy where it is reachable.
