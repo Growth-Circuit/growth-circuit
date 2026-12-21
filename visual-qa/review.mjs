@@ -41,7 +41,7 @@ if (selected.length && !process.env.DRY_RUN) {
       "design-model",
       "-p",
       "127.0.0.1:11434:11434",
-      "ollama/ollama@sha256:3d8a05e3432d50ea57594fabe971e46cc8fe963a0f9f8c40400bd56cd5388e47",
+      "ollama/ollama@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d",
     ],
     { stdio: "inherit" },
   );
@@ -67,7 +67,11 @@ if (selected.length && !process.env.DRY_RUN) {
           "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
     )
   )
-    throw Error("Unexpected vision model digest");
+    throw Error(
+      "Unexpected vision model digest: " +
+        tags.models.map((m) => m.digest).join(",") +
+        "",
+    );
 }
 const schema = {
   type: "object",
@@ -142,8 +146,38 @@ const lines = [
     selected.length +
     " crops selected.",
 ];
-for (const x of [...report.measurements.slice(0, 10), ...report.reviews]) {
-  lines.push("    " + JSON.stringify(x).replace(/[<>]/g, "").slice(0, 700));
+// Keep model and page strings in indented, single-line text.
+const show = (value) =>
+  String(value).replace(/[<>]/g, "").replace(/\s+/g, " ").slice(0, 300);
+for (const x of report.measurements.slice(0, 10)) {
+  lines.push(
+    "    " +
+      show(x.path) +
+      " " +
+      x.width +
+      "px • " +
+      show(x.element) +
+      " • " +
+      show(x.detail),
+  );
+}
+for (const x of report.reviews) {
+  lines.push(
+    "",
+    "    " +
+      show(x.path) +
+      " • " +
+      x.width +
+      "px • crop starts at " +
+      x.y +
+      "px",
+  );
+  if (!x.findings.length) lines.push("    No issue identified in this crop.");
+  for (const f of x.findings)
+    lines.push(
+      "    " + show(f.rule) + " • " + show(f.evidence),
+      "    Suggestion: " + show(f.fix),
+    );
 }
 if (process.env.GITHUB_STEP_SUMMARY)
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");

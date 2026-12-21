@@ -15,3 +15,11 @@ HTTP failures, unexpected page redirects, missing titles or content, horizontal 
 ## Local reproduction
 
 Run from the repository root with Node 22. Run `npm ci --prefix visual-qa --ignore-scripts`, then `visual-qa/node_modules/.bin/playwright install chromium`. Start the preview command from the workflow using the port in site.json. Run `node visual-qa/run.mjs` and open visual-report/index.html. Use a fresh output directory per run. To check an already deployed commit run `RELEASE_SHA=$(git rev-parse HEAD) node visual-qa/run.mjs --live`. Use only a trusted release checkout. Live checks never submit forms or modify production.
+
+## AI design critique
+
+The critique job runs after the PR preview. It does not need account credentials. Each view is measured in Chromium for heading wraps, control overflow, solid-color text contrast and changed H1s. Existing identical observations are suppressed. The model sees only the current crop, so compare the production image before treating a finding as a regression.
+
+The runner ranks views by new measurements and pixel change, then selects up to one phone and one wider crop. Unchanged views can skip inference. Changes to visual-qa force a sample review. Ollama runs Gemma 3 4B on the disposable runner, with no external inference API. The model has no tools. It can miss defects and suggest unnecessary changes. Findings never edit code. Infrastructure failures are visible as failed jobs.
+
+Review the Actions summary and design-review artifact, including review.json and the matching PNGs. Update rules.json for preferences and preferences.mjs for geometry. Keep private chat transcripts out of this repo. To test selection without downloading the model, run `AUDIT=true DRY_RUN=1 node visual-qa/review.mjs` from the root after generating a preview report. The dry run does not evaluate screenshots.
