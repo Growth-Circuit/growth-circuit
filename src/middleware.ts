@@ -1,3 +1,4 @@
+import { contentSecurityPolicy } from "@/lib/content-security-policy";
 import { defineMiddleware } from "astro:middleware";
 import {
   COMMUNITY_CSRF_COOKIE,
@@ -69,18 +70,7 @@ function isPrivateCommunityRequest(url: URL) {
 }
 
 function applySecurityHeaders(response: Response, requestUrl: URL, noStore: boolean) {
-  response.headers.set("Content-Security-Policy", [
-    "default-src 'self'",
-    "base-uri 'self'",
-    "frame-ancestors 'none'",
-    `frame-src 'self'${requestUrl.pathname === "/" ? " https://luma.com" : ""}`,
-    "form-action 'self'",
-    "object-src 'none'",
-    "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https:",
-    `connect-src 'self' ${requestUrl.origin} https://*.supabase.co https://cloudflareinsights.com`,
-  ].join("; "));
+  response.headers.set("Content-Security-Policy", contentSecurityPolicy(requestUrl));
   response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   response.headers.set("Referrer-Policy", noStore ? "no-referrer" : "strict-origin-when-cross-origin");

@@ -116,7 +116,10 @@ test('events signup pairs the fields on desktop and stacks them on a phone', asy
 
 test('Luma embeds are allowed where the calendar renders', async ({ request }) => {
   const home = await request.get('/');
-  expect(home.headers()['content-security-policy']).toContain('frame-src \'self\' https://luma.com');
+  const policies = home.headersArray().filter(({ name }) => name.toLowerCase() === "content-security-policy");
+  expect(policies).toHaveLength(1);
+  expect(policies[0].value.split(",")).toHaveLength(1);
+  expect(policies[0].value.split(";").map(rule => rule.trim())).toContain("frame-src 'self' https://luma.com");
   const events = await request.get('/events');
   expect(events.headers()['content-security-policy']).toContain("frame-src 'self'");
   expect(events.headers()['content-security-policy']).not.toContain('https://luma.com');
