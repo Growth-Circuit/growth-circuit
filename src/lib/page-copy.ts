@@ -8,6 +8,12 @@ export const EVENTS_DESCRIPTION =
   "Find upcoming Growth Circuit events and RSVP on Luma.";
 export const NEWSLETTER_DESCRIPTION =
   "A public archive of Growth Circuit’s weekly NYC events newsletter and Lucy Hoyle’s jobs newsletter.";
+export const THIS_WEEK_DESCRIPTION =
+  "Curated NYC and virtual events for marketing engineers, growth operators, and AI builders from the latest Growth Circuit issue.";
+export const SHOW_AND_TELL_DESCRIPTION =
+  "A casual remote Friday call where marketing engineers take 5 minutes to demo what they built with AI. No slide deck and no sales pitches.";
+export const JOBS_DESCRIPTION =
+  "Curated Marketing Engineer, GTM Engineer, Content Engineer, and Growth Engineer roles with listed salary ranges from Growth Circuit.";
 export const PEOPLE_DESCRIPTION = "Meet Growth Circuit members and explore the projects they build.";
 export const CONTRIBUTE_DESCRIPTION =
   "Share your work on Growth Circuit with a GitHub pull request and your favorite coding agent.";

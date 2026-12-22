@@ -88,6 +88,9 @@ export interface OgSources {
     homeDescription: string;
     eventsDescription: string;
     newsletterDescription: string;
+    thisWeekDescription?: string;
+    showAndTellDescription?: string;
+    jobsDescription?: string;
     blogDescription: string;
     peopleDescription: string;
     contributeDescription: string;
@@ -134,7 +137,7 @@ export function initialsFor(name: string) {
 
 export function buildOgCards(sources: OgSources): OgCard[] {
   const { copy } = sources;
-  const cards: Array<Omit<OgCard, "cta">> = [
+  const cards: Array<Omit<OgCard, "cta"> & { cta?: string }> = [
     {
       path: "/",
       pageType: "home",
@@ -152,6 +155,41 @@ export function buildOgCards(sources: OgSources): OgCard[] {
       title: "Upcoming Growth Circuit events",
       description: copy.eventsDescription,
       visual: { kind: "rings" },
+    },
+    {
+      path: "/this-week",
+      pageType: "events",
+      label: "This week",
+      eyebrow: "NYC marketing events",
+      title: "This week in NYC marketing",
+      description:
+        copy.thisWeekDescription ??
+        "Curated NYC and virtual events for marketing engineers, growth operators, and AI builders from the latest Growth Circuit issue.",
+      visual: { kind: "rings" },
+    },
+    {
+      path: "/show-and-tell",
+      pageType: "events",
+      label: "Show & Tell",
+      eyebrow: "Remote AI demos",
+      title: "Growth Circuit Show & Tell",
+      description:
+        copy.showAndTellDescription ??
+        "A casual remote Friday call where marketing engineers take 5 minutes to demo what they built with AI. No slide deck and no sales pitches.",
+      visual: { kind: "rings" },
+      cta: "See live AI marketing demos",
+    },
+    {
+      path: "/jobs",
+      pageType: "blogIndex",
+      label: "Jobs",
+      eyebrow: "Curated by Lucy Hoyle",
+      title: "Marketing and GTM engineer jobs",
+      description:
+        copy.jobsDescription ??
+        "Curated Marketing Engineer, GTM Engineer, Content Engineer, and Growth Engineer roles with listed salary ranges from Growth Circuit.",
+      visual: { kind: "rings" },
+      cta: "Jobs in growth and marketing",
     },
     {
       path: "/newsletter",
@@ -252,5 +290,5 @@ export function buildOgCards(sources: OgSources): OgCard[] {
     if (seen.has(card.path)) throw new Error(`Duplicate OG card for ${card.path}.`);
     seen.add(card.path);
   }
-  return cards.map((card) => ({ ...card, cta: OG_CTAS[card.pageType] }));
+  return cards.map((card) => ({ ...card, cta: card.cta ?? OG_CTAS[card.pageType] }));
 }

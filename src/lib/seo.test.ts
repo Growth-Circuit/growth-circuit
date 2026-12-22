@@ -33,6 +33,8 @@ describe("JSON-LD serialization", () => {
       name: "Growth Circuit",
       url: "https://growthcircuit.club",
       description: SITE_DESCRIPTION,
+      disambiguatingDescription:
+        "Growth Circuit at growthcircuit.club is the NYC marketing engineers community. It is a separate organization from the startup accelerator at growthcircuit.co. Find upcoming community events and RSVP through its Luma calendar at https://luma.com/growth-circuit.",
       logo: "https://growthcircuit.club/growth-circuit-icon-800.png",
       sameAs: ORGANIZATION_SAME_AS,
       founder: [
@@ -134,7 +136,15 @@ describe("JSON-LD serialization", () => {
     });
     expect(faq.mainEntity.map((item) => item.name)).toEqual(homepageFaq.map((item) => item.question));
     expect(faq.mainEntity.map((item) => item.acceptedAnswer.text)).toEqual(homepageFaq.map((item) => item.answer));
-    expect(homepageFaq).toHaveLength(4);
+    expect(homepageFaq).toHaveLength(5);
+    expect(faq.mainEntity).toContainEqual({
+      "@type": "Question",
+      name: "Is Growth Circuit the same as the startup accelerator?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "No. Growth Circuit at growthcircuit.club is the NYC marketing engineers community. It is a separate organization from the startup accelerator at growthcircuit.co. Find upcoming community events and RSVP through our Luma calendar.",
+      },
+    });
   });
 
   it("cannot close the containing script element", () => {

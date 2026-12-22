@@ -3,44 +3,279 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import NewsletterSignup from "@/components/NewsletterSignup.astro";
 import { listHostedGrowthCircuitEventsCached, GROWTH_CIRCUIT_CALENDAR_URL } from "@/lib/luma-hosted-events";
 import { EVENTS_DESCRIPTION } from "@/lib/page-copy";
+import { breadcrumbJsonLd } from "@/lib/seo";
 
 const calendar = await listHostedGrowthCircuitEventsCached();
 const events = calendar.status === "ok" ? calendar.events : [];
 if (calendar.status === "ok") {
   Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=3600");
 }
+
+const gatheringFormats = [
+  {
+    title: "Public NYC gatherings",
+    detail:
+      "In-person meetups and apartment gatherings for 30 to 100 marketers in Brooklyn and Manhattan. Our Park Slope Launch Party drew 39 RSVPs, the October House Party sold out all 40 spots, and Friendsgiving hosted about 20 people. Easy to attend solo.",
+    href: "/this-week",
+    linkLabel: "See NYC events this week →",
+  },
+  {
+    title: "Online Show & Tell",
+    detail:
+      "A casual remote Friday call where marketing engineers get 5 minutes to demo something they built with AI. No slide deck required, works in progress welcome, and zero sales pitches.",
+    href: "/show-and-tell",
+    linkLabel: "See how Show & Tell works →",
+  },
+  {
+    title: "Good Friends Run Club",
+    detail:
+      "Fridays at 7am at Grand Army Plaza in Prospect Park. A beginner-friendly full loop started by Nick and Lucy for marketers who would rather meet over a morning run than a noisy bar.",
+    href: GROWTH_CIRCUIT_CALENDAR_URL,
+    linkLabel: "Follow updates on Luma ↗",
+    external: true,
+  },
+];
 ---
 
-<BaseLayout title="Events" description={EVENTS_DESCRIPTION} path="/events" bodyClass="sky-page pivot-page">
+<BaseLayout
+  title="Events"
+  description={EVENTS_DESCRIPTION}
+  path="/events"
+  bodyClass="sky-page pivot-page"
+  jsonLd={[breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Events", path: "/events" }])]}
+>
   <section class="shell listing-hero">
     <p class="eyebrow">Growth Circuit in New York</p>
     <h1>Upcoming Growth Circuit events.</h1>
-    <p>Find our next meetup, apartment gathering, or online show &amp; tell. Come by yourself or bring someone who should be in the room.</p>
+    <p>Find our next meetup, apartment gathering, or online Show &amp; Tell. Come by yourself or bring someone who should be in the room.</p>
   </section>
+
   <section class="shell calendar-section" aria-label="Upcoming Growth Circuit events">
     {events.length ? (
-      <ol class="newsletter-issue-list gc-event-list">
-        {events.map((event) => (
-          <li>
-            <a class="newsletter-issue-card" href={event.url} target="_blank" rel="noopener noreferrer">
-              <p class="eyebrow"><time datetime={event.startAt}>{event.dateLabel}</time></p>
-              <h2>{event.name}</h2>
-              <p>{event.detail}</p>
-              <span>View event and RSVP ↗</span>
-            </a>
-          </li>
-        ))}
-      </ol>
+      <>
+        <ol class="newsletter-issue-list gc-event-list">
+          {events.map((event) => (
+            <li>
+              <a class="newsletter-issue-card" href={event.url} target="_blank" rel="noopener noreferrer">
+                <p class="eyebrow"><time datetime={event.startAt}>{event.dateLabel}</time></p>
+                <h2>{event.name}</h2>
+                <p>{event.detail}</p>
+                <span>View event and RSVP ↗</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <p class="luma-calendar__link">
+          <a href={GROWTH_CIRCUIT_CALENDAR_URL} target="_blank" rel="noopener noreferrer">View the calendar and subscribe on Luma ↗</a>
+        </p>
+      </>
     ) : (
-      <p>{calendar.status === "ok" ? "No upcoming Growth Circuit events yet. Subscribe below and we'll email you when the next one is ready." : "The calendar isn't loading right now. You can still view it on Luma."}</p>
+      <div class="events-empty-state">
+        <div class="events-status-banner">
+          <p class="events-status-title">
+            {calendar.status === "ok"
+              ? "No Growth Circuit hosted events are on the calendar yet."
+              : "The live Luma calendar is not loading right now."}
+          </p>
+          <p>
+            {calendar.status === "ok"
+              ? "Subscribe on Luma or join the weekly newsletter below to get the RSVP link as soon as we post the next gathering."
+              : "You can check upcoming dates directly on Luma, or browse this week's curated NYC marketing events below."}
+          </p>
+          <div class="events-action-row">
+            <a class="events-action-primary" href="/this-week">See this week's NYC events →</a>
+            <a class="events-action-secondary" href={GROWTH_CIRCUIT_CALENDAR_URL} target="_blank" rel="noopener noreferrer">
+              Subscribe on Luma ↗
+            </a>
+            <a class="events-action-secondary" href="/newsletter">Browse past roundups →</a>
+          </div>
+        </div>
+
+        <div class="events-formats">
+          <h2>How we meet</h2>
+          <p class="section-intro">
+            Growth Circuit runs three regular formats across Brooklyn, Manhattan, and Zoom. Most events fill up from the newsletter first.
+          </p>
+          <div class="events-format-grid">
+            {gatheringFormats.map((item) => (
+              <article class="events-format-card">
+                <h3>{item.title}</h3>
+                <p>{item.detail}</p>
+                <a
+                  href={item.href}
+                  target={item.external ? "_blank" : undefined}
+                  rel={item.external ? "noopener noreferrer" : undefined}
+                >
+                  {item.linkLabel}
+                </a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
     )}
-    <p class="luma-calendar__link">
-      <a href={GROWTH_CIRCUIT_CALENDAR_URL} target="_blank" rel="noopener noreferrer">View the calendar and subscribe on Luma ↗</a>
-    </p>
   </section>
+
   <NewsletterSignup layout="paired" />
 </BaseLayout>
+
 <style>
-  .luma-calendar__link { margin-top: 16px; font-size: 0.95rem; }
-  .luma-calendar__link a { text-underline-offset: 4px; }
+  .luma-calendar__link {
+    margin-top: 16px;
+    font-size: 0.95rem;
+  }
+
+  .luma-calendar__link a {
+    text-underline-offset: 4px;
+  }
+
+  .events-empty-state {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  .events-status-banner {
+    padding: 28px 32px;
+    border: 1px solid #b8ced3;
+    border-radius: 20px;
+    background: #e8f3f6;
+  }
+
+  .events-status-title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #17313a;
+    line-height: 1.3;
+  }
+
+  .events-status-banner > p:not(.events-status-title) {
+    margin: 0;
+    max-width: 680px;
+    color: #17313a;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .events-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .events-action-primary,
+  .events-action-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .events-action-primary {
+    background: #17313a;
+    color: #ffffff;
+    border: 1px solid #17313a;
+  }
+
+  .events-action-primary:hover {
+    background: #2f6d52;
+    border-color: #2f6d52;
+  }
+
+  .events-action-secondary {
+    background: #fffefb;
+    color: #17313a;
+    border: 1px solid #17313a;
+  }
+
+  .events-action-secondary:hover {
+    background: #dceef5;
+  }
+
+  .events-formats h2 {
+    margin: 0 0 12px;
+  }
+
+  .events-formats .section-intro {
+    margin: 0 0 24px;
+    color: #4d6570;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .events-format-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .events-format-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 26px;
+    border: 1px solid #b8ced3;
+    border-radius: 20px;
+    background: #fffefb;
+  }
+
+  .events-format-card h3 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #17313a;
+    line-height: 1.2;
+  }
+
+  .events-format-card p {
+    margin: 0;
+    color: #4d6570;
+    font-size: 15px;
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .events-format-card a {
+    color: #2f6d52;
+    font-size: 15px;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    align-self: flex-start;
+  }
+
+  @media (max-width: 960px) {
+    .events-format-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .events-status-banner {
+      padding: 22px 20px;
+    }
+
+    .events-action-row {
+      flex-direction: column;
+    }
+
+    .events-action-primary,
+    .events-action-secondary {
+      width: 100%;
+    }
+
+    .events-format-card {
+      padding: 22px 20px;
+    }
+  }
 </style>

@@ -21,4 +21,8 @@ export const homepageFaq: HomepageFaqItem[] = [
     question: "What happens after I subscribe?",
     answer: "Confirm your email and we’ll send you the most recent list of events. A few days later, you’ll get an invitation to join us on WhatsApp. You can keep reading the newsletter whether or not you join the group.",
   },
+  {
+    question: "Is Growth Circuit the same as the startup accelerator?",
+    answer: "No. Growth Circuit at growthcircuit.club is the NYC marketing engineers community. It is a separate organization from the startup accelerator at growthcircuit.co. Find upcoming community events and RSVP through our Luma calendar.",
+  },
 ];

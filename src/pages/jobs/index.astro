@@ -1,5 +1,732 @@
 ---
-export const prerender = false;
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import NewsletterSignup from "@/components/NewsletterSignup.astro";
+import { listPublishedJobsIssues } from "@/lib/jobs-issues";
+import {
+  fetchLiveJobsDataset,
+  formatLiveJobSalary,
+  LIVE_JOBS_REPO_URL,
+  liveJobCategoryLabel,
+  liveJobsItemListJsonLd,
+  liveJobWorkplaceLabel,
+  summarizeLiveJobs,
+  type LiveJob,
+} from "@/lib/live-jobs";
+import { formatNewsletterIssueDate } from "@/lib/newsletter-issues";
+import { parseJobsIssueListings, type ParsedJobListing } from "@/lib/newsletter-roundups";
+import { JOBS_DESCRIPTION } from "@/lib/page-copy";
+import { breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
 
-return Astro.redirect("/newsletter?type=jobs", 301);
+export const prerender = true;
+
+const [liveDataset, jobsIssues] = await Promise.all([
+  fetchLiveJobsDataset(),
+  listPublishedJobsIssues(),
+]);
+
+const latestIssue = jobsIssues[0] ?? null;
+const archivedListings: ParsedJobListing[] = latestIssue ? parseJobsIssueListings(latestIssue) : [];
+
+const hasLiveJobs = Boolean(liveDataset && liveDataset.jobs.length > 0);
+const liveJobs: LiveJob[] = hasLiveJobs ? liveDataset!.jobs : [];
+const liveSummary = hasLiveJobs ? summarizeLiveJobs(liveDataset!) : null;
+
+function formatShortDate(isoDate: string) {
+  const [year, month, day] = isoDate.slice(0, 10).split("-").map(Number);
+  if (!year || !month || !day) return isoDate;
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(Date.UTC(year, month - 1, day));
+}
+
+function formatCompactDate(isoDate: string | null | undefined) {
+  if (!isoDate) return "";
+  const [year, month, day] = isoDate.slice(0, 10).split("-").map(Number);
+  if (!year || !month || !day) return "";
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(Date.UTC(year, month - 1, day));
+}
+
+function formatK(amount: number) {
+  const k = Math.round(amount / 1000);
+  return `$${k}K`;
+}
+
+// Live feed categories in display order (only non-empty categories)
+const liveCategoryKeys = hasLiveJobs
+  ? [
+      ...liveDataset!.categories.filter((cat) => liveJobs.some((job) => job.category === cat)),
+      ...Array.from(new Set(liveJobs.map((job) => job.category))).filter(
+        (cat) => !liveDataset!.categories.includes(cat),
+      ),
+    ]
+  : [];
+
+// Archive fallback stats
+const archiveCategories = Array.from(new Set(archivedListings.map((item) => item.category)));
+const archiveNycCount = archivedListings.filter((item) => item.isNyc).length;
+const archiveRemoteCount = archivedListings.filter((item) => item.isRemote).length;
+const archiveWithSalary = archivedListings.filter((item) => item.minSalaryK !== null && item.maxSalaryK !== null);
+const archiveMinSalaryK = archiveWithSalary.length ? Math.min(...archiveWithSalary.map((item) => item.minSalaryK!)) : null;
+const archiveMaxSalaryK = archiveWithSalary.length ? Math.max(...archiveWithSalary.map((item) => item.maxSalaryK!)) : null;
+
+const liveRunDateLabel = hasLiveJobs ? formatShortDate(liveDataset!.run_date) : "";
+const latestArchiveDateShort = latestIssue ? formatShortDate(latestIssue.publishedAt) : "";
+
+const salaryAnswer =
+  hasLiveJobs && liveSummary && liveSummary.usdMin !== null && liveSummary.usdMax !== null
+    ? `Across the ${liveSummary.totalCount} live roles verified on ${liveRunDateLabel}, ${liveSummary.salaryCount} list compensation, spanning ${formatK(liveSummary.usdMin)} to ${formatK(liveSummary.usdMax)} USD.${liveSummary.nycUsdMin !== null && liveSummary.nycUsdMax !== null ? ` New York roles with published pay currently range from ${formatK(liveSummary.nycUsdMin)} to ${formatK(liveSummary.nycUsdMax)}.` : ""}`
+    : archiveMinSalaryK !== null && archiveMaxSalaryK !== null
+      ? `In the ${latestArchiveDateShort} Growth Circuit jobs archive, ${archiveWithSalary.length} of ${archivedListings.length} roles listed compensation, spanning $${archiveMinSalaryK}K to $${archiveMaxSalaryK}K.`
+      : "Compensation ranges vary by level and location, and we include the employer's listed base or OTE range whenever it is published.";
+
+const nycAnswer =
+  hasLiveJobs && liveSummary
+    ? `Yes. As of ${liveRunDateLabel}, ${liveSummary.nycCount} of ${liveSummary.totalCount} open roles are based in New York City (on-site or hybrid), alongside ${liveSummary.remoteCount} remote roles.`
+    : archivedListings.length > 0
+      ? `Yes. In the ${latestArchiveDateShort} issue, ${archiveNycCount} of ${archivedListings.length} roles were based in New York, alongside ${archiveRemoteCount} remote-friendly US positions.`
+      : "Yes. Most listings focus heavily on New York City on-site and hybrid teams alongside remote roles.";
+
+const jobsFaq = [
+  {
+    question: "What roles does the Growth Circuit jobs board cover?",
+    answer:
+      "We track verified openings for Marketing Engineers, GTM Engineers, Growth Engineers, Content Engineers, and AEO/SEO builders across tech companies, sourced from public ATS boards and marketingengineer.jobs and filtered with Jev.",
+  },
+  {
+    question: "What salary ranges show up for Marketing Engineer and GTM Engineer roles?",
+    answer: salaryAnswer,
+  },
+  {
+    question: "Are there New York City openings on the Growth Circuit jobs board?",
+    answer: nycAnswer,
+  },
+  {
+    question: "Where else can I find Marketing Engineer, GTM Engineer, and Content Engineer jobs?",
+    answer:
+      "Subscribe to the Growth Circuit jobs newsletter below for curated roundups from Lucy Hoyle, and check marketingengineer.jobs (Profound's dedicated board for marketing engineering roles) and jobs.mkt1.co for broader growth and marketing openings.",
+  },
+];
+
+const partnerBoards = [
+  {
+    name: "marketingengineer.jobs",
+    url: "https://www.marketingengineer.jobs",
+    summary:
+      "Profound's dedicated job board tracking live Marketing Engineer, GTM Engineer, and AI marketing systems roles across tech.",
+  },
+  {
+    name: "jobs.mkt1.co",
+    url: "https://jobs.mkt1.co",
+    summary:
+      "MKT1's curated board for startup marketing, growth, content, and go-to-market leaders.",
+  },
+];
+
+const pageJsonLd: unknown[] = [
+  breadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Jobs", path: "/jobs" },
+  ]),
+  faqPageJsonLd(jobsFaq),
+];
+if (hasLiveJobs && liveDataset) {
+  pageJsonLd.push(liveJobsItemListJsonLd(liveDataset));
+}
 ---
+
+<BaseLayout
+  title="Marketing & GTM Engineer Jobs"
+  description={JOBS_DESCRIPTION}
+  path="/jobs"
+  bodyClass="sky-page pivot-page jobs-page"
+  jsonLd={pageJsonLd}
+>
+  <section class="shell listing-hero">
+    <p class="eyebrow">Growth Circuit job board</p>
+    <h1>Marketing and GTM engineer jobs.</h1>
+    <p>
+      Verified openings for marketers who build: Marketing Engineer, GTM Engineer, Growth Engineer, Content Engineer, and AEO roles across NYC, remote US, and global tech teams.
+    </p>
+  </section>
+
+  {hasLiveJobs && liveSummary ? (
+    <section class="shell jobs-section jobs-section--first" aria-labelledby="jobs-table-heading">
+      <div class="jobs-section__header">
+        <h2 id="jobs-table-heading">Open roles (updated {liveRunDateLabel})</h2>
+        <p class="jobs-archive-note">
+          {liveSummary.totalCount} verified roles ({liveSummary.nycCount} in NYC, {liveSummary.remoteCount} remote{liveSummary.salaryCount > 0 && liveSummary.usdMin !== null && liveSummary.usdMax !== null ? `, ${liveSummary.salaryCount} with published pay from ${formatK(liveSummary.usdMin)} to ${formatK(liveSummary.usdMax)}` : ""}). Powered by our open <a href={LIVE_JOBS_REPO_URL} target="_blank" rel="noopener noreferrer">Growth-Circuit/jobs</a> pipeline.
+        </p>
+      </div>
+
+      <div class="jobs-filter-bar" role="group" aria-label="Filter open roles">
+        <button type="button" class="jobs-filter-btn" data-job-filter="all" aria-pressed="true">
+          All ({liveSummary.totalCount})
+        </button>
+        {liveCategoryKeys.map((categoryKey) => {
+          const count = liveJobs.filter((job) => job.category === categoryKey).length;
+          return (
+            <button type="button" class="jobs-filter-btn" data-job-filter={`cat:${categoryKey}`} aria-pressed="false">
+              {liveJobCategoryLabel(categoryKey)} ({count})
+            </button>
+          );
+        })}
+        {liveSummary.nycCount > 0 && (
+          <button type="button" class="jobs-filter-btn" data-job-filter="nyc" aria-pressed="false">
+            NYC ({liveSummary.nycCount})
+          </button>
+        )}
+        {liveSummary.remoteCount > 0 && (
+          <button type="button" class="jobs-filter-btn" data-job-filter="remote" aria-pressed="false">
+            Remote ({liveSummary.remoteCount})
+          </button>
+        )}
+        {liveSummary.salaryCount > 0 && (
+          <button type="button" class="jobs-filter-btn" data-job-filter="salary" aria-pressed="false">
+            Has salary ({liveSummary.salaryCount})
+          </button>
+        )}
+      </div>
+
+      <div class="jobs-table-wrap">
+        <table class="jobs-table">
+          <thead>
+            <tr>
+              <th scope="col">Role</th>
+              <th scope="col">Company</th>
+              <th scope="col">Track</th>
+              <th scope="col">Location</th>
+              <th scope="col">Salary</th>
+              <th scope="col">Posted</th>
+            </tr>
+          </thead>
+          <tbody>
+            {liveJobs.map((job) => {
+              const workplace = liveJobWorkplaceLabel(job);
+              const salaryText = formatLiveJobSalary(job.salary);
+              const postedLabel = formatCompactDate(job.posted_at || job.first_seen);
+              const hasSalary = Boolean(job.salary && (job.salary.min || job.salary.max));
+              return (
+                <tr
+                  data-job-row
+                  data-category={`cat:${job.category}`}
+                  data-nyc={job.is_nyc ? "true" : "false"}
+                  data-remote={job.remote || job.workplace === "remote" ? "true" : "false"}
+                  data-salary={hasSalary ? "true" : "false"}
+                >
+                  <td data-label="Role" class="jobs-table__role">
+                    <a href={job.apply_url} target="_blank" rel="noopener noreferrer">
+                      {job.title} <span aria-hidden="true">↗</span>
+                    </a>
+                  </td>
+                  <td data-label="Company" class="jobs-table__company">{job.company}</td>
+                  <td data-label="Track">
+                    <span class="jobs-track-pill">{liveJobCategoryLabel(job.category)}</span>
+                  </td>
+                  <td data-label="Location" class="jobs-table__location">
+                    <span>{job.location || (job.remote ? "Remote" : "Not specified")}</span>
+                    {workplace && (
+                      <span class:list={["jobs-workplace-pill", `jobs-workplace-pill--${job.workplace ?? "remote"}`]}>
+                        {workplace}
+                      </span>
+                    )}
+                  </td>
+                  <td data-label="Salary" class="jobs-table__salary">{salaryText}</td>
+                  <td data-label="Posted" class="jobs-table__posted">{postedLabel || "Recent"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ) : latestIssue && archivedListings.length > 0 ? (
+    <section class="shell jobs-section jobs-section--first" aria-labelledby="jobs-table-heading">
+      <div class="jobs-section__header">
+        <h2 id="jobs-table-heading">Roles from the {latestArchiveDateShort} issue</h2>
+        <p class="jobs-archive-note">
+          Archived from our <a href={latestIssue.path}>{latestArchiveDateShort} jobs edition</a> ({archivedListings.length} roles listed, {archiveNycCount} NYC or hybrid NYC{archiveMinSalaryK !== null && archiveMaxSalaryK !== null ? `, listed ranges from $${archiveMinSalaryK}K to $${archiveMaxSalaryK}K` : ""}). Check each company's careers link for current availability.
+        </p>
+      </div>
+
+      <div class="jobs-filter-bar" role="group" aria-label="Filter archived roles">
+        <button type="button" class="jobs-filter-btn" data-job-filter="all" aria-pressed="true">
+          All ({archivedListings.length})
+        </button>
+        {archiveCategories.map((category) => {
+          const count = archivedListings.filter((item) => item.category === category).length;
+          return (
+            <button type="button" class="jobs-filter-btn" data-job-filter={category} aria-pressed="false">
+              {category} ({count})
+            </button>
+          );
+        })}
+        <button type="button" class="jobs-filter-btn" data-job-filter="nyc" aria-pressed="false">
+          NYC ({archiveNycCount})
+        </button>
+      </div>
+
+      <div class="jobs-table-wrap">
+        <table class="jobs-table">
+          <thead>
+            <tr>
+              <th scope="col">Role</th>
+              <th scope="col">Company</th>
+              <th scope="col">Track</th>
+              <th scope="col">Location</th>
+              <th scope="col">Level</th>
+              <th scope="col">Listed salary</th>
+            </tr>
+          </thead>
+          <tbody>
+            {archivedListings.map((job) => (
+              <tr
+                data-job-row
+                data-category={job.category}
+                data-nyc={job.isNyc ? "true" : "false"}
+                data-remote={job.isRemote ? "true" : "false"}
+                data-salary={job.minSalaryK !== null ? "true" : "false"}
+              >
+                <td data-label="Role" class="jobs-table__role">
+                  <a href={job.url} target="_blank" rel="noopener noreferrer">
+                    {job.role} <span aria-hidden="true">↗</span>
+                  </a>
+                </td>
+                <td data-label="Company" class="jobs-table__company">{job.company}</td>
+                <td data-label="Track">
+                  <span class="jobs-track-pill">{job.category}</span>
+                </td>
+                <td data-label="Location">{job.location}</td>
+                <td data-label="Level">{job.level || "Not specified"}</td>
+                <td data-label="Listed salary" class="jobs-table__salary">{job.salary}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ) : null}
+
+  <section class="shell jobs-section" aria-labelledby="jobs-issues-heading">
+    <h2 id="jobs-issues-heading">Published jobs issues</h2>
+    <p class="jobs-section__intro">
+      Every jobs roundup Lucy Hoyle sends is archived here with notes on hiring trends and open roles.
+    </p>
+    {jobsIssues.length > 0 ? (
+      <ol class="newsletter-issue-list">
+        {jobsIssues.map((issue) => (
+          <li>
+            <a class="newsletter-issue-card newsletter-issue-card--jobs" href={issue.path}>
+              <p class="eyebrow">
+                <time datetime={issue.publishedAt}>{formatNewsletterIssueDate(issue.publishedAt)}</time>
+              </p>
+              <p class="newsletter-issue-type">Jobs</p>
+              <h2>{issue.title}</h2>
+              <p>{issue.description}</p>
+              <span>Read this issue →</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <div class="directory-empty">
+        <p>No jobs issues published yet. Subscribe below to get the first one.</p>
+      </div>
+    )}
+  </section>
+
+  <section class="shell jobs-section" aria-labelledby="partner-boards-heading">
+    <h2 id="partner-boards-heading">Other job boards worth checking</h2>
+    <p class="jobs-section__intro">
+      Between Growth Circuit issues, these are the two boards we check most often for live Marketing Engineer and GTM roles.
+    </p>
+    <div class="partner-board-grid">
+      {partnerBoards.map((board) => (
+        <a class="partner-board-card" href={board.url} target="_blank" rel="noopener noreferrer">
+          <h3>{board.name} ↗</h3>
+          <p>{board.summary}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="shell jobs-section" aria-labelledby="jobs-faq-heading">
+    <h2 id="jobs-faq-heading">Common questions</h2>
+    <dl class="jobs-faq-list">
+      {jobsFaq.map((item) => (
+        <div class="jobs-faq-item">
+          <dt>{item.question}</dt>
+          <dd>{item.answer}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <NewsletterSignup variant="jobs" layout="paired" />
+
+  <script is:inline>
+    (function () {
+      var buttons = document.querySelectorAll("[data-job-filter]");
+      var rows = document.querySelectorAll("[data-job-row]");
+      if (!buttons.length || !rows.length) return;
+
+      function applyFilter(filter) {
+        for (var i = 0; i < buttons.length; i++) {
+          var btn = buttons[i];
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-job-filter") === filter ? "true" : "false");
+        }
+        for (var j = 0; j < rows.length; j++) {
+          var row = rows[j];
+          var show = filter === "all"
+            || (filter === "nyc" && row.getAttribute("data-nyc") === "true")
+            || (filter === "remote" && row.getAttribute("data-remote") === "true")
+            || (filter === "salary" && row.getAttribute("data-salary") === "true")
+            || row.getAttribute("data-category") === filter;
+          if (show) row.removeAttribute("hidden");
+          else row.setAttribute("hidden", "");
+        }
+      }
+
+      for (var k = 0; k < buttons.length; k++) {
+        buttons[k].addEventListener("click", function (event) {
+          var target = event.currentTarget;
+          if (!target) return;
+          applyFilter(target.getAttribute("data-job-filter") || "all");
+        });
+      }
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .jobs-section {
+    padding-top: 12px;
+    padding-bottom: 44px;
+  }
+
+  .jobs-section--first {
+    padding-top: 48px;
+  }
+
+  .jobs-section h2 {
+    margin: 0 0 10px;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #17313a;
+    line-height: 1.12;
+  }
+
+  .jobs-section__intro,
+  .jobs-archive-note {
+    margin: 0 0 22px;
+    max-width: 68ch;
+    color: #4d6570;
+    font-size: 16px;
+    line-height: 1.58;
+  }
+
+  .jobs-archive-note a {
+    color: #17313a;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .jobs-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .jobs-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid rgba(23, 49, 58, 0.22);
+    border-radius: 999px;
+    background: #fffefb;
+    color: #17313a;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .jobs-filter-btn:hover {
+    background: #e8f3f6;
+  }
+
+  .jobs-filter-btn[aria-pressed="true"] {
+    background: #17313a;
+    border-color: #17313a;
+    color: #ffffff;
+  }
+
+  .jobs-table-wrap {
+    border: 1px solid #b8ced3;
+    border-radius: 20px;
+    background: #fffefb;
+    overflow: hidden;
+  }
+
+  .jobs-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+    color: #17313a;
+  }
+
+  .jobs-table thead {
+    background: #e8f3f6;
+    border-bottom: 1px solid #b8ced3;
+  }
+
+  .jobs-table th {
+    padding: 14px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #17313a;
+  }
+
+  .jobs-table td {
+    padding: 15px 16px;
+    border-bottom: 1px solid #dce8eb;
+    vertical-align: top;
+    line-height: 1.45;
+  }
+
+  .jobs-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .jobs-table tbody tr:hover {
+    background: #f7fcfd;
+  }
+
+  .jobs-table tbody tr[hidden] {
+    display: none;
+  }
+
+  .jobs-table__role a {
+    color: #17313a;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .jobs-table__role a:hover {
+    color: #2f6d52;
+  }
+
+  .jobs-table__company {
+    font-weight: 600;
+  }
+
+  .jobs-table__location {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .jobs-table__salary {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .jobs-table__posted {
+    color: #4d6570;
+    white-space: nowrap;
+  }
+
+  .jobs-track-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #f6eccd;
+    color: #17313a;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .jobs-workplace-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e8f3f6;
+    color: #17313a;
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .jobs-workplace-pill--remote {
+    background: #dff2e6;
+    color: #1c4a32;
+  }
+
+  .partner-board-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .partner-board-card {
+    display: block;
+    padding: 24px 26px;
+    border: 1px solid #b8ced3;
+    border-radius: 20px;
+    background: #fffefb;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .partner-board-card:hover {
+    background: #e8f3f6;
+    border-color: #17313a;
+  }
+
+  .partner-board-card h3 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #17313a;
+  }
+
+  .partner-board-card p {
+    margin: 0;
+    color: #4d6570;
+    font-size: 15px;
+    line-height: 1.58;
+  }
+
+  .jobs-faq-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 20px 0 0;
+  }
+
+  .jobs-faq-item {
+    padding: 24px;
+    border: 1px solid #b8ced3;
+    border-radius: 20px;
+    background: #fffefb;
+  }
+
+  .jobs-faq-item dt {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #17313a;
+    line-height: 1.3;
+  }
+
+  .jobs-faq-item dd {
+    margin: 0;
+    color: #4d6570;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 960px) {
+    .partner-board-grid,
+    .jobs-faq-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .jobs-table-wrap {
+      border: 0;
+      background: transparent;
+    }
+
+    .jobs-table,
+    .jobs-table tbody,
+    .jobs-table tr,
+    .jobs-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .jobs-table thead {
+      display: none;
+    }
+
+    .jobs-table tbody {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .jobs-table tbody tr {
+      padding: 18px;
+      border: 1px solid #b8ced3;
+      border-radius: 16px;
+      background: #fffefb;
+    }
+
+    .jobs-table td {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid #edf4f6;
+      text-align: right;
+    }
+
+    .jobs-table td:last-child {
+      border-bottom: 0;
+    }
+
+    .jobs-table td::before {
+      content: attr(data-label);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #4d6570;
+      text-align: left;
+      flex-shrink: 0;
+    }
+
+    .jobs-table td.jobs-table__role {
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding-bottom: 10px;
+    }
+
+    .jobs-table td.jobs-table__role::before {
+      display: none;
+    }
+
+    .jobs-table__role a {
+      font-size: 16px;
+    }
+
+    .jobs-table__location {
+      justify-content: flex-end;
+    }
+
+    .jobs-table__salary {
+      white-space: normal;
+    }
+  }
+</style>

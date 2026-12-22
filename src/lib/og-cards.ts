@@ -8,9 +8,12 @@ import {
   CONTRIBUTE_DESCRIPTION,
   EVENTS_DESCRIPTION,
   HOME_LEDE,
+  JOBS_DESCRIPTION,
   NEWSLETTER_DESCRIPTION,
   PEOPLE_DESCRIPTION,
   SHIP_OR_SKIP_DESCRIPTION,
+  SHOW_AND_TELL_DESCRIPTION,
+  THIS_WEEK_DESCRIPTION,
 } from "@/lib/page-copy";
 
 let cardsPromise: Promise<OgCard[]> | undefined;
@@ -38,6 +41,9 @@ async function loadOgCards() {
       homeDescription: HOME_LEDE,
       eventsDescription: EVENTS_DESCRIPTION,
       newsletterDescription: NEWSLETTER_DESCRIPTION,
+      thisWeekDescription: THIS_WEEK_DESCRIPTION,
+      showAndTellDescription: SHOW_AND_TELL_DESCRIPTION,
+      jobsDescription: JOBS_DESCRIPTION,
       blogDescription: BLOG_DESCRIPTION,
       peopleDescription: PEOPLE_DESCRIPTION,
       contributeDescription: CONTRIBUTE_DESCRIPTION,

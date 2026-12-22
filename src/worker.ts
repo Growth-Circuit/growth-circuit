@@ -13,6 +13,7 @@ import {
 } from "@/lib/crm-sync";
 import { handleNotionWebhook } from "@/lib/notion-webhook";
 import { isPrivateAnalyticsPath, isStaticAssetPath, sendProfoundAnalytics } from "@/lib/profound-agent-analytics";
+import { getCanonicalNoTrailingSlashUrl } from "@/lib/canonical-url";
 
 export { CrmPersonLock } from "@/lib/crm-person-lock";
 
@@ -226,6 +227,14 @@ async function serveRequest(
   }
   if (url.pathname === "/api/supabase/auth-email-hook") {
     return handleSupabaseAuthEmailHook(request, env);
+  }
+
+  const canonicalUrl = getCanonicalNoTrailingSlashUrl(url, request.method);
+  if (canonicalUrl) {
+    return new Response(null, {
+      status: 301,
+      headers: { Location: canonicalUrl.toString() },
+    });
   }
 
   // Keep Cloudflare's asset response, including redirects and conditional requests.
