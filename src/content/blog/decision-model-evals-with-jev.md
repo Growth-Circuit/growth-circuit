@@ -499,3 +499,4 @@ Use plain rules whenever an existing data column already answers the question cl
 Across 1,061 pooled yes/no labels (every hand-graded answer from every question, counted together), Perplexity's free decision model on OpenRouter (Decider V1.3) scored 95.7% at $0 cost, virtually tying Jev 1.14 (95.8% at $0.056 per 1,000 people) and GPT-6 Luna (96.0% at $0.195 per 1,000) while edging out Gemini Decision 2 (94.8% at $0.123 per 1,000). Simple keyword rules with no model scored 93.3%, compared with a 79.0% baseline for always guessing the most common answer.
 
 [^1]: Added December 20. Jev 1.16 came out on December 16, after the original tests. I reran every test in this post on it with the same people, the same answer key and the same wording. The charts were redrawn to include it.
+
