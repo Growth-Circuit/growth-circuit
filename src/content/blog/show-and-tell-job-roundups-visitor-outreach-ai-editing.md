@@ -37,7 +37,7 @@ Show & Tell is our casual Friday call. Growth Circuit members show what they're 
 
 ## What I showed: the Grok Bot routine behind my weekly jobs post
 
-A Grok Bot routine researches, ranks, and drafts a weekly roundup of marketing engineer jobs, and it's been my best performing LinkedIn post every week for the past two months. Jobs content is doing really well on LinkedIn right now.
+A [Grok Bot](/blog/how-we-run-growth-circuit-with-grok-bot) routine researches, ranks, and drafts a weekly roundup of marketing engineer jobs, and it's been my best performing LinkedIn post every week for the past two months. Jobs content is doing really well on LinkedIn right now.
 
 Every week it does the following:
 
