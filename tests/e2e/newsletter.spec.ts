@@ -382,6 +382,10 @@ test("newsletter filters are shareable links and keep every issue without JavaSc
   await expect(page.locator(".newsletter-issue-card--events .newsletter-issue-type").first()).toHaveText("Events");
 
   const signup = page.locator("#newsletter");
+  const archiveHeadingInset = () => page.locator(".newsletter-archive-hero h1").evaluate((heading) =>
+    Math.abs(heading.getBoundingClientRect().left - heading.parentElement!.getBoundingClientRect().left)
+  );
+  await expect(page.locator(".newsletter-archive-hero .eyebrow")).toHaveCount(0);
   const eyebrowLinesUp = (root: Locator) => root.evaluate((el: HTMLElement) => {
     const textLeft = (node: Element) => {
       const text = [...node.childNodes].find((child) => child.nodeType === Node.TEXT_NODE) as Text | undefined;
@@ -409,10 +413,10 @@ test("newsletter filters are shareable links and keep every issue without JavaSc
     }
   };
   await cardInset(375);
-  expect(await eyebrowLinesUp(page.locator(".newsletter-archive-hero"))).toBeLessThan(1);
+  expect(await archiveHeadingInset()).toBeLessThan(1);
   expect(await eyebrowLinesUp(signup)).toBeLessThan(1);
   await cardInset(1280);
-  expect(await eyebrowLinesUp(page.locator(".newsletter-archive-hero"))).toBeLessThan(1);
+  expect(await archiveHeadingInset()).toBeLessThan(1);
   expect(await eyebrowLinesUp(signup)).toBeLessThan(1);
   await expect(signup.locator(".eyebrow")).toHaveText("The best of growth and marketing");
   await expect(signup.locator("#newsletter-title")).toHaveText("Stay in the circuit");
