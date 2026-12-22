@@ -135,8 +135,7 @@ describe("extractRecurringGroups", () => {
     expect(names.has("Deepline")).toBe(true);
     expect(names.has("Superpath")).toBe(true);
     expect(names.has("App Growth LIVE")).toBe(true);
-    // Digital Marketers NYC only appears in 1 issue so far, so it must not be fabricated as recurring
-    expect(names.has("Digital Marketers NYC")).toBe(false);
+    expect(names.has("Digital Marketers NYC")).toBe(true);
   });
 
   it("excludes a single event merely promoted across multiple weeks", () => {
