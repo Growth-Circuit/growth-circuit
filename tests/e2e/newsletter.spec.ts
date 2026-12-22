@@ -45,7 +45,7 @@ test("published issues render and unpublished slugs stay unpublished", async ({ 
   await expect(page.getByRole("heading", { level: 1 })).toContainText("NYC marketing events 9/21");
   await expect(page.getByRole("heading", { name: "Upcoming Growth Circuit Events" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "NYC Events This Week" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Show & Tell" })).toHaveAttribute("href", "https://luma.com/8byybca1");
+  await expect(page.getByRole("main").getByRole("link", { name: "Show & Tell" })).toHaveAttribute("href", "https://luma.com/8byybca1");
   await expect(page.getByText("From Nick and Lucy", { exact: true })).toBeVisible();
 
   const latest = await page.goto("/newsletter/2026-09-28/");
