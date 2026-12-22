@@ -9,7 +9,7 @@ test("the jobs archive stays reachable and off the events page", async ({ page, 
   const index = await page.goto("/jobs");
   expect(index?.ok()).toBe(true);
   await expect(page).toHaveURL(/\/jobs$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Marketing and GTM engineer jobs.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Marketing and Growth Engineer Jobs.");
   await expect(page.getByRole("heading", { name: "The best jobs in growth and marketing – 11/3" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /NYC marketing events/ })).toHaveCount(0);
   const issueLinks = page.locator(".newsletter-issue-list").getByRole("link", { name: /Read this issue/ });
