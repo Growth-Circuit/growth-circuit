@@ -35,6 +35,8 @@ function formatShortDate(isoDate: string) {
 
 const issueDateShort = latestIssue ? formatShortDate(latestIssue.publishedAt) : "";
 const issueDateFull = latestIssue ? formatNewsletterIssueDate(latestIssue.publishedAt) : "";
+const isJanuaryIssue = latestIssue?.slug === "2027-01-04";
+const issueLinkLabel = isJanuaryIssue ? "Read the full January issue →" : `Read the full ${issueDateFull} issue →`;
 
 const locationLabel: Record<EventLocationTag, string> = {
   manhattan: "Manhattan",
@@ -66,14 +68,20 @@ const pricingLabel: Record<EventPricingTag, string> = {
     <p class="eyebrow">Curated NYC marketing events</p>
     <h1>This week in NYC marketing.</h1>
     {latestIssue ? (
-      <p>
-        From the <time datetime={latestIssue.publishedAt}>{issueDateShort}</time> issue of the Growth Circuit newsletter ({allEvents.length} events curated by Nick Lafferty and Lucy Hoyle).
-      </p>
+      isJanuaryIssue ? (
+        <p>
+          NYC marketing events from now through January, curated by Nick Lafferty and Lucy Hoyle ({allEvents.length} events).
+        </p>
+      ) : (
+        <p>
+          From the <time datetime={latestIssue.publishedAt}>{issueDateShort}</time> issue of the Growth Circuit newsletter ({allEvents.length} events curated by Nick Lafferty and Lucy Hoyle).
+        </p>
+      )
     ) : (
       <p>Curated NYC and virtual events for marketing engineers, growth operators, and AI builders.</p>
     )}
     <div class="this-week-links">
-      {latestIssue && <a href={latestIssue.path}>Read the full {issueDateFull} issue →</a>}
+      {latestIssue && <a href={latestIssue.path}>{issueLinkLabel}</a>}
       <a href="/events">Growth Circuit hosted events →</a>
       <a href="/newsletter">All past issues →</a>
     </div>
