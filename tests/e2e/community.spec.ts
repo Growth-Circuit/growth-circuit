@@ -115,6 +115,8 @@ test("public event and newsletter navigation is keyboard reachable", async ({ pa
   await events.focus();
   await expect(events).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(navigation.getByRole("link", { name: "Jobs", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(navigation.getByRole("link", { name: "Subscribe free", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/#newsletter$/);
