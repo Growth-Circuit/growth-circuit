@@ -29,6 +29,8 @@ export function organizationJsonLd() {
     name: "Growth Circuit",
     url: siteUrl,
     description: SITE_DESCRIPTION,
+    disambiguatingDescription:
+      "Growth Circuit at growthcircuit.club is the NYC marketing engineers community. It is a separate organization from the startup accelerator at growthcircuit.co. Find upcoming community events and RSVP through its Luma calendar at https://luma.com/growth-circuit.",
     logo: canonical(organizationLogoPath),
     sameAs: ORGANIZATION_SAME_AS,
     foundingDate: "2026",

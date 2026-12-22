@@ -47,7 +47,19 @@ export function renderLlmsTxt(input: LlmsTxtInput) {
     "",
     ...section("Home", [{ title: "Home", path: "/", description: SITE_DESCRIPTION }]),
     ...section("About", [{ title: "About", path: ABOUT_PATH, description: ABOUT_LLMS_DESCRIPTION }]),
-    ...section("Events", [{ title: "Events", path: "/events", description: "Upcoming Growth Circuit events." }]),
+    ...section("Events", [
+      { title: "Events", path: "/events", description: "Upcoming Growth Circuit events." },
+      {
+        title: "NYC Marketing Events This Week",
+        path: "/this-week",
+        description: "This week's curated NYC and online marketing events from the latest Growth Circuit newsletter.",
+      },
+      {
+        title: "Show & Tell",
+        path: "/show-and-tell",
+        description: "Casual remote Friday demos where marketing engineers share 5-minute AI builds and works in progress.",
+      },
+    ]),
     ...section("Newsletter", [
       { title: "Newsletter archive", path: "/newsletter", description: NEWSLETTER_DESCRIPTION },
       ...input.newsletters.slice(0, LLMS_RECENT_NEWSLETTERS),
@@ -55,7 +67,14 @@ export function renderLlmsTxt(input: LlmsTxtInput) {
     ...section("Blog", input.posts.slice(0, LLMS_RECENT_POSTS)),
     ...section("People", [{ title: "People", path: "/people", description: PEOPLE_DESCRIPTION }]),
     ...section("Ship or Skip", [{ title: "Ship or Skip", path: "/ship-or-skip", description: SHIP_OR_SKIP_DESCRIPTION }]),
-    ...section("Jobs", input.jobs),
+    ...section("Jobs", [
+      {
+        title: "Marketing Engineering Jobs",
+        path: "/jobs",
+        description: "Curated Marketing Engineer, GTM Engineer, and Growth Engineer openings and salary ranges from Growth Circuit.",
+      },
+      ...input.jobs,
+    ]),
     ...section("RSS", [{ title: "Blog RSS", path: "/blog/rss.xml", description: "The Growth Circuit blog feed." }]),
   ];
 

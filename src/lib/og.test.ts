@@ -44,6 +44,9 @@ async function sources(): Promise<OgSources> {
       homeDescription: "Home copy.",
       eventsDescription: "Events copy.",
       newsletterDescription: "Newsletter copy.",
+      thisWeekDescription: "This week copy.",
+      showAndTellDescription: "Show and Tell copy.",
+      jobsDescription: "Jobs copy.",
       blogDescription: "Blog copy.",
       peopleDescription: "People copy.",
       contributeDescription: "Contribute copy.",
@@ -93,6 +96,19 @@ describe("OG image copy", () => {
     const recap = cards.find((card) => card.path === "/blog/show-and-tell-proactive-agents")!;
     expect(recap).toMatchObject({ label: "Show & Tell", eyebrow: "October 25, 2026" });
     expect(JSON.stringify(recap)).not.toMatch(/dabinett|ronen/i);
+
+    expect(cards.find((card) => card.path === "/this-week")).toMatchObject({
+      label: "This week",
+      pageType: "events",
+    });
+    expect(cards.find((card) => card.path === "/show-and-tell")).toMatchObject({
+      label: "Show & Tell",
+      pageType: "events",
+    });
+    expect(cards.find((card) => card.path === "/jobs")).toMatchObject({
+      label: "Jobs",
+      cta: "Jobs in growth and marketing",
+    });
   });
 
   it("uses the newsletter card palette: lilac for events and newsletters, butter for jobs", () => {

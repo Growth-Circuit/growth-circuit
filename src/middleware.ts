@@ -9,6 +9,9 @@ import {
   validateCsrfRequest,
 } from "@/lib/community-auth";
 import { createUserSupabaseClient, type SupabaseRuntimeEnv } from "@/lib/supabase-server";
+import { getCanonicalNoTrailingSlashUrl } from "@/lib/canonical-url";
+
+export { getCanonicalNoTrailingSlashUrl };
 
 type CommunityRuntimeEnv = SupabaseRuntimeEnv & {
   COMMUNITY_E2E_MODE?: string;
@@ -135,6 +138,18 @@ export const onRequest = defineMiddleware(async (context, next) => {
       contributionUrl: "/people/contribute",
     }, { status: 410 });
     applySecurityHeaders(response, requestUrl, true);
+    return response;
+  }
+
+  const canonicalUrl = context.isPrerendered
+    ? null
+    : getCanonicalNoTrailingSlashUrl(requestUrl, context.request.method);
+  if (canonicalUrl) {
+    const response = new Response(null, {
+      status: 301,
+      headers: { Location: canonicalUrl.toString() },
+    });
+    applySecurityHeaders(response, requestUrl, false);
     return response;
   }
 

@@ -59,9 +59,18 @@ describe("llms.txt", () => {
     expect(text).not.toContain("/community");
     expect(text).toContain("- [Home](https://growthcircuit.club/): " + SITE_DESCRIPTION);
     expect(text).toContain("- [Events](https://growthcircuit.club/events): Upcoming Growth Circuit events.");
+    expect(text).toContain(
+      "- [NYC Marketing Events This Week](https://growthcircuit.club/this-week): This week's curated NYC and online marketing events from the latest Growth Circuit newsletter.",
+    );
+    expect(text).toContain(
+      "- [Show & Tell](https://growthcircuit.club/show-and-tell): Casual remote Friday demos where marketing engineers share 5-minute AI builds and works in progress.",
+    );
     expect(text).toContain("- [Newsletter archive](https://growthcircuit.club/newsletter):");
     expect(text).toContain("- [People](https://growthcircuit.club/people):");
     expect(text).toContain("- [Ship or Skip](https://growthcircuit.club/ship-or-skip):");
+    expect(text).toContain(
+      "- [Marketing Engineering Jobs](https://growthcircuit.club/jobs): Curated Marketing Engineer, GTM Engineer, and Growth Engineer openings and salary ranges from Growth Circuit.",
+    );
     expect(text).toContain("- [Blog RSS](https://growthcircuit.club/blog/rss.xml): The Growth Circuit blog feed.");
     expect(text).toContain("https://growthcircuit.club/jobs/2026-11-03");
 
