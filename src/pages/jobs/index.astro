@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import NewsletterSignup from "@/components/NewsletterSignup.astro";
+import { jobCompanyLogo, jobCompanyMonogram } from "@/data/job-company-logos";
 import { listPublishedJobsIssues } from "@/lib/jobs-issues";
 import {
   fetchLiveJobsDataset,
@@ -212,6 +213,7 @@ if (hasLiveJobs && liveDataset) {
               const salaryText = formatLiveJobSalary(job.salary);
               const postedLabel = formatCompactDate(job.posted_at || job.first_seen);
               const hasSalary = Boolean(job.salary && (job.salary.min || job.salary.max));
+              const companyLogo = jobCompanyLogo(job.company);
               return (
                 <tr
                   data-job-row
@@ -225,7 +227,26 @@ if (hasLiveJobs && liveDataset) {
                       {job.title} <span aria-hidden="true">↗</span>
                     </a>
                   </td>
-                  <td data-label="Company" class="jobs-table__company">{job.company}</td>
+                  <td data-label="Company" class="jobs-table__company">
+                    <span class="jobs-company-cell">
+                      {companyLogo ? (
+                        <img
+                          class="jobs-company-logo"
+                          src={companyLogo}
+                          alt=""
+                          width="24"
+                          height="24"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <span class="jobs-company-monogram" aria-hidden="true">
+                          {jobCompanyMonogram(job.company)}
+                        </span>
+                      )}
+                      <span>{job.company}</span>
+                    </span>
+                  </td>
                   <td data-label="Track">
                     <span class="jobs-track-pill">{liveJobCategoryLabel(job.category)}</span>
                   </td>
@@ -285,28 +306,50 @@ if (hasLiveJobs && liveDataset) {
             </tr>
           </thead>
           <tbody>
-            {archivedListings.map((job) => (
-              <tr
-                data-job-row
-                data-category={job.category}
-                data-nyc={job.isNyc ? "true" : "false"}
-                data-remote={job.isRemote ? "true" : "false"}
-                data-salary={job.minSalaryK !== null ? "true" : "false"}
-              >
-                <td data-label="Role" class="jobs-table__role">
-                  <a href={job.url} target="_blank" rel="noopener noreferrer">
-                    {job.role} <span aria-hidden="true">↗</span>
-                  </a>
-                </td>
-                <td data-label="Company" class="jobs-table__company">{job.company}</td>
-                <td data-label="Track">
-                  <span class="jobs-track-pill">{job.category}</span>
-                </td>
-                <td data-label="Location">{job.location}</td>
-                <td data-label="Level">{job.level || "Not specified"}</td>
-                <td data-label="Listed salary" class="jobs-table__salary">{job.salary}</td>
-              </tr>
-            ))}
+            {archivedListings.map((job) => {
+              const companyLogo = jobCompanyLogo(job.company);
+              return (
+                <tr
+                  data-job-row
+                  data-category={job.category}
+                  data-nyc={job.isNyc ? "true" : "false"}
+                  data-remote={job.isRemote ? "true" : "false"}
+                  data-salary={job.minSalaryK !== null ? "true" : "false"}
+                >
+                  <td data-label="Role" class="jobs-table__role">
+                    <a href={job.url} target="_blank" rel="noopener noreferrer">
+                      {job.role} <span aria-hidden="true">↗</span>
+                    </a>
+                  </td>
+                  <td data-label="Company" class="jobs-table__company">
+                    <span class="jobs-company-cell">
+                      {companyLogo ? (
+                        <img
+                          class="jobs-company-logo"
+                          src={companyLogo}
+                          alt=""
+                          width="24"
+                          height="24"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <span class="jobs-company-monogram" aria-hidden="true">
+                          {jobCompanyMonogram(job.company)}
+                        </span>
+                      )}
+                      <span>{job.company}</span>
+                    </span>
+                  </td>
+                  <td data-label="Track">
+                    <span class="jobs-track-pill">{job.category}</span>
+                  </td>
+                  <td data-label="Location">{job.location}</td>
+                  <td data-label="Level">{job.level || "Not specified"}</td>
+                  <td data-label="Listed salary" class="jobs-table__salary">{job.salary}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -533,6 +576,40 @@ if (hasLiveJobs && liveDataset) {
 
   .jobs-table__company {
     font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .jobs-company-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .jobs-company-logo {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    border-radius: 6px;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid rgba(23, 49, 58, 0.12);
+    padding: 2px;
+  }
+
+  .jobs-company-monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    border-radius: 6px;
+    background: #e8f3f6;
+    border: 1px solid rgba(23, 49, 58, 0.14);
+    color: #17313a;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
   }
 
   .jobs-table__location {
@@ -719,6 +796,14 @@ if (hasLiveJobs && liveDataset) {
 
     .jobs-table__role a {
       font-size: 16px;
+    }
+
+    .jobs-table__company {
+      white-space: normal;
+    }
+
+    .jobs-company-cell {
+      justify-content: flex-end;
     }
 
     .jobs-table__location {
