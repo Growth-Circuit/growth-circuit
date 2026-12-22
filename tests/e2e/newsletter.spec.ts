@@ -147,7 +147,7 @@ test("published issues render and unpublished slugs stay unpublished", async ({ 
   await expect(page.getByRole("heading", { name: "NYC Events This Week", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Coming up", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Best thing I read this week", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Show & Tell" })).toHaveAttribute("href", "https://luma.com/p3it0t90");
+  await expect(page.getByRole("main").getByRole("link", { name: "Show & Tell" })).toHaveAttribute("href", "https://luma.com/p3it0t90");
   await expect(page.getByRole("link", { name: "Growth Circuit Friendsgiving" })).toHaveAttribute(
     "href",
     "https://luma.com/0a9ihccs",
