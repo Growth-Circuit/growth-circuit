@@ -8,6 +8,7 @@ const TRAILING_SLASH_SKIP_PREFIXES = [
   "/community",
   "/admin/community",
   "/media/community",
+  "/homepage-preview",
   "/newsletter/confirm",
 ];
 const STATIC_FILE_EXTENSION =

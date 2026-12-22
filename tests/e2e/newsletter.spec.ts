@@ -65,7 +65,7 @@ test("published issues render and unpublished slugs stay unpublished", async ({ 
   await expect(heroSignup).toBeVisible();
   await expect(heroSignup).toHaveAttribute("href", "#newsletter");
   await heroSignup.click();
-  await expect(page).toHaveURL(/\/newsletter\/2026-09-28\/#newsletter$/);
+  await expect(page).toHaveURL(/\/newsletter\/2026-09-28#newsletter$/);
   await expect(page.getByRole("form", { name: "Subscribe to the NYC newsletter" })).toHaveCount(1);
   await expect(page.getByRole("form", { name: "Subscribe to the NYC newsletter" })).toBeVisible();
 

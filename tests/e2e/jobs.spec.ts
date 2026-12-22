@@ -4,17 +4,22 @@ test("the jobs archive stays reachable and off the events page", async ({ page, 
   const redirected = await request.get("/jobs/", { maxRedirects: 0 });
   expect(redirected.status()).toBe(301);
   const location = new URL(redirected.headers().location || "", "http://127.0.0.1:4321");
-  expect(location.pathname.replace(/\/$/, "")).toBe("/newsletter");
-  expect(location.searchParams.get("type")).toBe("jobs");
+  expect(location.pathname).toBe("/jobs");
 
-  const index = await page.goto("/jobs/");
+  const index = await page.goto("/jobs");
   expect(index?.ok()).toBe(true);
-  await expect(page).toHaveURL(/\/newsletter\/?\?type=jobs$/);
+  await expect(page).toHaveURL(/\/jobs$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Marketing and GTM engineer jobs.");
   await expect(page.getByRole("heading", { name: "The best jobs in growth and marketing – 11/3" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /NYC marketing events/ })).toHaveCount(0);
   const issueLinks = page.locator(".newsletter-issue-list").getByRole("link", { name: /Read this issue/ });
   await expect(issueLinks).toHaveCount(1);
   await expect(issueLinks).toHaveAttribute("href", "/jobs/2026-11-03");
+
+  const filteredNewsletter = await page.goto("/newsletter?type=jobs");
+  expect(filteredNewsletter?.ok()).toBe(true);
+  await expect(page.getByRole("heading", { name: "The best jobs in growth and marketing – 11/3" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /NYC marketing events/ })).toHaveCount(0);
 
   const issue = await page.goto("/jobs/2026-11-03/");
   expect(issue?.ok()).toBe(true);
