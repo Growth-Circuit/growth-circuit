@@ -4,7 +4,7 @@ test("this-week uses the January intro while the 2027-01-04 issue is latest", as
   const response = await page.goto("/this-week/");
   expect(response?.ok()).toBe(true);
 
-  await expect(page.locator("section.listing-hero .eyebrow")).toHaveText("Curated NYC marketing events");
+  await expect(page.locator("section.listing-hero .eyebrow")).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("This week in NYC marketing.");
   const allFilter = page.getByRole("button", { name: /^All \(\d+\)$/ });
   const eventCount = (await allFilter.innerText()).match(/\d+/)?.[0];

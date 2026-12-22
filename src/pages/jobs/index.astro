@@ -149,23 +149,19 @@ if (hasLiveJobs && liveDataset) {
   bodyClass="sky-page pivot-page jobs-page"
   jsonLd={pageJsonLd}
 >
-  <section class="shell listing-hero">
-    <p class="eyebrow">Growth Circuit job board</p>
+  <section class="shell listing-hero listing-hero--compact">
     <h1>Marketing and GTM engineer jobs.</h1>
-    <p>
-      Verified openings for marketers who build: Marketing Engineer, GTM Engineer, Growth Engineer, Content Engineer, and AEO roles across NYC, remote US, and global tech teams.
-    </p>
+    {liveSummary ? (
+      <p>
+        {liveSummary.totalCount} verified roles ({liveSummary.nycCount} in NYC, {liveSummary.remoteCount} remote{liveSummary.salaryCount > 0 && liveSummary.usdMin !== null && liveSummary.usdMax !== null ? `, ${liveSummary.salaryCount} with published pay from ${formatK(liveSummary.usdMin)} to ${formatK(liveSummary.usdMax)}` : ""}). Updated {liveRunDateLabel}.
+      </p>
+    ) : (
+      <p>Verified openings for marketing, GTM, growth, content, and AEO roles.</p>
+    )}
   </section>
 
   {hasLiveJobs && liveSummary ? (
-    <section class="shell jobs-section jobs-section--first" aria-labelledby="jobs-table-heading">
-      <div class="jobs-section__header">
-        <h2 id="jobs-table-heading">Open roles (updated {liveRunDateLabel})</h2>
-        <p class="jobs-archive-note">
-          {liveSummary.totalCount} verified roles ({liveSummary.nycCount} in NYC, {liveSummary.remoteCount} remote{liveSummary.salaryCount > 0 && liveSummary.usdMin !== null && liveSummary.usdMax !== null ? `, ${liveSummary.salaryCount} with published pay from ${formatK(liveSummary.usdMin)} to ${formatK(liveSummary.usdMax)}` : ""}). Powered by our open <a href={LIVE_JOBS_REPO_URL} target="_blank" rel="noopener noreferrer">Growth-Circuit/jobs</a> pipeline.
-        </p>
-      </div>
-
+    <section class="shell jobs-section jobs-section--first" aria-label="Open roles">
       <div class="jobs-filter-bar" role="group" aria-label="Filter open roles">
         <button type="button" class="jobs-filter-btn" data-job-filter="all" aria-pressed="true">
           All ({liveSummary.totalCount})
@@ -266,6 +262,7 @@ if (hasLiveJobs && liveDataset) {
           </tbody>
         </table>
       </div>
+      <p class="jobs-archive-note">Powered by our open <a href={LIVE_JOBS_REPO_URL} target="_blank" rel="noopener noreferrer">Growth-Circuit/jobs</a> pipeline.</p>
     </section>
   ) : latestIssue && archivedListings.length > 0 ? (
     <section class="shell jobs-section jobs-section--first" aria-labelledby="jobs-table-heading">
