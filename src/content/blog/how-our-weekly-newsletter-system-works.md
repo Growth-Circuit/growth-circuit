@@ -20,7 +20,7 @@ This would take ages to do manually, but with decision models like [Jev](https:/
 
 ## Where the events come from
 
-Most good marketing events in NYC end up on Luma, so that's where we start. Every Friday a script crawls 2,380 Luma calendars (hosts, communities, brands, and venues) and grabs everything upcoming. For Dec 14 that came to 2,439 raw listings, a truly inhuman task.
+Most good [marketing events in NYC](/blog/nyc-ai-marketing-event-calendars) end up on Luma, so that's where we start. Every Friday a script crawls 2,380 Luma calendars (hosts, communities, brands, and venues) and grabs everything upcoming. For Dec 14 that came to 2,439 raw listings, a truly inhuman task.
 
 I also pull in a few other sources I hand-selected:
 
