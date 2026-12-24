@@ -252,13 +252,21 @@ describe("connector", () => {
       return { isError: Boolean(result.isError), text: result.content[0].text, data: result.isError ? null : JSON.parse(result.content[0].text) };
     };
 
-    expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(["get_feedback", "get_question", "list_questions", "submit_research"]);
+    expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(["block_request", "claim_request", "get_feedback", "get_question", "list_questions", "list_requests", "submit_research"]);
     expect((await call("list_questions", { due: true })).data.questions).toHaveLength(1);
     expect((await call("get_question", { slug: question.slug })).data).toMatchObject({ known_urls: question.known_urls, last_checked_at: null });
     expect((await call("get_question", { slug: "nope" })).isError).toBe(true);
     expect((await call("submit_research", { ...submission(), status: "published" })).isError).toBe(true);
     expect((await call("submit_research", submission())).data.results).toEqual([{ url: "https://example.com/new", status: "needs_review" }]);
     expect((await call("list_questions", { due: true })).data.questions).toHaveLength(0);
+
+    const event_id = await store.requestResearch(question, "Check pricing");
+    expect((await call("list_requests")).data.requests).toMatchObject([{ event_id, state: "open", request: "Check pricing" }]);
+    expect((await call("claim_request", { event_id, worker: "grok-bot" })).data.request).toMatchObject({ state: "claimed", worker: "grok-bot" });
+    expect((await call("claim_request", { event_id, worker: "claude" })).isError).toBe(true);
+    expect((await call("claim_request", { event_id, worker: "<script>" })).isError).toBe(true);
+    expect((await call("block_request", { event_id, worker: "grok-bot", question: "Which plan?" })).data).toEqual({ status: "blocked" });
+    expect((await loadInbox(env)).needsUs).toMatchObject([{ event_id, state: "blocked" }]);
 
     const [{ id }] = (await loadInbox(env)).pending;
     await store.decide(id, "kept", "Good test", "user-1");
@@ -370,5 +378,121 @@ describe("publishing without review", () => {
     const [feed] = publicFeed([{ ...question, auto_publish: true }], await store.live());
     expect(feed).not.toHaveProperty("auto_publish");
     expect(feed.entries.map((item) => item.source_url)).toEqual(["https://example.com/a", "https://growthcircuit.club/blog/a"]);
+  });
+});
+
+describe("requests", () => {
+  const HOUR = 3_600_000;
+  const setup = async () => {
+    const { store, alarm } = createStore();
+    const id = await store.requestResearch(question, "Check pricing");
+    await store.alarm();
+    const state = async () => (await store.inbox()).activity.find((item) => item.id === id)?.work;
+    /** Jumps to the next alarm, the way the platform would. */
+    const next = async () => { vi.setSystemTime(alarm.at!); await store.alarm(); };
+    return { store, alarm, id, state, next };
+  };
+  const finish = (event_id: string, extra: Partial<Submission> = {}) => submission({ event_id, status: "nothing_found", sources: [], ...extra });
+
+  it("lets one agent work at a time, and a renewal keeps it", async () => {
+    const { store, alarm, id, state } = await setup();
+    expect(await store.claim(id, "grok-bot", false)).toMatchObject({ request: { state: "claimed", worker: "grok-bot", request: "Check pricing" } });
+    expect(await store.claim(id, "claude", false)).toHaveProperty("error");
+    expect(await store.claim(id, "claude", true)).toHaveProperty("error");
+    expect(await store.block(id, "claude", "Mine?")).toHaveProperty("error");
+    // A second run of the same agent has to stop too.
+    expect(await store.claim(id, "grok-bot", false)).toHaveProperty("error");
+    vi.setSystemTime(NOW + HOUR / 2);
+    expect(await store.claim(id, "grok-bot", true)).toHaveProperty("request");
+    expect(alarm.at).toBe(NOW + 1.5 * HOUR);
+    await store.submit(finish(id), []);
+    expect(await state()).toBe("done");
+    expect(await store.claim(id, "claude", false)).toHaveProperty("error");
+    expect(await store.unfinished()).toEqual([]);
+    vi.setSystemTime(NOW + DAY);
+    await store.alarm();
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("sends a quiet request three times, then asks a person", async () => {
+    const { store, id, state, next } = await setup();
+    await next();
+    expect(sentBodies().map((body) => body.try)).toEqual([1, 2]);
+    await store.claim(id, "grok-bot", false);
+    await next();
+    expect(sentBodies()).toHaveLength(3);
+    await next();
+    expect(sentBodies()).toHaveLength(3);
+    expect(await state()).toBe("stalled");
+    expect((await store.inbox()).needsUs).toMatchObject([{ event_id: id, state: "stalled" }]);
+
+    // Another agent can still pick it up, or a person can send it again.
+    expect(await store.settle(id, "again")).toBe(true);
+    await store.alarm();
+    expect(sentBodies()).toHaveLength(4);
+    expect(new Set(sentBodies().map((body) => body.event_id))).toEqual(new Set([id]));
+    expect(await store.settle(id, "again")).toBe(false);
+  });
+
+  it("holds a question for a person, then sends their answer without their name", async () => {
+    const { store, id, state } = await setup();
+    await store.claim(id, "grok-bot", false);
+    await store.block(id, "grok-bot", "Does list price count?");
+    await store.block(id, "grok-bot", "Do launch prices count?");
+    vi.setSystemTime(NOW + DAY);
+    await store.alarm();
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(await store.claim(id, "grok-bot", false)).toHaveProperty("error");
+    expect((await store.inbox()).needsUs[0].answers).toEqual([{ question: "Do launch prices count?", answer: null }]);
+
+    expect(await store.answer(id, "Yes, but say when they end.", "someone@example.com")).toBe(true);
+    expect(await store.answer(id, "Twice", "someone@example.com")).toBe(false);
+    await store.alarm();
+    const answers = [{ question: "Do launch prices count?", answer: "Yes, but say when they end." }];
+    expect(sentBodies()[1]).toMatchObject({ event_id: id, answers });
+    expect(await store.claim(id, "grok-bot", false)).toMatchObject({ request: { answers } });
+    expect(JSON.stringify([sentBodies(), await store.unfinished(), await store.inbox()])).not.toContain("someone@example.com");
+    expect(await state()).toBe("claimed");
+  });
+
+  it("finishes without a claim, and stays open when every source was rejected", async () => {
+    const { store, id, state } = await setup();
+    await store.submit(finish(id, { status: "found", sources: [source("http://bad.com")] }), []);
+    expect(await state()).toBe("open");
+    await store.submit(finish(id, { status: "failed", notes: "X was down" }), []);
+    expect((await store.inbox()).needsUs).toMatchObject([{ state: "failed", notes: "X was down" }]);
+    await store.submit(finish(id, { status: "found", sources: [source("https://example.com/new")] }), []);
+    expect(await state()).toBe("done");
+    // A late retry of the failure can't undo it.
+    await store.submit(finish(id, { status: "failed" }), []);
+    expect(await state()).toBe("done");
+  });
+
+  it("closes a request, and leaves tests out", async () => {
+    const { store, id, state } = await setup();
+    expect(await store.settle(id, "close")).toBe(false);
+    await store.block(id, "grok-bot", "Still want this?");
+    expect(await store.settle(id, "close")).toBe(true);
+    expect(await state()).toBe("closed");
+    expect(await store.claim(id, "grok-bot", false)).toHaveProperty("error");
+    const test = await store.sendTest();
+    expect(await store.unfinished()).toEqual([]);
+    expect(await store.claim(test, "grok-bot", false)).toHaveProperty("error");
+  });
+
+  it("doesn't send a request someone already picked up", async () => {
+    const { store } = createStore();
+    const id = await store.requestResearch(question, "Check pricing");
+    await store.claim(id, "claude", false);
+    await store.alarm();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps a claim that arrives while the ping is still being sent", async () => {
+    const { store } = createStore();
+    const id = await store.requestResearch(question, "Check pricing");
+    fetchMock.mockImplementation(async () => { await store.claim(id, "grok-bot", false); return new Response("ok"); });
+    await store.alarm();
+    expect(await store.unfinished()).toMatchObject([{ state: "claimed", claimed_until: new Date(NOW + HOUR).toISOString() }]);
   });
 });

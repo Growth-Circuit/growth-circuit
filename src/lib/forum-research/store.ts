@@ -8,6 +8,9 @@ import {
   type FeedQuestion,
   type LiveSource,
   type Ping,
+  type RequestAnswer,
+  type RequestState,
+  type ResearchRequest,
   type SourceResult,
   type SourceRow,
   type Submission,
@@ -25,8 +28,17 @@ const RETRY_DELAYS = [60_000, 5 * 60_000, 30 * 60_000, 2 * HOUR, 6 * HOUR];
 const MAX_SOURCES_PER_DAY = 100;
 const MAX_IDEAS_PER_DAY = 2;
 const MAX_AUTO_PER_DAY = 5;
+/** How long an agent gets to pick a request up, and to finish it before it has to renew. */
+const START_WITHIN = 2 * HOUR;
+const CLAIM_LASTS = HOUR;
+/** Times we send a request before a person has to step in. */
+const MAX_TRIES = 3;
 
 type Row = Record<string, SqlStorageValue>;
+type StoredAnswer = RequestAnswer & { answered_by: string | null };
+
+/** Leaves out who answered. */
+const publicAnswer = ({ question, answer }: StoredAnswer): RequestAnswer => ({ question, answer });
 
 /** Check active questions daily and quiet ones less. Slightly under a full day so a daily run never skips one. */
 export function checkInterval(quietFor: number) {
@@ -73,6 +85,10 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
         reviewed_at INTEGER, created_at INTEGER NOT NULL, UNIQUE (slug, url_key)
       );
       CREATE TABLE IF NOT EXISTS settings (slug TEXT PRIMARY KEY, looking_for TEXT, auto_publish INTEGER);
+      CREATE TABLE IF NOT EXISTS requests (
+        event_id TEXT PRIMARY KEY, state TEXT NOT NULL DEFAULT 'open', worker TEXT, check_at INTEGER,
+        tries INTEGER NOT NULL DEFAULT 1, answers TEXT NOT NULL DEFAULT '[]', updated_at INTEGER NOT NULL
+      );
     `);
   }
 
@@ -180,6 +196,7 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
       "INSERT INTO pings (id, type, slug, payload, next_at, created_at) VALUES (?, ?, ?, ?, ?, ?)",
       id, type, question?.slug ?? null, JSON.stringify(payload), now, now,
     );
+    if (type !== "test") this.sql.exec("INSERT INTO requests (event_id, updated_at) VALUES (?, ?)", id, now);
     return id;
   }
 
@@ -190,18 +207,35 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
   /** Pings wait here until the webhook is set up. The hourly sync wakes them once it is. */
   private async wake() {
     if (!this.configured()) return;
-    const [next] = this.rows("SELECT MIN(next_at) AS at FROM pings WHERE state = 'pending'");
+    const [next] = this.rows(`SELECT MIN(at) AS at FROM (
+      SELECT next_at AS at FROM pings WHERE state = 'pending'
+      UNION ALL SELECT check_at FROM requests WHERE state IN ('open', 'claimed') AND check_at IS NOT NULL
+    )`);
     if (typeof next?.at === "number") await this.ctx.storage.setAlarm(Math.max(next.at, Date.now()));
   }
 
   async alarm() {
     if (!this.configured()) return;
+    this.reopenQuiet();
     const due = this.rows("SELECT * FROM pings WHERE state = 'pending' AND next_at <= ? ORDER BY created_at LIMIT 10", Date.now());
     for (const ping of due) {
-      const error = await this.deliver(String(ping.payload));
+      const [work] = this.rows("SELECT state, tries, answers FROM requests WHERE event_id = ?", ping.id);
+      // Someone found it with list_requests before we got to send it.
+      if (work && work.state !== "open") {
+        this.sql.exec("UPDATE pings SET state = 'sent', error = NULL WHERE id = ?", ping.id);
+        continue;
+      }
+      const answers = work ? (JSON.parse(String(work.answers)) as StoredAnswer[]).map(publicAnswer) : [];
+      const error = await this.deliver({
+        ...(JSON.parse(String(ping.payload)) as Omit<Ping, "sent_at">),
+        ...(work && { try: Number(work.tries) }),
+        ...(answers.length > 0 && { answers }),
+      });
       const attempts = Number(ping.attempts) + 1;
       if (!error) {
         this.sql.exec("UPDATE pings SET state = 'sent', attempts = ?, error = NULL WHERE id = ?", attempts, ping.id);
+        // It may have been claimed or finished while we were sending it.
+        this.sql.exec("UPDATE requests SET check_at = ? WHERE event_id = ? AND state = 'open'", Date.now() + START_WITHIN, ping.id);
         continue;
       }
       const delay = RETRY_DELAYS[attempts - 1];
@@ -214,7 +248,7 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
     await this.wake();
   }
 
-  private async deliver(payload: string): Promise<string | null> {
+  private async deliver(payload: Omit<Ping, "sent_at">): Promise<string | null> {
     try {
       const response = await fetch(webhookUrl(this.env)!, {
         method: "POST",
@@ -222,7 +256,7 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
           Authorization: `Bearer ${this.env.FORUM_RESEARCH_WEBHOOK_KEY!.trim()}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ ...JSON.parse(payload), sent_at: new Date().toISOString() }),
+        body: JSON.stringify({ ...payload, sent_at: new Date().toISOString() }),
         redirect: "manual",
         signal: AbortSignal.timeout(15_000),
       });
@@ -231,6 +265,124 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
     } catch {
       return "Could not reach Grok Bot";
     }
+  }
+
+  /** Sends a request again when nobody started or finished it in time, up to MAX_TRIES. */
+  private reopenQuiet() {
+    const now = Date.now();
+    for (const row of this.rows("SELECT event_id, tries FROM requests WHERE state IN ('open', 'claimed') AND check_at <= ?", now)) {
+      if (Number(row.tries) >= MAX_TRIES) {
+        this.sql.exec("UPDATE requests SET state = 'stalled', worker = NULL, check_at = NULL, updated_at = ? WHERE event_id = ?", now, row.event_id);
+      } else {
+        this.sendAgain(String(row.event_id), Number(row.tries) + 1);
+      }
+    }
+  }
+
+  private sendAgain(id: string, tries: number) {
+    const now = Date.now();
+    this.sql.exec("UPDATE requests SET state = 'open', worker = NULL, check_at = NULL, tries = ?, updated_at = ? WHERE event_id = ?", tries, now, id);
+    this.sql.exec("UPDATE pings SET state = 'pending', attempts = 0, next_at = ?, error = NULL WHERE id = ?", now, id);
+  }
+
+  private readRequests(where: string, ...values: SqlStorageValue[]): ResearchRequest[] {
+    return this.rows(
+      `SELECT r.*, p.type, p.slug, p.payload, p.created_at, b.notes FROM requests r
+       JOIN pings p ON p.id = r.event_id LEFT JOIN submissions b ON b.id = 'sub_' || r.event_id WHERE ${where}`, ...values,
+    ).map((row) => {
+      const payload = JSON.parse(String(row.payload)) as Ping;
+      return {
+        event_id: String(row.event_id),
+        event: row.type as Ping["event"],
+        state: row.state as RequestState,
+        question_slug: row.slug as string | null,
+        request: payload.request ?? null,
+        post: payload.post?.text ?? null,
+        worker: row.worker as string | null,
+        claimed_until: row.state === "claimed" ? new Date(Number(row.check_at)).toISOString() : null,
+        try: Number(row.tries),
+        answers: (JSON.parse(String(row.answers)) as StoredAnswer[]).map(publicAnswer),
+        notes: row.notes as string | null,
+        asked_at: new Date(Number(row.created_at)).toISOString(),
+      };
+    });
+  }
+
+  /** Work that isn't finished, oldest first. */
+  async unfinished() {
+    return this.readRequests("r.state IN ('open', 'claimed', 'blocked', 'stalled') ORDER BY p.created_at LIMIT 50");
+  }
+
+  /** Why this worker can't act on a request, or the request when it can. */
+  private available(id: string, worker: string): { request: ResearchRequest } | { error: string } {
+    const [request] = this.readRequests("r.event_id = ?", id);
+    if (!request) return { error: "We don't have a request with that event_id." };
+    if (request.state === "done" || request.state === "closed") return { error: "That request is finished. There's nothing left to do." };
+    if (request.state === "failed") return { error: "That request was marked as failed. Nick or Lucy has to send it again." };
+    if (request.state === "claimed" && Date.parse(request.claimed_until!) > Date.now() && request.worker !== worker) {
+      return { error: `${request.worker} is already on it until ${request.claimed_until}.` };
+    }
+    return { request };
+  }
+
+  /** Gives one agent a request for an hour. Nobody else can take it until then. */
+  async claim(id: string, worker: string, renew: boolean): Promise<{ request: ResearchRequest } | { error: string }> {
+    const found = this.available(id, worker);
+    if ("error" in found) return found;
+    const { request } = found;
+    if (request.state === "blocked") return { error: "That request is waiting for an answer from Nick or Lucy. We'll send it again when they reply." };
+    const active = request.state === "claimed" && Date.parse(request.claimed_until!) > Date.now();
+    if (active && !renew) return { error: `A run called ${worker} is already on it until ${request.claimed_until}. If that's this run, set renew to true. If not, stop here.` };
+    if (!active && renew) return { error: "Your claim ran out. Claim it again without renew." };
+    this.sql.exec(
+      "UPDATE requests SET state = 'claimed', worker = ?, check_at = ?, updated_at = ? WHERE event_id = ?",
+      worker, Date.now() + CLAIM_LASTS, Date.now(), id,
+    );
+    await this.wake();
+    return { request: this.readRequests("r.event_id = ?", id)[0] };
+  }
+
+  /** Parks a request until Nick or Lucy answers. Asking again replaces the open question. */
+  async block(id: string, worker: string, question: string): Promise<{ status: "blocked" } | { error: string }> {
+    const found = this.available(id, worker);
+    if ("error" in found) return found;
+    const answers = this.answers(id).filter((item) => item.answer !== null);
+    answers.push({ question, answer: null, answered_by: null });
+    this.sql.exec(
+      "UPDATE requests SET state = 'blocked', worker = ?, check_at = NULL, answers = ?, updated_at = ? WHERE event_id = ?",
+      worker, JSON.stringify(answers), Date.now(), id,
+    );
+    return { status: "blocked" };
+  }
+
+  private answers(id: string): StoredAnswer[] {
+    const [row] = this.rows("SELECT answers FROM requests WHERE event_id = ?", id);
+    return row ? (JSON.parse(String(row.answers)) as StoredAnswer[]) : [];
+  }
+
+  /** Answers a blocked request and sends it out again. */
+  async answer(id: string, text: string, reviewer: string) {
+    const [row] = this.rows("SELECT state FROM requests WHERE event_id = ?", id);
+    if (row?.state !== "blocked") return false;
+    const answers = this.answers(id).map((item) => (item.answer === null ? { ...item, answer: text, answered_by: reviewer } : item));
+    this.sql.exec("UPDATE requests SET answers = ? WHERE event_id = ?", JSON.stringify(answers), id);
+    this.sendAgain(id, 1);
+    await this.wake();
+    return true;
+  }
+
+  /** `again` restarts a request that stalled or failed. `close` drops one that needs us. */
+  async settle(id: string, action: "again" | "close") {
+    const [row] = this.rows("SELECT state FROM requests WHERE event_id = ?", id);
+    const states = action === "again" ? ["stalled", "failed"] : ["stalled", "failed", "blocked"];
+    if (!states.includes(String(row?.state))) return false;
+    if (action === "again") {
+      this.sendAgain(id, 1);
+      await this.wake();
+    } else {
+      this.sql.exec("UPDATE requests SET state = 'closed', check_at = NULL, updated_at = ? WHERE event_id = ?", Date.now(), id);
+    }
+    return true;
   }
 
   /**
@@ -304,6 +456,14 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
         slug, now, now,
       );
     }
+    // When every source was rejected the request stays open, so the agent can fix and resend them.
+    const landed = input.status !== "found" || results.some((result) => result.status !== "rejected");
+    if (ping && slug !== null && landed) {
+      this.sql.exec(
+        "UPDATE requests SET state = ?, check_at = NULL, updated_at = ? WHERE event_id = ? AND state != 'done'",
+        input.status === "failed" ? "failed" : "done", now, input.event_id,
+      );
+    }
     return { results };
   }
 
@@ -367,10 +527,10 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
 
   async inbox() {
     const activity: Activity[] = this.rows(`
-      SELECT p.id, p.type AS kind, p.slug, p.payload, p.state, p.error, b.status AS result, b.notes, b.suggested_answer_change, p.created_at AS at
-        FROM pings p LEFT JOIN submissions b ON b.event_id = p.id
+      SELECT p.id, p.type AS kind, p.slug, p.payload, p.state, p.error, b.status AS result, b.notes, b.suggested_answer_change, r.state AS work, r.worker, p.created_at AS at
+        FROM pings p LEFT JOIN submissions b ON b.id = 'sub_' || p.id LEFT JOIN requests r ON r.event_id = p.id
       UNION ALL
-      SELECT id, 'check', slug, NULL, 'checked', NULL, status, notes, suggested_answer_change, created_at FROM submissions WHERE event_id IS NULL
+      SELECT id, 'check', slug, NULL, 'checked', NULL, status, notes, suggested_answer_change, NULL, NULL, created_at FROM submissions WHERE event_id IS NULL
       ORDER BY at DESC LIMIT 15
     `).map((row) => {
       const payload = row.payload ? (JSON.parse(String(row.payload)) as Ping) : null;
@@ -382,6 +542,8 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
         state: row.state as Activity["state"],
         error: row.error as string | null,
         result: row.result as Activity["result"],
+        work: row.work as Activity["work"],
+        worker: row.worker as string | null,
         notes: row.notes as string | null,
         suggested_answer_change: row.suggested_answer_change as string | null,
         at: Number(row.at),
@@ -392,6 +554,7 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
     return {
       jev: { decided: graded.length, agreed: graded.filter((source) => (source.grade!.failed.length === 0) === (source.state === "kept")).length },
       webhookReady: this.configured(),
+      needsUs: this.readRequests("r.state IN ('blocked', 'stalled', 'failed') ORDER BY r.updated_at DESC LIMIT 50"),
       pending: this.sources("s.state = 'pending' ORDER BY s.created_at DESC LIMIT 100"),
       auto: this.sources("s.state = 'auto' ORDER BY s.created_at DESC LIMIT 100"),
       kept: this.sources("s.state = 'kept' ORDER BY s.reviewed_at DESC LIMIT 30"),

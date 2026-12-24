@@ -41,7 +41,46 @@ export type Ping = {
   post?: { id: string; text: string };
   request?: string;
   known_urls?: string[];
+  /** Counts up when we send a request again. */
+  try?: number;
+  /** What Grok Bot asked about this request, and what Nick or Lucy said. */
+  answers?: RequestAnswer[];
 };
+
+export type RequestAnswer = { question: string; answer: string | null };
+
+/**
+ * `open` can be picked up. `claimed` has someone on it. `blocked` waits for an answer from us.
+ * `stalled` means nobody picked it up or finished it after several tries.
+ */
+export type RequestState = "open" | "claimed" | "blocked" | "stalled" | "failed" | "done" | "closed";
+
+/** Work we asked for, as the connector and the inbox see it. */
+export type ResearchRequest = {
+  event_id: string;
+  event: PingType;
+  state: RequestState;
+  question_slug: string | null;
+  request: string | null;
+  post: string | null;
+  worker: string | null;
+  claimed_until: string | null;
+  try: number;
+  answers: RequestAnswer[];
+  notes: string | null;
+  asked_at: string;
+};
+
+export const claimSchema = z.object({
+  event_id: z.string().trim().min(1).max(80),
+  worker: z.string().trim().regex(/^[\w .-]{1,40}$/, "Use letters, numbers, spaces, dots and dashes.").describe("Your name, such as grok-bot. Each agent needs its own."),
+  renew: z.boolean().default(false).describe("True when you already hold this request and need more time."),
+});
+export const blockSchema = z.object({
+  event_id: z.string().trim().min(1).max(80),
+  worker: claimSchema.shape.worker,
+  question: z.string().trim().min(1).max(1000).describe("What you need from Nick or Lucy, as one clear question."),
+});
 
 const short = (max: number) => z.string().trim().min(1).max(max);
 
@@ -134,6 +173,9 @@ export type Activity = {
   state: "pending" | "sent" | "failed" | "checked";
   error: string | null;
   result: Submission["status"] | null;
+  /** Null for tests, daily checks and anything sent before we tracked work. */
+  work: RequestState | null;
+  worker: string | null;
   notes: string | null;
   suggested_answer_change: string | null;
   at: number;
