@@ -137,6 +137,7 @@ Grok Bot researches the questions at `/q/*`. Its instructions are in `docs/grok-
 
 - The hourly cron job pings Grok Bot about new questions and new member replies. News entries never ping it.
 - Grok Bot sends sources back through the MCP connector at `/api/forum/mcp`.
+- Each ping is a request that stays open until it's finished. An agent claims it for an hour, then finishes it or asks a question that shows up in the inbox. Requests that go quiet are sent again, three times at most. More than one agent can share the work.
 - Nick and Lucy review them at `/admin/research`. Cloudflare Access handles sign-in. To add or remove someone, edit the policy on the "Growth Circuit research inbox" Access app.
 - Publishing a source puts it on the question page within a minute or two, with no deploy. Taking it down works the same way.
 - Every source is opened and graded by Jev (`src/lib/forum-research/grade.ts`).

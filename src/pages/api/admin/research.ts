@@ -14,6 +14,8 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("ask"), slug: z.string().max(120), request: z.string().trim().min(1).max(1000) }),
   z.object({ action: z.literal("retry"), id: z.string().max(80) }),
   z.object({ action: z.literal("auto"), slug: z.string().max(120), on: z.boolean() }),
+  z.object({ action: z.literal("answer"), id: z.string().max(80), answer: z.string().trim().min(1).max(1000) }),
+  z.object({ action: z.enum(["again", "close"]), id: z.string().max(80) }),
   z.object({ action: z.literal("test") }),
 ]);
 
@@ -41,6 +43,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
     await research.setAutoPublish(input.slug, input.on);
   } else if (input.action === "retry") {
     await research.retryPing(input.id);
+  } else if (input.action === "answer") {
+    if (!await research.answer(input.id, input.answer, admin)) return fail("That request isn't waiting for an answer anymore. Refresh the page.", 409);
+  } else if (input.action === "again" || input.action === "close") {
+    if (!await research.settle(input.id, input.action)) return fail("That request already moved on. Refresh the page.", 409);
   } else {
     await research.sendTest();
   }

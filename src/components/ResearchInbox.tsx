@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { InboxData } from "@/lib/forum-research/admin";
-import type { Activity, SourceRow } from "@/lib/forum-research/contract";
+import type { Activity, ResearchRequest, SourceRow } from "@/lib/forum-research/contract";
 import { CHECKS } from "@/lib/forum-research/grade";
 
 const EFFECTS = {
@@ -29,8 +29,19 @@ const RESULTS = { found: "found sources", nothing_found: "found nothing new", fa
 const day = (value: number | string) =>
   new Date(typeof value === "string" ? `${value}T00:00:00Z` : value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
+const NEEDS = { blocked: "Has a question", stalled: "Went quiet", failed: "Couldn't finish" } as const;
+
 function outcome(item: Activity) {
-  if (item.result) return `Grok Bot ${RESULTS[item.result]}`;
+  if (item.work === "claimed") return `${item.worker} is working on it`;
+  if (item.work === "blocked") return "Waiting for your answer";
+  if (item.work === "stalled") return "Nobody finished it after three tries";
+  if (item.work === "closed") return "You closed it";
+  if (item.work === "open" && item.state === "sent") return "Sent. Waiting for Grok Bot to start";
+  if (item.work === "open") return delivery(item);
+  return item.result ? `Grok Bot ${RESULTS[item.result]}` : delivery(item);
+}
+
+function delivery(item: Activity) {
   if (item.state === "failed") return `Not delivered. ${item.error ?? ""}`;
   if (item.state === "pending") return item.error ? `${item.error}. Trying again soon` : "Waiting to send";
   return "Sent to Grok Bot";
@@ -86,6 +97,35 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
     const text = data.webhookReady ? "On its way to Grok Bot." : "Saved. It will go out once the webhook is set up.";
     if (await send({ action: "ask", slug: values.get("slug"), request: values.get("request") }, { text })) form.reset();
   }
+
+  async function answer(event: FormEvent<HTMLFormElement>, id: string) {
+    event.preventDefault();
+    await send({ action: "answer", id, answer: new FormData(event.currentTarget).get("answer") }, { text: "Answer on its way to Grok Bot." });
+  }
+
+  const requestCard = (item: ResearchRequest) => {
+    const open = item.answers.find((entry) => entry.answer === null);
+    const close = <button className="ri-button" type="button" disabled={busy} onClick={() => void send({ action: "close", id: item.event_id }, { text: "Closed." })}>Close it</button>;
+    return (
+      <article className="ri-card" key={item.event_id}>
+        <p className="ri-for"><span className="ri-tag ri-tag--warn">{NEEDS[item.state as keyof typeof NEEDS]}</span>{item.question_slug && <a href={`/q/${item.question_slug}`}>{titles.get(item.question_slug) ?? item.question_slug}</a>}</p>
+        <h3>{open ? open.question : item.state === "failed" ? item.notes ?? "Grok Bot didn't say why." : "Nobody finished this after three tries."}</h3>
+        <p><strong>{item.event === "research.requested" ? "You asked:" : item.event === "reply.created" ? "New reply:" : "New question."}</strong> {item.request ?? item.post}</p>
+        {open ? (
+          <form onSubmit={(event) => void answer(event, item.event_id)}>
+            <label htmlFor={`answer-${item.event_id}`}>Your answer</label>
+            <textarea id={`answer-${item.event_id}`} name="answer" required maxLength={1000} />
+            <div className="ri-actions"><button className="ri-button ri-button--main" type="submit" disabled={busy}>Send answer</button>{close}</div>
+          </form>
+        ) : (
+          <div className="ri-actions">
+            <button className="ri-button ri-button--main" type="button" disabled={busy} onClick={() => void send({ action: "again", id: item.event_id }, { text: "Asking again." })}>Ask again</button>
+            {close}
+          </div>
+        )}
+      </article>
+    );
+  };
 
   const heading = (source: SourceRow) => (
     <>
@@ -143,6 +183,13 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
       </div>
 
       <div className="ri-main">
+        {data.needsUs.length > 0 && (
+          <section aria-labelledby="ri-needs">
+            <h2 id="ri-needs">{data.needsUs.length === 1 ? "1 request needs you" : `${data.needsUs.length} requests need you`}</h2>
+            {data.needsUs.map(requestCard)}
+          </section>
+        )}
+
         {data.auto.length > 0 && (
           <section aria-labelledby="ri-auto">
             <h2 id="ri-auto">{data.auto.length} live without review</h2>
@@ -237,7 +284,7 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
                 {item.kind === "research.requested" && item.text && <p>{item.text}</p>}
                 <p className="ri-meta">{outcome(item)} · {day(item.at)}</p>
                 {item.result && item.result !== "found" && item.notes && <p>{item.notes}</p>}
-                {item.state === "failed" && <button className="ri-link" type="button" disabled={busy} onClick={() => void send({ action: "retry", id: item.id }, { text: "Trying again." })}>Try again</button>}
+                {item.state === "failed" && (item.work === null || item.work === "open") && <button className="ri-link" type="button" disabled={busy} onClick={() => void send({ action: "retry", id: item.id }, { text: "Trying again." })}>Try again</button>}
               </li>
             ))}
           </ul>

@@ -6,8 +6,8 @@ Our forum is made of questions. Each question has one permanent page at `https:/
 
 It works in both directions:
 
-1. **We ping you** when someone posts a question or reply that needs research.
-2. **You send back** what you found. On some questions a strong first-hand source goes live right away. Everything else waits for Nick or Lucy.
+1. **We ping you** when someone posts a question or reply that needs research. Each ping is a request, and we track it until it's finished.
+2. **You claim it**, do the research and **send back** what you found. On some questions a strong first-hand source goes live right away. Everything else waits for Nick or Lucy. If you get stuck, you ask them through the connector.
 3. **We tell you** what we kept, what we dropped and why. You use that to get better.
 
 ## Set this up now
@@ -66,11 +66,26 @@ Every ping is one JSON object:
 
 `actor` is `member` for a member reply and `admin` for anything from Nick or Lucy. If several replies arrive together, `post.text` holds all of them. `post`, `request` and `known_urls` can be missing, and a `test` has no `question`. The page has a plain text copy at the same URL with `.md` added. Read it first for the full conversation. If it doesn't load, work from the ping and say so in your notes.
 
+Two more fields can show up when we send a request again. `try` counts how many times we've sent it. `answers` holds the questions you asked about it and what Nick or Lucy said. Follow their answers the same way you follow `request`.
+
+## Claim, work, finish
+
+Every request except `test` goes through the same steps:
+
+1. **Claim it first.** Call `claim_request` with the `event_id` and `worker` set to `grok-bot`. If it returns an error, stop. Someone else has it, or it's already finished.
+2. **Read what comes back.** It has the request and any `answers`.
+3. **Do the work.** You have one hour. If you need longer, call `claim_request` again with `renew: true` before the hour is up.
+4. **Finish it** with one `submit_research` call, using the same `event_id`. Send `nothing_found` when there's nothing new, and `failed` when it can't be done. If every source comes back `rejected`, fix them and send them again.
+
+**If you're stuck**, call `block_request` with one clear question. Use it when you need a decision, when a tool is missing something you need, or when you can't tell what we want. Then post one line in our chat with the question and `https://growthcircuit.club/admin/research`, and stop. We send you the same `event_id` again once Nick or Lucy answers, so claim it again then. Don't hold findings back in chat, and don't guess.
+
+If you don't claim a request within two hours, or a claim runs out, we send it again. After three tries it goes to Nick and Lucy.
+
 Skip an event when:
 
-- You already handled that `event_id`.
+- `claim_request` returns an error.
 - `actor` is `bot`. This keeps us from pinging each other in a loop.
-- The post has nothing to look up, such as "thanks" or a joke. Send back `nothing_found` with a one-line note.
+- The post has nothing to look up, such as "thanks" or a joke. Claim it and send back `nothing_found` with a one-line note.
 - The `version` or `event` is one you don't recognize. Tell Nick in chat and stop.
 
 ## How to research
@@ -170,12 +185,13 @@ If the call fails, try again up to two times with the same `event_id`, then tell
 ## Daily watch
 
 1. Call `get_feedback` with `since` set to your last run to see what Nick and Lucy kept or dropped. Apply the reasons to today's research.
-2. Call `list_questions` with `due: true`. It returns only the questions that need a check today. We check active questions more often and quiet ones less.
-3. For each one, call `get_question`, then look for anything new since its `last_checked_at`. Cover its `looking_for` note too. Search X first, then the web.
-4. Call `submit_research` once for each question you checked, even when you found nothing. That's how we know it was checked.
-5. If you spot a strong post that fits no question, send it with `suggested_question`. Send **two at most per day**.
+2. Call `list_requests`. Claim and finish anything `open` or `stalled` before you look for news.
+3. Call `list_questions` with `due: true`. It returns only the questions that need a check today. We check active questions more often and quiet ones less.
+4. For each one, call `get_question`, then look for anything new since its `last_checked_at`. Cover its `looking_for` note too. Search X first, then the web.
+5. Call `submit_research` once for each question you checked, even when you found nothing. That's how we know it was checked.
+6. If you spot a strong post that fits no question, send it with `suggested_question`. Send **two at most per day**.
 
-Post in chat only when a source has the effect `changes` or something failed. No daily "nothing to report" message.
+Post in chat only when a source has the effect `changes`, you're blocked or something failed. No daily "nothing to report" message.
 
 ## Connector tools
 
@@ -183,10 +199,13 @@ Post in chat only when a source has the effect `changes` or something failed. No
 | --- | --- |
 | `list_questions` | Lists questions. `due: true` returns only the ones to check today. |
 | `get_question` | Returns one question with its answer, conversation, `looking_for`, known URLs and `last_checked_at`. |
-| `submit_research` | Sends your findings, and tells you what went live. Safe to retry. |
+| `list_requests` | Lists requests that aren't finished, and who has them. |
+| `claim_request` | Takes a request for an hour, or renews it. Claim before you work. |
+| `block_request` | Asks Nick or Lucy a question, and pauses the request until they answer. |
+| `submit_research` | Sends your findings, finishes the request, and tells you what went live. Safe to retry. |
 | `get_feedback` | Returns what was kept or dropped, with reasons. Covers the last 14 days unless you set `since`. |
 
-If a tool is missing or behaves differently from this file, stop and tell Nick. Don't look for another way in.
+If a tool is missing or behaves differently from this file, reload the connector's tools once. If it's still wrong, stop and tell Nick. Don't look for another way in.
 
 ## Hard rules
 
