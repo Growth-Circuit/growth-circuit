@@ -133,7 +133,7 @@ The database-policy command requires the local Supabase foundation added with th
 
 ### Forum research
 
-Grok Bot researches the questions at `/q/*`. Its instructions are in `docs/grok-bot-forum-research.md`.
+Grok Bot researches the questions at `/q/*`. The connector serves its instructions from `docs/grok-bot-forum-research.md`, so merging a change to that file updates the bot. `docs/grok-bot-setup.md` covers one-time setup.
 
 - The hourly cron job pings Grok Bot about new questions and new member replies. News entries never ping it.
 - Grok Bot sends sources back through the MCP connector at `/api/forum/mcp`.
