@@ -171,26 +171,32 @@ test("the blog features the newest post when it is marked featured", async ({ pa
   await expect(page.getByText("No posts yet.")).toHaveCount(0);
   await expect(listed.getByRole("heading", { name: aiSurveyTitle })).toHaveCount(0);
 
+  const workshopsTitle = "AI marketing workshops and demo nights in NYC";
+  const calendarsTitle = "The best NYC AI and marketing event calendars (and how we filter them)";
   const evalsTitle = "I tested 4 AI decision models on 13,000 LinkedIn contacts. The $0 one was just as good.";
   const newsletterTitle = "How we use Jev to quickly source events for our NYC marketing events newsletter";
   const latestShowAndTellTitle = "Show & Tell: LinkedIn Job Roundups, Website Visitor Outreach and an AI Content Editor";
   const showAndTellTitle = "Show & Tell: Proactive Agents, Jev and Agent Marketing";
   const grokBotTitle = "How We Run Growth Circuit With Grok Bot";
 
+  await expect(listed.getByRole("heading", { name: workshopsTitle })).toBeVisible();
+  await expect(listed.getByRole("heading", { name: calendarsTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: evalsTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: newsletterTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: latestShowAndTellTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: showAndTellTitle })).toBeVisible();
   await expect(listed.getByRole("heading", { name: grokBotTitle })).toBeVisible();
 
-  // Newest remaining first: Dec 16 evals post, Dec 14 newsletter post, Nov 13 recap, Oct 25 Show & Tell, Oct 7 Grok Bot post
+  // Newest remaining first: Dec 22 guides, Dec 16 evals post, Dec 14 newsletter post, Nov 13 recap, Oct 25 Show & Tell, Oct 7 Grok Bot post
   const cards = listed.locator(".blog-index-card");
-  await expect(cards).toHaveCount(5);
-  await expect(cards.first().getByRole("heading")).toHaveText(evalsTitle);
-  await expect(cards.nth(1).getByRole("heading")).toHaveText(newsletterTitle);
-  await expect(cards.nth(2).getByRole("heading")).toHaveText(latestShowAndTellTitle);
-  await expect(cards.nth(3).getByRole("heading")).toHaveText(showAndTellTitle);
-  await expect(cards.nth(4).getByRole("heading")).toHaveText(grokBotTitle);
+  await expect(cards).toHaveCount(7);
+  await expect(cards.first().getByRole("heading")).toHaveText(workshopsTitle);
+  await expect(cards.nth(1).getByRole("heading")).toHaveText(calendarsTitle);
+  await expect(cards.nth(2).getByRole("heading")).toHaveText(evalsTitle);
+  await expect(cards.nth(3).getByRole("heading")).toHaveText(newsletterTitle);
+  await expect(cards.nth(4).getByRole("heading")).toHaveText(latestShowAndTellTitle);
+  await expect(cards.nth(5).getByRole("heading")).toHaveText(showAndTellTitle);
+  await expect(cards.nth(6).getByRole("heading")).toHaveText(grokBotTitle);
 
   await expect(listed.getByRole("link", { name: new RegExp(evalsTitle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) })).toHaveAttribute(
     "href",
@@ -245,14 +251,14 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
   await expect(toolIcons.nth(4)).toHaveAccessibleName("OpenRouter");
 
   const images = [
-    ["accuracy-vague-vs-clear.png", "1600", "820"],
-    ["three-more-questions.png", "1600", "1090"],
+    ["accuracy-vague-vs-clear.png", "1600", "974"],
+    ["three-more-questions.png", "1600", "1252"],
     ["leader-question-three-versions.png", "1600", "700"],
     ["crm-impact-before-after.png", "1600", "680"],
-    ["rules-first-vs-model-only.png", "1600", "740"],
-    ["free-vs-paid-accuracy.png", "1600", "800"],
+    ["rules-first-vs-model-only.png", "1600", "806"],
+    ["free-vs-paid-accuracy.png", "1600", "876"],
     ["profile-data-ablation.png", "1600", "840"],
-    ["cost-and-speed.png", "1600", "680"],
+    ["cost-and-speed.png", "1600", "746"],
     ["weekly-cost-by-experiment.png", "1600", "760"],
   ] as const;
   const rendered = page.locator(".blog-post-body img");

@@ -1,3 +1,4 @@
+import { contentSecurityPolicy } from "@/lib/content-security-policy";
 import { handle } from "@astrojs/cloudflare/handler";
 import {
   notifyBuzzOfSubmission,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/crm-sync";
 import { handleNotionWebhook } from "@/lib/notion-webhook";
 import { isPrivateAnalyticsPath, isStaticAssetPath, sendProfoundAnalytics } from "@/lib/profound-agent-analytics";
+import { getCanonicalNoTrailingSlashUrl } from "@/lib/canonical-url";
 
 export { CrmPersonLock } from "@/lib/crm-person-lock";
 
@@ -210,6 +212,14 @@ async function fetchStaticAsset(request: Request, env: WorkerEnv): Promise<Respo
     headers: request.headers,
     redirect: "manual",
   }));
+  // Cloudflare combines matching _headers policies. Set one policy on the
+  // prerendered homepage so a second frame-src cannot block the calendar.
+  const url = new URL(request.url);
+  if (url.pathname === "/" && (asset.ok || asset.status === 304)) {
+    const home = new Response(asset.body, asset);
+    home.headers.set("Content-Security-Policy", contentSecurityPolicy(url));
+    return home;
+  }
   if (asset.status !== 404) return asset;
   void asset.body?.cancel().catch(() => {});
   return null;
@@ -226,6 +236,14 @@ async function serveRequest(
   }
   if (url.pathname === "/api/supabase/auth-email-hook") {
     return handleSupabaseAuthEmailHook(request, env);
+  }
+
+  const canonicalUrl = getCanonicalNoTrailingSlashUrl(url, request.method);
+  if (canonicalUrl) {
+    return new Response(null, {
+      status: 301,
+      headers: { Location: canonicalUrl.toString() },
+    });
   }
 
   // Keep Cloudflare's asset response, including redirects and conditional requests.

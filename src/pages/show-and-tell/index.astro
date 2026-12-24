@@ -1,0 +1,378 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import NewsletterSignup from "@/components/NewsletterSignup.astro";
+import ToolIcons from "@/components/ToolIcons.astro";
+import { blogPostPath, formatBlogDate, sortPostsNewestFirst } from "@/lib/blog";
+import { GROWTH_CIRCUIT_CALENDAR_URL } from "@/lib/luma-hosted-events";
+import { SHOW_AND_TELL_DESCRIPTION } from "@/lib/page-copy";
+import { breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
+
+export const prerender = true;
+
+const showAndTellPosts = sortPostsNewestFirst(
+  (await getCollection("blog"))
+    .filter((post) => post.data.category === "Show & Tell")
+    .map((post) => ({
+      id: post.id,
+      title: post.data.title,
+      description: post.data.description,
+      publishDate: post.data.publishDate,
+      tools: post.data.tools ?? [],
+    })),
+);
+
+const formatPoints = [
+  {
+    title: "5 minutes per demo",
+    body: "Share your screen and walk through something you actually built with AI: an agent, a Clay or n8n workflow, a Claude skill, or an internal marketing tool.",
+  },
+  {
+    title: "No slide deck required",
+    body: "Skip the polished presentation. Open the repo, workflow, or live app and show how it works under the hood.",
+  },
+  {
+    title: "Works in progress welcome",
+    body: "Half-baked ideas and rough prototypes are encouraged. Getting candid feedback from other marketing engineers is the whole point.",
+  },
+  {
+    title: "Remote Friday calls",
+    body: "Hosted live on Zoom so marketers outside New York can join, demo, and trade notes with builders everywhere.",
+  },
+  {
+    title: "Live builder Q&A",
+    body: "Every demo is followed by open discussion on what worked, what broke, and how other teams are solving the same problem.",
+  },
+  {
+    title: "Zero sales pitches",
+    body: "No vendor demos and no pressure to present. Most people show up just to see what everyone else is trying.",
+  },
+];
+
+const showAndTellFaq = [
+  {
+    question: "Do I need to live in New York to join Growth Circuit Show & Tell?",
+    answer:
+      "No. While our house parties and meetups are in NYC, Show & Tell is a remote Friday call on Zoom open to marketing engineers and AI builders anywhere.",
+  },
+  {
+    question: "Can I share a work-in-progress AI, Clay, or n8n workflow for feedback?",
+    answer:
+      "Yes. Half-baked builds and works in progress are welcome. Members regularly bring rough prototypes, agent workflows, Claude skills, and enrichment pipelines specifically to get feedback from other builders.",
+  },
+  {
+    question: "Do I need a slide deck or have to present?",
+    answer:
+      "No slide deck is required, and nobody has to present. If you want to demo, you get 5 minutes to share your screen and talk through what you built. If you just want to watch and ask questions, that is completely fine.",
+  },
+  {
+    question: "Where can I read recaps of past Show & Tell sessions?",
+    answer:
+      "Every written recap is listed on this page and archived on the Growth Circuit blog, including the tools, agents, and workflows members demoed.",
+  },
+];
+---
+
+<BaseLayout
+  title="Show & Tell"
+  description={SHOW_AND_TELL_DESCRIPTION}
+  path="/show-and-tell"
+  bodyClass="sky-page pivot-page"
+  jsonLd={[
+    breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Show & Tell", path: "/show-and-tell" },
+    ]),
+    faqPageJsonLd(showAndTellFaq),
+  ]}
+>
+  <section class="shell listing-hero listing-hero--compact">
+    <h1>Growth Circuit Show &amp; Tell.</h1>
+    <p>
+      Our casual remote Friday call where marketing engineers take 5 minutes to demo what they built with AI. No slide deck required, works in progress welcome, and zero sales pitches.
+    </p>
+    <div class="sat-hero-actions">
+      <a class="sat-btn-primary" href="#newsletter">Get invites in the newsletter</a>
+      <a class="sat-btn-secondary" href={GROWTH_CIRCUIT_CALENDAR_URL} target="_blank" rel="noopener noreferrer">
+        View upcoming dates on Luma ↗
+      </a>
+    </div>
+  </section>
+
+  <section class="shell sat-section" aria-labelledby="sat-format-heading">
+    <h2 id="sat-format-heading">How Show &amp; Tell works</h2>
+    <p class="sat-intro">
+      Most marketers who build tools and agents are the only person doing it on their team. Show &amp; Tell is a room of builders comparing notes on what actually ships.
+    </p>
+    <div class="sat-format-grid">
+      {formatPoints.map((point) => (
+        <article class="sat-format-card">
+          <h3>{point.title}</h3>
+          <p>{point.body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="shell sat-section" aria-labelledby="sat-recaps-heading">
+    <h2 id="sat-recaps-heading">Past Show &amp; Tell recaps</h2>
+    <p class="sat-intro">
+      Read notes from previous calls, including the exact agents, benchmarks, and workflows members walked through live.
+    </p>
+    {showAndTellPosts.length > 0 ? (
+      <ol class="sat-recap-list">
+        {showAndTellPosts.map((post) => (
+          <li class="sat-recap-card">
+            <p class="eyebrow">
+              <time datetime={post.publishDate}>{formatBlogDate(post.publishDate)}</time>
+            </p>
+            <h3>
+              <a href={blogPostPath(post.id)}>{post.title}</a>
+            </h3>
+            <p class="sat-recap-desc">{post.description}</p>
+            {post.tools.length > 0 && (
+              <div class="sat-recap-tools">
+                <ToolIcons tools={post.tools} />
+              </div>
+            )}
+            <a class="sat-recap-link" href={blogPostPath(post.id)}>Read the recap →</a>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <div class="directory-empty">
+        <p>Recaps from upcoming calls will appear here.</p>
+        <a href="/blog">Browse the blog →</a>
+      </div>
+    )}
+  </section>
+
+  <section class="shell sat-section sat-faq" aria-labelledby="sat-faq-heading">
+    <h2 id="sat-faq-heading">Common questions</h2>
+    <dl class="sat-faq-list">
+      {showAndTellFaq.map((item) => (
+        <div class="sat-faq-item">
+          <dt>{item.question}</dt>
+          <dd>{item.answer}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <NewsletterSignup layout="paired" />
+</BaseLayout>
+
+<style>
+  .sat-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 26px;
+  }
+
+  .sat-btn-primary,
+  .sat-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .sat-btn-primary {
+    background: #17313a;
+    color: #ffffff;
+    border: 1px solid #17313a;
+  }
+
+  .sat-btn-primary:hover {
+    background: #2f6d52;
+    border-color: #2f6d52;
+  }
+
+  .sat-btn-secondary {
+    background: #fffefb;
+    color: #17313a;
+    border: 1px solid #17313a;
+  }
+
+  .sat-btn-secondary:hover {
+    background: #e8f3f6;
+  }
+
+  .sat-section {
+    padding-top: 52px;
+    padding-bottom: 12px;
+  }
+
+  .sat-section h2 {
+    margin: 0 0 12px;
+    font-size: clamp(28px, 3.4vw, 44px);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: #17313a;
+  }
+
+  .sat-intro {
+    margin: 0 0 28px;
+    max-width: 720px;
+    color: #4d6570;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .sat-format-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .sat-format-card {
+    padding: 24px;
+    border: 1px solid #b8ced3;
+    border-radius: 20px;
+    background: #fffefb;
+  }
+
+  .sat-format-card h3 {
+    margin: 0 0 8px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #17313a;
+    letter-spacing: -0.02em;
+  }
+
+  .sat-format-card p {
+    margin: 0;
+    color: #4d6570;
+    font-size: 15px;
+    line-height: 1.58;
+  }
+
+  .sat-recap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sat-recap-card {
+    padding: 28px 30px;
+    border: 1px solid #b8ced3;
+    border-radius: 20px;
+    background: #fffefb;
+  }
+
+  .sat-recap-card .eyebrow {
+    margin: 0 0 10px;
+  }
+
+  .sat-recap-card h3 {
+    margin: 0 0 12px;
+    font-size: clamp(22px, 2.6vw, 32px);
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    color: #17313a;
+  }
+
+  .sat-recap-card h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .sat-recap-card h3 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .sat-recap-desc {
+    margin: 0;
+    max-width: 760px;
+    color: #4d6570;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .sat-recap-tools {
+    margin-bottom: 18px;
+  }
+
+  .sat-recap-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: #2f6d52;
+    font-size: 15px;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .sat-faq-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 24px 0 0;
+  }
+
+  .sat-faq-item {
+    padding: 24px;
+    border: 1px solid #b8ced3;
+    border-radius: 20px;
+    background: #fffefb;
+  }
+
+  .sat-faq-item dt {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #17313a;
+    line-height: 1.3;
+  }
+
+  .sat-faq-item dd {
+    margin: 0;
+    color: #4d6570;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 960px) {
+    .sat-format-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sat-faq-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .sat-section {
+      padding-top: 38px;
+    }
+
+    .sat-format-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .sat-recap-card {
+      padding: 22px 20px;
+    }
+
+    .sat-hero-actions {
+      flex-direction: column;
+    }
+
+    .sat-btn-primary,
+    .sat-btn-secondary {
+      width: 100%;
+    }
+  }
+</style>

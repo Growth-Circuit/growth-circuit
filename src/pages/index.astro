@@ -15,7 +15,7 @@ import { HOME_DESCRIPTION, HOME_LEDE, HOME_TITLE } from "@/lib/page-copy";
 import { faqPageJsonLd } from "@/lib/seo";
 ---
 <!doctype html>
-<html lang="en"><head>
+<html lang="en" data-release={process.env.GITHUB_SHA}><head>
 <SiteHead title={HOME_TITLE} appendSiteName={false} description={HOME_DESCRIPTION} jsonLd={[faqPageJsonLd(homepageFaq)]} />
 </head><body class="gc-home" id="gc-site"><a class="skip" href="#main-content">Skip to content</a><main>
 <div class="gc" data-homepage-scene>

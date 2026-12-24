@@ -67,7 +67,7 @@ This is the unsexy work that I don't want to do, or would forget completely to d
 
 ![Newsletter bot](/blog/how-we-run-growth-circuit-with-grok-bot/img/newsletter.png)
 
-The Newsletter bot researches public NYC marketing events, decides which ones fit, and stages a draft in Loops, then I edit it and send it myself. It pulls from Luma, Partiful, community calendars, and public invites. 
+The [Newsletter bot](/blog/how-our-weekly-newsletter-system-works) researches public NYC marketing events, decides which ones fit, and stages a draft in Loops, then I edit it and send it myself. It pulls from Luma, Partiful, community calendars, and public invites.
 
 We built an event classifier in Jev that filters all those events down to the ones that are actually helpful for marketers. It's about 95% accurate now (meaning it correctly filters for the right events 95% of the time). When it's unsure about one, it pings me and I give it a thumbs up or down.
 

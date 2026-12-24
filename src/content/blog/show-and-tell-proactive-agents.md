@@ -49,7 +49,7 @@ Show & Tell is our casual Friday call. Growth Circuit members show what they're 
 
 ## What I showed: the Grok Bot workflow behind our newsletter
 
-Grok Bot and a Jev classifier draft our weekly NYC events newsletter end to end, and I only weigh in on the calls it's unsure about. Every Friday it starts a new draft and researches events from these sources:
+[Grok Bot](/blog/how-we-run-growth-circuit-with-grok-bot) and a Jev classifier draft our [weekly NYC events newsletter](/blog/how-our-weekly-newsletter-system-works) end to end, and I only weigh in on the calls it's unsure about. Every Friday it starts a new draft and researches events from these sources:
 
 * Both of my Gmails and both of my calendars (Profound and personal)
 * The Growth Circuit events page
@@ -139,7 +139,7 @@ Show & Tell is a casual call where Growth Circuit members demo what they're buil
 
 ### How does the Growth Circuit newsletter get made?
 
-Grok Bot researches NYC events every Friday from my inboxes, calendars, and a list of Luma and Partiful pages. A Jev classifier keeps only the events useful for marketers, the draft is stored in Notion, and anything the classifier isn't sure about comes to me as a yes or no.
+Grok Bot researches [NYC events](/blog/nyc-ai-marketing-event-calendars) every Friday from my inboxes, calendars, and a list of Luma and Partiful pages. A Jev classifier keeps only the events useful for marketers, the draft is stored in Notion, and anything the classifier isn't sure about comes to me as a yes or no.
 
 ### What is Hermes?
 

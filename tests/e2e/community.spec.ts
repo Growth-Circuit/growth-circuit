@@ -80,7 +80,10 @@ test("the homepage links to the public member directory", async ({ page, request
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Meet the community", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Explore member projects" })).toHaveAttribute("href", "/people");
-  const response = await request.get("/people/", { maxRedirects: 0 });
+  const slashResponse = await request.get("/people/", { maxRedirects: 0 });
+  expect(slashResponse.status()).toBe(301);
+  expect(new URL(slashResponse.headers().location || "", "http://127.0.0.1:4321").pathname).toBe("/people");
+  const response = await request.get("/people", { maxRedirects: 0 });
   expect(response.status()).toBe(200);
   expect((await request.get("/people/someone", { maxRedirects: 0 })).status()).toBe(404);
 });
@@ -111,6 +114,8 @@ test("public event and newsletter navigation is keyboard reachable", async ({ pa
   const events = navigation.getByRole("link", { name: "Events", exact: true });
   await events.focus();
   await expect(events).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(navigation.getByRole("link", { name: "Jobs", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(navigation.getByRole("link", { name: "Subscribe free", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");

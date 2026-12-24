@@ -1,3 +1,4 @@
+import { contentSecurityPolicy } from "@/lib/content-security-policy";
 import { defineMiddleware } from "astro:middleware";
 import {
   COMMUNITY_CSRF_COOKIE,
@@ -9,6 +10,9 @@ import {
   validateCsrfRequest,
 } from "@/lib/community-auth";
 import { createUserSupabaseClient, type SupabaseRuntimeEnv } from "@/lib/supabase-server";
+import { getCanonicalNoTrailingSlashUrl } from "@/lib/canonical-url";
+
+export { getCanonicalNoTrailingSlashUrl };
 
 type CommunityRuntimeEnv = SupabaseRuntimeEnv & {
   COMMUNITY_E2E_MODE?: string;
@@ -66,18 +70,7 @@ function isPrivateCommunityRequest(url: URL) {
 }
 
 function applySecurityHeaders(response: Response, requestUrl: URL, noStore: boolean) {
-  response.headers.set("Content-Security-Policy", [
-    "default-src 'self'",
-    "base-uri 'self'",
-    "frame-ancestors 'none'",
-    `frame-src 'self'${requestUrl.pathname === "/" ? " https://luma.com" : ""}`,
-    "form-action 'self'",
-    "object-src 'none'",
-    "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https:",
-    `connect-src 'self' ${requestUrl.origin} https://*.supabase.co https://cloudflareinsights.com`,
-  ].join("; "));
+  response.headers.set("Content-Security-Policy", contentSecurityPolicy(requestUrl));
   response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   response.headers.set("Referrer-Policy", noStore ? "no-referrer" : "strict-origin-when-cross-origin");
@@ -135,6 +128,18 @@ export const onRequest = defineMiddleware(async (context, next) => {
       contributionUrl: "/people/contribute",
     }, { status: 410 });
     applySecurityHeaders(response, requestUrl, true);
+    return response;
+  }
+
+  const canonicalUrl = context.isPrerendered
+    ? null
+    : getCanonicalNoTrailingSlashUrl(requestUrl, context.request.method);
+  if (canonicalUrl) {
+    const response = new Response(null, {
+      status: 301,
+      headers: { Location: canonicalUrl.toString() },
+    });
+    applySecurityHeaders(response, requestUrl, false);
     return response;
   }
 
