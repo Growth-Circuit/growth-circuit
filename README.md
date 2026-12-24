@@ -137,7 +137,7 @@ Grok Bot researches the questions at `/q/*`. Its instructions are in `docs/grok-
 
 - The hourly cron job pings Grok Bot about new questions and new member replies. News entries never ping it.
 - Grok Bot sends sources back through the MCP connector at `/api/forum/mcp`.
-- Nick and Lucy review them at `/admin/research`. Reviewing needs an account listed in `community_admins`.
+- Nick and Lucy review them at `/admin/research`. Cloudflare Access handles sign-in. To add or remove someone, edit the policy on the "Growth Circuit research inbox" Access app.
 - Keeping a source gives you a news entry to paste into the question's YAML file. Nothing publishes itself.
 
 Set these as encrypted Worker secrets. Each side stays off until its secrets exist:

@@ -6,19 +6,16 @@ import { loadInbox } from "@/lib/forum-research/admin";
 import type { ForumBindings } from "@/lib/forum-research/feed";
 
 Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
-const { user, role } = Astro.locals.communityIdentity;
-if (!user) return Astro.redirect("/auth?next=/admin/research", 303);
-const allowed = role === "admin";
-if (!allowed) Astro.response.status = 403;
-const inbox = allowed ? await loadInbox(env as unknown as ForumBindings) : null;
+if (!Astro.locals.researchAdmin) return new Response("Not found", { status: 404 });
+const inbox = await loadInbox(env as unknown as ForumBindings);
 ---
 
 <BaseLayout title="Research inbox" description="Review what Grok Bot found." path="/admin/research" bodyClass="sky-page pivot-page" noindex>
   <header class="shell listing-hero listing-hero--compact">
     <h1>Research inbox</h1>
-    <p>{inbox ? "Grok Bot finds sources for our questions. You decide what goes on the site." : `You're signed in as ${user.email}, which isn't an admin account. Ask Nick to add it.`}</p>
+    <p>Grok Bot finds sources for our questions. You decide what goes on the site.</p>
   </header>
-  {inbox && <ResearchInbox client:load csrfToken={Astro.locals.csrfToken} initial={inbox} />}
+  <ResearchInbox client:load csrfToken={Astro.locals.csrfToken} initial={inbox} />
 </BaseLayout>
 
 <style is:global>

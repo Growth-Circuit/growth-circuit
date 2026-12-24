@@ -18,11 +18,10 @@ const actionSchema = z.discriminatedUnion("action", [
 
 const fail = (error: string, status: number) => Response.json({ error }, { status });
 
-/** The middleware checks the CSRF token and origin before this runs. */
+/** The middleware checks the Cloudflare Access login, CSRF token and origin before this runs. */
 export const POST: APIRoute = async ({ request, locals }) => {
-  const { role, user } = locals.communityIdentity;
-  if (!user) return fail("Your sign-in expired. Refresh the page to sign in again.", 401);
-  if (role !== "admin") return fail("Not found", 404);
+  const admin = locals.researchAdmin;
+  if (!admin) return fail("Not found", 404);
 
   const parsed = actionSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail("That didn't look right. Refresh the page and try again.", 400);
@@ -31,7 +30,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const research = forumResearch(bindings);
   const input = parsed.data;
   if (input.action === "decide") {
-    if (!await research.decide(input.id, input.state, input.reason || null, user.id)) return fail("That source is gone. Refresh the page.", 404);
+    if (!await research.decide(input.id, input.state, input.reason || null, admin)) return fail("That source is gone. Refresh the page.", 404);
   } else if (input.action === "ask") {
     const question = (await loadQuestions(bindings)).find((item) => item.slug === input.slug);
     if (!question) return fail("That question isn't live yet.", 404);

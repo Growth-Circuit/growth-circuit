@@ -11,10 +11,11 @@ import {
 } from "@/lib/community-auth";
 import { createUserSupabaseClient, type SupabaseRuntimeEnv } from "@/lib/supabase-server";
 import { getCanonicalNoTrailingSlashUrl } from "@/lib/canonical-url";
+import { accessEmail, type AccessEnv } from "@/lib/forum-research/access";
 
 export { getCanonicalNoTrailingSlashUrl };
 
-type CommunityRuntimeEnv = SupabaseRuntimeEnv & {
+type CommunityRuntimeEnv = SupabaseRuntimeEnv & AccessEnv & {
   COMMUNITY_E2E_MODE?: string;
   COMMUNITY_FEATURE_ENABLED?: string;
   COMMUNITY_KILL_SWITCH?: string;
@@ -152,6 +153,34 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   const runtimeEnv = await getRuntimeEnv();
+
+  // Cloudflare Access signs admins in. This checks its token again, so the inbox stays shut if a request skips Access.
+  if (pathStartsWith(requestUrl.pathname, RESEARCH_PATHS)) {
+    const email = await accessEmail(context.request, runtimeEnv);
+    let csrfToken = context.cookies.get(COMMUNITY_CSRF_COOKIE)?.value;
+    if (email && !csrfToken) {
+      csrfToken = crypto.randomUUID();
+      context.cookies.set(COMMUNITY_CSRF_COOKIE, csrfToken, {
+        path: "/",
+        httpOnly: true,
+        sameSite: "strict",
+        secure: requestUrl.protocol === "https:",
+        maxAge: 60 * 60 * 8,
+      });
+    }
+    const csrf = validateCsrfRequest(context.request, csrfToken);
+    let response: Response;
+    if (!email) response = genericDenial();
+    else if (!csrf.ok) response = Response.json({ error: "Your page expired. Refresh it and try again." }, { status: 403 });
+    else {
+      context.locals.researchAdmin = email;
+      context.locals.csrfToken = csrfToken ?? "";
+      response = await next();
+    }
+    applySecurityHeaders(response, requestUrl, true);
+    return response;
+  }
+
   const publicProfilesEnabled = envFlag(runtimeEnv.PUBLIC_PROFILES_ENABLED);
   if ((isAuth || isProfile) && !publicProfilesEnabled) {
     if (requestUrl.pathname.startsWith("/api/")) return genericDenial();
@@ -161,7 +190,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   const isNewsletter = requestUrl.pathname.startsWith("/newsletter/confirm") || requestUrl.pathname.startsWith("/api/newsletter");
-  const sensitive = isAuth || pathStartsWith(requestUrl.pathname, RESEARCH_PATHS) || isCommunity || requestUrl.pathname.startsWith("/api/profiles") || requestUrl.pathname === "/people/edit" || requestUrl.pathname === "/people/claim" || requestUrl.pathname === "/people/admin";
+  const sensitive = isAuth || isCommunity || requestUrl.pathname.startsWith("/api/profiles") || requestUrl.pathname === "/people/edit" || requestUrl.pathname === "/people/claim" || requestUrl.pathname === "/people/admin";
   const privateResponse = sensitive || isNewsletter
     || UNSAFE_METHODS.has(context.request.method.toUpperCase())
     || isPrivateCommunityRequest(requestUrl);

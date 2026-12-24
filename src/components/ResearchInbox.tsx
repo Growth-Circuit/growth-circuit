@@ -46,9 +46,11 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
     try {
       const response = await fetch("/api/admin/research", {
         method: "POST",
+        redirect: "manual",
         headers: { "content-type": "application/json", "x-csrf-token": csrfToken },
         body: JSON.stringify(body),
       });
+      if (response.type === "opaqueredirect") throw new Error("Your sign-in expired. Refresh the page to sign in again.");
       const result = await response.json().catch(() => ({})) as InboxData & { error?: string | { message?: string } };
       if (!response.ok) {
         const message = typeof result.error === "string" ? result.error : result.error?.message;
