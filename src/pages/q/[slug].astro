@@ -1,0 +1,176 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { authors } from "@/data/authors";
+import { formatBlogDate, resolveAuthors } from "@/lib/blog";
+import { questionPath } from "@/lib/questions";
+import { breadcrumbJsonLd, questionPageJsonLd } from "@/lib/seo";
+import { getCollection } from "astro:content";
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const questions = await getCollection("questions");
+  return questions.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { question, topic, description, answer, watching, table, entries, history, publishDate, updatedDate } = entry.data;
+const path = questionPath(entry.id);
+const external = (url: string) => (url.startsWith("/") ? {} : { target: "_blank", rel: "noopener noreferrer" });
+/** Keeps the last three words together so no line ends on a stray word or two. */
+const splitEnding = (value: string) => {
+  const words = value.split(" ");
+  return words.length > 5 ? [`${words.slice(0, -3).join(" ")} `, words.slice(-3).join(" ")] : [value, ""];
+};
+const hosts = authors.filter((author) => author.linkedin);
+---
+
+<BaseLayout
+  title={question}
+  description={description}
+  path={path}
+  bodyClass="sky-page pivot-page"
+  socialType="article"
+  markdownPath={`${path}.md`}
+  articlePublishedTime={publishDate}
+  articleModifiedTime={updatedDate}
+  jsonLd={[
+    breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: question, path }]),
+    questionPageJsonLd({ question, description, answer: answer.join(" "), publishDate, updatedDate, path }),
+  ]}
+>
+  <article>
+    <header class="shell listing-hero listing-hero--compact">
+      <nav class="q-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / {topic}</nav>
+      <h1>{question}</h1>
+      <p class="q-updated">Updated <time datetime={updatedDate}>{formatBlogDate(updatedDate)}</time></p>
+    </header>
+
+    <div class="shell q-layout">
+      <div class="q-main">
+        <section class="q-answer" aria-labelledby="short-answer">
+          <h2 id="short-answer">Short answer</h2>
+          {answer.map((paragraph) => <p>{splitEnding(paragraph)[0]}<span class="keep-together">{splitEnding(paragraph)[1]}</span></p>)}
+          {watching && <p class="q-watching"><strong>What could change this:</strong> {watching}</p>}
+        </section>
+
+        <section aria-labelledby="conversation">
+          <h2 id="conversation">The conversation</h2>
+          <p class="q-invite">
+            Tried one yourself? Tell {hosts.map((host, index) => (
+              <>{index > 0 && " or "}<a href={host.linkedin} target="_blank" rel="noopener noreferrer">{host.name.split(" ")[0]}</a></>
+            ))} on LinkedIn what happened. <span class="keep-together">We can add it here.</span>
+          </p>
+          <ol class="q-entries">
+            {entries.map((item) => {
+              const [author] = item.kind === "member" ? resolveAuthors([item.author]) : [];
+              return (
+                <li class:list={["q-entry", { "q-news": item.kind === "news" }]}>
+                  {author && <img src={author.photo} alt="" width="44" height="44" loading="lazy" decoding="async" style={author.photoPosition ? `object-position: ${author.photoPosition}` : undefined} />}
+                  <div>
+                    <div class="q-byline">
+                      {author ? <h3>{author.name}</h3> : <h3>{item.kind === "news" && item.title}</h3>}
+                      {item.kind === "news" && <span class="q-tag">News</span>}
+                      {item.kind === "member" && item.firsthand && <span class="q-tag q-tag--tested">Tested it</span>}
+                      <time datetime={item.date}>{formatBlogDate(item.date)}</time>
+                    </div>
+                    <p>{splitEnding(item.body)[0]}<span class="keep-together">{splitEnding(item.body)[1]}</span></p>
+                    {item.kind === "news" && <p><strong>{item.why}</strong></p>}
+                    <a class="q-source" href={item.source.url} {...external(item.source.url)}>{item.source.label}</a>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      </div>
+
+      <div class="q-side">
+        {table && (
+          <section aria-labelledby="results">
+            <h2 id="results">{table.title}</h2>
+            <p>{table.caption}</p>
+            <table>
+              <thead><tr>{table.columns.map((column) => <th scope="col">{column}</th>)}</tr></thead>
+              <tbody>
+                {table.rows.map(([first, ...cells]) => (
+                  <tr><th scope="row">{first}</th>{cells.map((cell) => <td>{cell}</td>)}</tr>
+                ))}
+              </tbody>
+            </table>
+            <a class="q-source" href={table.source.url} {...external(table.source.url)}>{table.source.label}</a>
+          </section>
+        )}
+        <section aria-labelledby="history">
+          <h2 id="history">Answer history</h2>
+          <ul>
+            {history.map((item) => <li><time datetime={item.date}>{formatBlogDate(item.date)}</time><p>{item.change}</p></li>)}
+          </ul>
+        </section>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .q-crumbs { margin-bottom: 14px; color: var(--sky-muted); font-size: 14px; }
+  .q-crumbs a, .q-invite a, .q-source {
+    color: var(--theme-ink);
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-color: rgba(23, 49, 58, 0.35);
+    text-underline-offset: 3px;
+  }
+  .q-crumbs a:hover, .q-invite a:hover, .q-source:hover { text-decoration-color: currentColor; }
+  :global(#gc-site) .listing-hero > p.q-updated { font-size: 14px; }
+
+  .q-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 40px 56px;
+    align-items: start;
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+  .q-layout p { margin: 0; line-height: 1.6; }
+  .q-layout h2 { margin: 0; font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; }
+
+  .q-answer { padding: 28px 32px; border: 2px solid var(--theme-ink); border-radius: 20px; background: #fffefb; }
+  .q-answer p { margin-top: 12px; font-size: clamp(18px, 1.6vw, 20px); }
+  .q-answer .q-watching { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--pivot-line); font-size: 16px; }
+
+  .q-main > section + section { margin-top: 40px; }
+  .q-main .q-invite { margin-top: 8px; font-size: 16px; }
+  .q-entries { margin: 20px 0 0; padding: 0; border-top: 2px solid var(--theme-ink); list-style: none; }
+  .q-entry { display: flex; gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--pivot-line); }
+  .q-entry img { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+  .q-entry p { margin-top: 6px; font-size: 17px; }
+  .q-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .q-byline h3 { margin: 0; font-size: 17px; line-height: 1.4; letter-spacing: 0; }
+  .q-byline time, .q-side time { color: var(--sky-muted); font-size: 14px; }
+  .q-tag { padding: 2px 10px; border-radius: 999px; background: #fbdca9; font-size: 13px; font-weight: 600; }
+  .q-tag--tested { background: #d6e5d2; }
+  .q-news { margin: 20px 0; padding: 22px 24px; border: 0; border-radius: 16px; background: #fff0d6; }
+  .q-source { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+
+  .q-side { display: grid; gap: 40px; }
+  .q-side h2 { font-size: 20px; line-height: 1.3; }
+  .q-side p { margin-top: 6px; font-size: 15px; }
+  .q-side table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 15px; line-height: 1.4; }
+  .q-side th, .q-side td { padding: 10px 0 10px 12px; border-bottom: 1px solid var(--pivot-line); text-align: right; vertical-align: top; }
+  .q-side th:first-child { padding-left: 0; text-align: left; }
+  .q-side thead th { border-bottom: 2px solid var(--theme-ink); }
+  .q-side tbody th { font-weight: 500; }
+  .q-side ul { margin: 12px 0 0; padding: 0; list-style: none; }
+  .q-side li + li { margin-top: 14px; }
+
+  @media (max-width: 1000px) {
+    .q-layout { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .q-layout { padding-top: 60px; }
+    .q-answer { padding: 22px 20px; }
+    .q-news { padding: 20px; }
+    .q-entry { gap: 12px; }
+  }
+</style>

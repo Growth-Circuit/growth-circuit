@@ -45,6 +45,7 @@ export const OG_PAGE_TYPES = {
   jobsIssue: "Jobs post",
   blogIndex: "Blog",
   blogPost: "Blog post",
+  question: "Question",
   peopleIndex: "Member projects",
   peopleContribute: "Profile guide",
   person: "Member profile",
@@ -62,6 +63,7 @@ const OG_CTAS: Record<OgPageType, string> = {
   jobsIssue: "Jobs in growth and marketing",
   blogIndex: "Read the blog",
   blogPost: "Read the post",
+  question: "Read the answer",
   peopleIndex: "Explore member projects",
   peopleContribute: "Explore member projects",
   person: "Explore member projects",
@@ -82,6 +84,7 @@ export interface OgSources {
     heroImageAlt?: string;
     showHeroInOg?: boolean;
   }>;
+  questions: Array<{ id: string; question: string; topic: string; description: string; updatedDate: string }>;
   members: Array<{ github: string; name: string; bio: string }>;
   models: Array<{ modelSlug: string; model: string; verdict?: string; ship: number; skip: number }>;
   copy: {
@@ -237,6 +240,15 @@ export function buildOgCards(sources: OgSources): OgCard[] {
       visual: post.showHeroInOg !== false && post.heroImage && post.heroImageAlt
         ? { kind: "hero", src: post.heroImage, alt: post.heroImageAlt }
         : { kind: "rings" },
+    })),
+    ...sources.questions.map((item): Omit<OgCard, "cta"> => ({
+      path: `/q/${item.id}`,
+      pageType: "question",
+      label: item.topic,
+      eyebrow: `Updated ${formatBlogDate(item.updatedDate)}`,
+      title: item.question,
+      description: item.description,
+      visual: { kind: "rings" },
     })),
     {
       path: "/people",

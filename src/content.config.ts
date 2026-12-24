@@ -2,6 +2,8 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { assertBlogSlug, blogSlugFromFilename } from "./lib/blog";
 import { blogPostSchema } from "./lib/blog-schema";
+import { questionSchema } from "./lib/question-schema";
+import { assertQuestionSlug } from "./lib/questions";
 import { memberProfileSchema, memberIdFromFilename } from "./lib/member-schema";
 
 const blog = defineCollection({
@@ -22,4 +24,14 @@ const members = defineCollection({
   schema: memberProfileSchema,
 });
 
-export const collections = { blog, members };
+/** One file per question. The filename is the permanent URL under `/q/`. */
+const questions = defineCollection({
+  loader: glob({
+    base: "./src/content/questions",
+    pattern: "*.yaml",
+    generateId: ({ entry }) => assertQuestionSlug(entry.replace(/\.yaml$/, "")),
+  }),
+  schema: questionSchema,
+});
+
+export const collections = { blog, members, questions };

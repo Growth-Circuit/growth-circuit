@@ -60,6 +60,7 @@ describe("OG text layout", () => {
         { id: "how-ai-pilled-marketers-use-ai", title: "How AI is splitting marketing into builders and tastemakers", description: "We surveyed 49 AI-heavy marketers and founders and compared the results with 17 interviews on The Marketing Engineer Podcast. 84% build tools or agents, 50% live in a terminal over chat, and only 27% put writing copy in their top three.", publishDate: "2026-12-14", category: "Research" },
         { id: "decision-model-evals-with-jev", title: "I tested 4 AI decision models on 13,000 LinkedIn contacts. The $0 one was just as good.", description: "I ran 29,460 eval requests across Jev, Gemini, GPT-6, and Perplexity's free model on my CRM. Better rules beat swapping models.", publishDate: "2026-12-16", category: "Evals" },
       ],
+      questions: [{ id: "free-vs-paid-decision-models", question: "Do you need to pay for an AI decision model?", topic: "Decision models", description: "Usually not for batch work. A free model scored 95.7% across 1,061 labels, and the best paid one scored 96.3%.", updatedDate: "2026-12-24" }],
       members,
       models: [{ modelSlug: "claude-fable-5-1", model: "Claude Fable 5.1", verdict: "Ships clean copy with minimal edits. Best for long-form content.", ship: 7, skip: 1 }],
       copy: {

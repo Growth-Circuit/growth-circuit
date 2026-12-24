@@ -38,6 +38,7 @@ describe("llms.txt", () => {
     const posts = blogEntries();
     const text = renderLlmsTxt({
       posts,
+      questions: [{ title: "A question?", description: "An answer.", path: "/q/a-question" }],
       newsletters: newsletters.map((issue) => ({
         title: issue.title,
         description: issue.description,
@@ -72,6 +73,7 @@ describe("llms.txt", () => {
       "- [Marketing Engineering Jobs](https://growthcircuit.club/jobs): Curated Marketing Engineer, GTM Engineer, and Growth Engineer openings and salary ranges from Growth Circuit.",
     );
     expect(text).toContain("- [Blog RSS](https://growthcircuit.club/blog/rss.xml): The Growth Circuit blog feed.");
+    expect(text).toContain("## Questions\n\n- [A question?](https://growthcircuit.club/q/a-question): An answer.");
     expect(text).toContain("https://growthcircuit.club/jobs/2026-11-03");
 
     for (const issue of newsletters.slice(0, LLMS_RECENT_NEWSLETTERS)) {
@@ -95,6 +97,7 @@ describe("llms.txt", () => {
   it("turns an em dash in source copy into a comma", () => {
     const text = renderLlmsTxt({
       posts: [{ title: "A post", description: "Before — after", path: "/blog/a-post" }],
+      questions: [],
       newsletters: [],
       jobs: [],
     });
