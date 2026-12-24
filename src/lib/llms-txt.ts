@@ -15,6 +15,7 @@ export interface LlmsEntry {
 
 export interface LlmsTxtInput {
   posts: LlmsEntry[];
+  questions: LlmsEntry[];
   newsletters: LlmsEntry[];
   jobs: LlmsEntry[];
 }
@@ -65,6 +66,7 @@ export function renderLlmsTxt(input: LlmsTxtInput) {
       ...input.newsletters.slice(0, LLMS_RECENT_NEWSLETTERS),
     ]),
     ...section("Blog", input.posts.slice(0, LLMS_RECENT_POSTS)),
+    ...(input.questions.length ? section("Questions", input.questions) : []),
     ...section("People", [{ title: "People", path: "/people", description: PEOPLE_DESCRIPTION }]),
     ...section("Ship or Skip", [{ title: "Ship or Skip", path: "/ship-or-skip", description: SHIP_OR_SKIP_DESCRIPTION }]),
     ...section("Jobs", [

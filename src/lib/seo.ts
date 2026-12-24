@@ -292,6 +292,35 @@ export function blogPostingJsonLd(post: {
   };
 }
 
+/**
+ * A plain WebPage about a question. Google's QAPage type is for pages where
+ * visitors can post answers, so switch to it once public replies open.
+ */
+export function questionPageJsonLd(page: {
+  question: string;
+  description: string;
+  answer: string;
+  publishDate: string;
+  updatedDate: string;
+  path: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    url: canonical(page.path),
+    name: page.question,
+    description: page.description,
+    datePublished: page.publishDate,
+    dateModified: page.updatedDate,
+    publisher: growthCircuitOrganization,
+    mainEntity: {
+      "@type": "Question",
+      name: page.question,
+      acceptedAnswer: { "@type": "Answer", text: page.answer },
+    },
+  };
+}
+
 export function faqPageJsonLd(items: Array<{ question: string; answer: string }>) {
   return {
     "@context": "https://schema.org",

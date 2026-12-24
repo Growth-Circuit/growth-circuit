@@ -14,6 +14,8 @@ export interface Props {
   socialImageAlt?: string;
   socialType?: "website" | "article";
   feedPath?: string;
+  /** Plain text copy of this page for agents. */
+  markdownPath?: string;
   articlePublishedTime?: string;
   articleModifiedTime?: string;
 }
@@ -29,6 +31,7 @@ const {
   socialImageAlt: suppliedSocialImageAlt,
   socialType = "website",
   feedPath,
+  markdownPath,
   articlePublishedTime,
   articleModifiedTime,
 } = Astro.props;
@@ -55,6 +58,7 @@ const allJsonLd = [organizationJsonLd(), websiteJsonLd(), ...jsonLd];
 <meta name="description" content={description} />
 <link rel="canonical" href={canonicalUrl} />
 {feedPath && <link rel="alternate" type="application/rss+xml" title="Growth Circuit Blog" href={canonical(feedPath)} />}
+{markdownPath && <link rel="alternate" type="text/markdown" href={canonical(markdownPath)} />}
 {noindex && <meta name="robots" content="noindex,nofollow" />}
 <meta property="og:type" content={socialType} />
 <meta property="og:title" content={fullTitle} />

@@ -24,6 +24,14 @@ All rules below are enforced automatically in CI via `tests/unit/perf-guardrails
   - Position hover popovers lazily on interaction (`MemberPreview.astro`), never across all elements on page load/resize.
 - **CSS budget:** Keep `src/styles/global.css` under `90 KB` (prefer scoped component styles or `site-theme.css` over adding to `global.css`).
 
+## Blog Design, Layout & UX
+- **Never bury the article on mobile.** Keep mobile hero sections compact or collapsible so contributor lists or metadata never push the main post far down the screen.
+- **Keep post chrome quiet and functional:**
+  - Visible blog post breadcrumbs show `Home / Blog` only (drop the redundant long article title from the UI while keeping the 3-item `BreadcrumbList` JSON-LD for SEO).
+  - Place publish date, category, and stacked `Updated ...` below the author line in smaller (`12px`) text rather than competing with the H1.
+  - On `/blog` index pages, keep the featured post scannable with a large headline and description instead of a giant redundant featured image. Check prior PRs before redesigning so intentional layouts aren't accidentally removed.
+- **Verify brand assets and tool chips.** Confirm third-party logos against the live brand site (e.g., TypeSafe/Jev) and ensure each post's `Tools` list includes every major tool actually tested.
+
 ## Copy and design rules
 
 These are the notes Nick gives most often. Check your work against them before you show it or ship it. The "Visual review" section and `visual-qa/` cover how to verify; this section covers what Nick wants.

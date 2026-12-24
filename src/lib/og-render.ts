@@ -33,6 +33,7 @@ export const OG_PAGE_TONES: Record<OgPageType, OgTone> = {
   jobsIssue: "butter",
   blogIndex: "butter",
   blogPost: "butter",
+  question: "sky",
   peopleIndex: "lilac",
   peopleContribute: "lilac",
   person: "lilac",

@@ -49,6 +49,7 @@ const AUTH_PATHS = ["/auth", "/api/auth"];
 const COMMUNITY_PATHS = ["/community", "/api/community", "/admin/community", "/media/community"];
 const COMMUNITY_DISCOVERY_PATHS = ["/rss.xml", "/sitemap-community.xml"];
 const PROFILE_PATHS = ["/people", "/api/profiles"];
+const RESEARCH_PATHS = ["/admin/research", "/api/admin/research"];
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function pathStartsWith(pathname: string, roots: string[]) {
@@ -160,7 +161,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   const isNewsletter = requestUrl.pathname.startsWith("/newsletter/confirm") || requestUrl.pathname.startsWith("/api/newsletter");
-  const sensitive = isAuth || isCommunity || requestUrl.pathname.startsWith("/api/profiles") || requestUrl.pathname === "/people/edit" || requestUrl.pathname === "/people/claim" || requestUrl.pathname === "/people/admin";
+  const sensitive = isAuth || pathStartsWith(requestUrl.pathname, RESEARCH_PATHS) || isCommunity || requestUrl.pathname.startsWith("/api/profiles") || requestUrl.pathname === "/people/edit" || requestUrl.pathname === "/people/claim" || requestUrl.pathname === "/people/admin";
   const privateResponse = sensitive || isNewsletter
     || UNSAFE_METHODS.has(context.request.method.toUpperCase())
     || isPrivateCommunityRequest(requestUrl);

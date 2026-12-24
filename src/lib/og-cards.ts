@@ -19,16 +19,18 @@ import {
 let cardsPromise: Promise<OgCard[]> | undefined;
 
 async function loadOgCards() {
-  const [newsletterIssues, jobsIssues, blogPosts, members] = await Promise.all([
+  const [newsletterIssues, jobsIssues, blogPosts, questions, members] = await Promise.all([
     listPublishedNewsletterIssues(),
     listPublishedJobsIssues(),
     getCollection("blog"),
+    getCollection("questions"),
     getCollection("members"),
   ]);
   return buildOgCards({
     newsletterIssues,
     jobsIssues,
     blogPosts: blogPosts.map((post) => ({ id: post.id, ...post.data })),
+    questions: questions.map((entry) => ({ id: entry.id, ...entry.data })),
     members: members.map((member) => member.data),
     models: modelScorecards.map((scorecard) => ({
       modelSlug: scorecard.modelSlug,

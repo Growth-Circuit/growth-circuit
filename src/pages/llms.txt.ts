@@ -2,14 +2,16 @@ import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { sortPostsNewestFirst } from "@/lib/blog";
 import { listPublishedJobsIssues } from "@/lib/jobs-issues";
+import { questionPath } from "@/lib/questions";
 import { renderLlmsTxt, type LlmsEntry } from "@/lib/llms-txt";
 import { listPublishedNewsletterIssues } from "@/lib/newsletter-issues";
 
 export const prerender = true;
 
 export const GET: APIRoute = async () => {
-  const [posts, newsletters, jobs] = await Promise.all([
+  const [posts, questions, newsletters, jobs] = await Promise.all([
     getCollection("blog"),
+    getCollection("questions"),
     listPublishedNewsletterIssues(),
     listPublishedJobsIssues(),
   ]);
@@ -42,7 +44,13 @@ export const GET: APIRoute = async () => {
     path: issue.path,
   }));
 
-  return new Response(renderLlmsTxt({ posts: blogEntries, newsletters: newsletterEntries, jobs: jobEntries }), {
+  const questionEntries: LlmsEntry[] = questions.map((entry) => ({
+    title: entry.data.question,
+    description: entry.data.description,
+    path: questionPath(entry.id),
+  }));
+
+  return new Response(renderLlmsTxt({ posts: blogEntries, questions: questionEntries, newsletters: newsletterEntries, jobs: jobEntries }), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "public, max-age=3600",

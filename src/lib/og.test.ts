@@ -38,6 +38,7 @@ async function sources(): Promise<OgSources> {
         heroImageAlt: "The Grok Bot front door.",
       },
     ],
+    questions: [{ id: "free-vs-paid-decision-models", question: "Do you need to pay for an AI decision model?", topic: "Decision models", description: "Usually not for batch work. A free model scored 95.7% across 1,061 labels, and the best paid one scored 96.3%.", updatedDate: "2026-12-24" }],
     members: [{ github: "nicklafferty", name: "Nick Lafferty", bio: "Founding Marketing Engineer at Profound." }],
     models: [{ modelSlug: "claude-fable-5-1", model: "Claude Fable 5.1", verdict: "Ships clean copy.", ship: 7, skip: 1 }],
     copy: {
