@@ -36,6 +36,8 @@ declare namespace App {
     communityRollout: import("@/lib/community-auth").CommunityRolloutConfig;
     publicProfilesEnabled: boolean;
     csrfToken: string;
+    /** Set only on the research inbox, from Cloudflare Access. */
+    researchAdmin?: string;
   }
 }
 

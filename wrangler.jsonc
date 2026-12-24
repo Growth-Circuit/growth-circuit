@@ -48,6 +48,9 @@
     "PUBLIC_PROFILES_ENABLED": "true",
     "BUZZ_WEBHOOK_URL": "https://growth-circuit-buzz-relay.vercel.app/api/notify",
     "CRM_SYNC_ENABLED": "true",
+    // Cloudflare Access app "Growth Circuit research inbox". Its policy lists who can open /admin/research.
+    "ACCESS_TEAM_DOMAIN": "nicklafferty.cloudflareaccess.com",
+    "ACCESS_RESEARCH_AUD": "a39283e6995a25faaf263b474f1d48bdb7f12bd51b1b650e2dc92d0a0d16b44b",
     "LOOPS_NYC_LIST_ID": "cmtbz6gp70qli0jzabyza7zic",
     "LOOPS_GLOBAL_LIST_ID": "cmtbz6nmb018i0jyk5o858u3h",
     "NOTION_APPLICATIONS_DATA_SOURCE_ID": "3b0b74c7ad91803fa41c000b268d883c",

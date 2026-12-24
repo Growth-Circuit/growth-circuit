@@ -7,10 +7,10 @@ test("publishes every question as one JSON feed", async ({ request }) => {
   expect(questions[0]).toMatchObject({ slug: expect.any(String), short_answer: expect.any(String), known_urls: expect.any(Array) });
 });
 
-test("sends signed-out visitors to sign in before the research inbox", async ({ request }) => {
+test("keeps the research inbox closed without a Cloudflare Access login", async ({ request }) => {
   const response = await request.get("/admin/research", { maxRedirects: 0 });
-  expect(response.status()).toBe(303);
-  expect(response.headers().location).toBe("/auth?next=/admin/research");
+  expect(response.status()).toBe(404);
+  expect(response.headers()["cache-control"]).toContain("no-store");
 });
 
 test("keeps the research API and connector closed to the public", async ({ request }) => {
