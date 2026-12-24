@@ -171,7 +171,7 @@ describe("blog posts", () => {
     const { frontmatter, content } = parseFrontmatter(source);
     const data = blogPostSchema.parse(frontmatter);
     expect(data.publishDate).toBe("2026-12-16");
-    expect(data.updatedDate).toBe("2026-12-17");
+    expect(data.updatedDate).toBe("2026-12-24");
     expect(data.featured).toBe(false);
     expect(data.category).toBe("Evals");
     expect(data.tools).toEqual(["jev", "gemini", "openai", "perplexity", "openrouter"]);
