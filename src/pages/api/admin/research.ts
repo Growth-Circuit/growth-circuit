@@ -8,11 +8,12 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("decide"),
     id: z.string().max(80),
-    state: z.enum(["pending", "kept", "dropped", "done"]),
+    state: z.enum(["pending", "auto", "kept", "dropped", "done"]),
     reason: z.string().trim().max(500).optional(),
   }),
   z.object({ action: z.literal("ask"), slug: z.string().max(120), request: z.string().trim().min(1).max(1000) }),
   z.object({ action: z.literal("retry"), id: z.string().max(80) }),
+  z.object({ action: z.literal("auto"), slug: z.string().max(120), on: z.boolean() }),
   z.object({ action: z.literal("test") }),
 ]);
 
@@ -26,7 +27,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const parsed = actionSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail("That didn't look right. Refresh the page and try again.", 400);
 
-  const bindings = env as unknown as ForumBindings & { FORUM_RESEARCH_MCP_KEY?: string };
+  const bindings = env as unknown as ForumBindings & { FORUM_RESEARCH_MCP_KEY?: string; JEV_API_KEY?: string };
   const research = forumResearch(bindings);
   const input = parsed.data;
   if (input.action === "decide") {
@@ -35,6 +36,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const question = (await loadQuestions(bindings)).find((item) => item.slug === input.slug);
     if (!question) return fail("That question isn't live yet.", 404);
     await research.requestResearch(question, input.request);
+  } else if (input.action === "auto") {
+    if (!(await loadQuestions(bindings)).some((item) => item.slug === input.slug)) return fail("That question isn't live yet.", 404);
+    await research.setAutoPublish(input.slug, input.on);
   } else if (input.action === "retry") {
     await research.retryPing(input.id);
   } else {

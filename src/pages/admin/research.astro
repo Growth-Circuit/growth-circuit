@@ -13,7 +13,7 @@ const inbox = await loadInbox(env as unknown as ForumBindings);
 <BaseLayout title="Research inbox" description="Review what Grok Bot found." path="/admin/research" bodyClass="sky-page pivot-page" noindex>
   <header class="shell listing-hero listing-hero--compact">
     <h1>Research inbox</h1>
-    <p>Grok Bot finds sources for our questions. You decide what goes on the site.</p>
+    <p>Grok Bot finds sources for our questions. Jev grades them, and you have the final say.</p>
   </header>
   <ResearchInbox client:load csrfToken={Astro.locals.csrfToken} initial={inbox} />
 </BaseLayout>
@@ -41,6 +41,9 @@ const inbox = await loadInbox(env as unknown as ForumBindings);
   .ri-card pre { margin: 14px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--theme-sky); font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
 
   .ri label { display: block; margin-top: 16px; font-size: 14px; font-weight: 650; }
+  .ri .ri-switch { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+  .ri-switch + .ri-meta { margin-top: 12px; }
+  .ri .ri-switch input { flex: 0 0 22px; width: 22px; min-height: 22px; margin: 0; accent-color: var(--theme-ink); }
   .ri input, .ri select, .ri textarea { box-sizing: border-box; width: 100%; min-height: 48px; margin-top: 6px; padding: 11px 14px; border: 2px solid var(--theme-ink); border-radius: 12px; background: #fff; color: var(--theme-ink); font: inherit; font-size: 16px; }
   .ri textarea { min-height: 110px; resize: vertical; }
   .ri :is(input, select, textarea):focus-visible { outline: 3px solid var(--theme-sun); outline-offset: 2px; }

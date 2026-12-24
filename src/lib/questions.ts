@@ -1,5 +1,5 @@
 import { formatBlogDate, resolveAuthors } from "@/lib/blog";
-import type { FeedQuestion } from "@/lib/forum-research/contract";
+import { urlKey, type FeedQuestion, type LiveSource } from "@/lib/forum-research/contract";
 import type { Question } from "@/lib/question-schema";
 
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || "https://growthcircuit.club";
@@ -12,9 +12,50 @@ export function assertQuestionSlug(slug: string) {
   return slug;
 }
 
+/** Keeps the last three words together so no line ends on a stray word or two. */
+export function splitEnding(value: string) {
+  const words = value.split(" ");
+  return words.length > 5 ? [`${words.slice(0, -3).join(" ")} `, words.slice(-3).join(" ")] : [value, ""];
+}
+
+export const externalLink = (url: string) => (url.startsWith("/") ? {} : { target: "_blank", rel: "noopener noreferrer" });
+
 export function questionPath(slug: string) {
   return `/q/${slug}`;
 }
+
+type Entry = Question["entries"][number];
+export type PageEntry = Entry & {
+  /** Sent in by Grok Bot. `reviewed` is false until a person checks it. */
+  found?: { reviewed: boolean; undated: boolean };
+};
+
+const clean = (value: string) => value.replace(/\s*\u2014\s*/g, ", ").trim();
+
+/** The question with live sources from the research inbox added. */
+export function withLiveSources(slug: string, data: Question, live: LiveSource[]) {
+  const known = new Set(toFeedQuestion(slug, data).known_urls.map(urlKey));
+  const mine = live.filter((source) => source.question_slug === slug && !known.has(urlKey(source.url)));
+  const toEntry = (source: LiveSource): PageEntry => ({
+    kind: "news",
+    title: clean(source.title),
+    date: source.published_at ?? source.added,
+    body: clean(source.summary),
+    why: clean(source.why),
+    source: { label: source.author ? `From ${clean(source.author)}` : new URL(source.url).hostname.replace(/^www\./, ""), url: source.url },
+    found: { reviewed: source.reviewed, undated: !source.published_at },
+  });
+  const newest = (a: PageEntry, b: PageEntry) => b.date.localeCompare(a.date);
+  const isBuild = (source: LiveSource) => Boolean(data.builders) && source.effect === "builds";
+  return {
+    ...data,
+    entries: [...(data.entries as PageEntry[]), ...mine.filter((source) => !isBuild(source)).map(toEntry)].sort(newest),
+    builds: mine.filter(isBuild).map(toEntry).sort(newest),
+    /** When anything on the page last changed. `updatedDate` is only about the answer. */
+    pageUpdated: [data.updatedDate, ...mine.map((source) => source.added)].sort().at(-1)!,
+  };
+}
+export type PageQuestion = ReturnType<typeof withLiveSources>;
 
 export function toFeedQuestion(slug: string, data: Question): FeedQuestion {
   const absolute = (url: string) => new URL(url, siteUrl).toString();
@@ -34,11 +75,17 @@ export function toFeedQuestion(slug: string, data: Question): FeedQuestion {
     answer_updated_at: data.updatedDate,
     entries,
     known_urls: [...new Set([...entries.map((item) => item.source_url), ...(data.table ? [absolute(data.table.source.url)] : [])])],
+    ...(data.research?.lookingFor && { looking_for: data.research.lookingFor }),
+    ...(data.research?.topicMeans && { topic_means: data.research.topicMeans }),
+    ...(data.builders && { collects_builds: true }),
+    ...(data.research?.autoPublish && { auto_publish: true }),
   };
 }
 
+export const entryDate = (item: PageEntry) => `${item.found?.undated ? "Added " : ""}${formatBlogDate(item.date)}`;
+
 /** Plain text copy of the page for agents, served at `/q/<slug>.md`. */
-export function renderQuestionMarkdown(slug: string, data: Question) {
+export function renderQuestionMarkdown(slug: string, data: PageQuestion) {
   const link = (source: { label: string; url: string }) => `[${source.label}](${new URL(source.url, siteUrl)})`;
   const row = (cells: string[]) => `| ${cells.map((cell) => cell.replaceAll("|", "\\|")).join(" | ")} |`;
   const lines = [
@@ -47,7 +94,7 @@ export function renderQuestionMarkdown(slug: string, data: Question) {
     `Page: ${new URL(questionPath(slug), siteUrl)}`,
     `Topic: ${data.topic}`,
     `Published: ${data.publishDate}`,
-    `Updated: ${data.updatedDate}`,
+    `Updated: ${data.pageUpdated}`,
     "",
     "## Short answer",
     "",
@@ -58,15 +105,21 @@ export function renderQuestionMarkdown(slug: string, data: Question) {
     const { title, caption, columns, rows, source } = data.table;
     lines.push(`## ${title}`, "", caption, "", row(columns), row(columns.map(() => "---")), ...rows.map(row), "", `Source: ${link(source)}`, "");
   }
-  lines.push("## The conversation", "");
-  for (const item of data.entries) {
+  const addEntry = (item: PageEntry) => {
     if (item.kind === "member") {
       const [author] = resolveAuthors([item.author]);
       lines.push(`### ${author.name}, ${author.role}`, "", `${formatBlogDate(item.date)}${item.firsthand ? ". Tested it." : ""}`, "", item.body);
     } else {
-      lines.push(`### News: ${item.title}`, "", formatBlogDate(item.date), "", item.body, "", item.why);
+      lines.push(`### ${item.title}`, "", entryDate(item), "", item.body, "", item.why);
+      if (item.found && !item.found.reviewed) lines.push("", "Found by Grok Bot. Not reviewed yet.");
     }
     lines.push("", `Source: ${link(item.source)}`, "");
+  };
+  lines.push("## The conversation", "");
+  data.entries.forEach(addEntry);
+  if (data.builders && data.builds.length) {
+    lines.push(`## ${data.builders}`, "");
+    data.builds.forEach(addEntry);
   }
   lines.push("## Answer history", "", ...data.history.map((item) => `- ${item.date}: ${item.change}`), "");
   return lines.join("\n");

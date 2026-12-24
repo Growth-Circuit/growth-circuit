@@ -1,9 +1,12 @@
 import { DatabaseSync } from "node:sqlite";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { newsEntryYaml, sourceProblem, urlKey, type FeedQuestion, type SourceInput, type Submission } from "../../src/lib/forum-research/contract";
+import { sourceProblem, urlKey, type FeedQuestion, type SourceInput, type Submission } from "../../src/lib/forum-research/contract";
 import { loadInbox } from "../../src/lib/forum-research/admin";
+import { gradeSource } from "../../src/lib/forum-research/grade";
+import { publicFeed } from "../../src/lib/forum-research/feed";
 import { handleForumMcp, type ForumMcpEnv } from "../../src/lib/forum-research/mcp";
+import { checkPage } from "../../src/lib/forum-research/verify";
 import { checkInterval, ForumResearch, type ForumResearchEnv } from "../../src/lib/forum-research/store";
 
 const NOW = Date.parse("2026-12-24T12:00:00Z");
@@ -84,12 +87,6 @@ describe("source checks", () => {
     expect(sourceProblem(source("https://example.com", { published_at: "2027-01-10" }), NOW)).toContain("future");
     expect(sourceProblem(source("https://example.com", { quote: "word ".repeat(41).trim() }), NOW)).toContain("40");
     expect(sourceProblem(source("https://example.com", { published_at: null }), NOW)).toBeNull();
-  });
-
-  it("writes a news entry that can't break out of the YAML", () => {
-    const yaml = newsEntryYaml(source("https://example.com/a", { title: 'Say "hi"\n  - kind: member', summary: "Fast \u2014 and cheap." }));
-    expect(yaml).toContain('title: "Say \\"hi\\"\\n  - kind: member"');
-    expect(yaml).toContain('body: "Fast, and cheap."');
   });
 });
 
@@ -269,12 +266,109 @@ describe("connector", () => {
     expect((await loadInbox(env)).kept).toHaveLength(1);
     await client.close();
   });
+});
 
-  it("drops a kept source from the list once its link is on the page", async () => {
-    const { env, store } = createEnv();
+describe("publishing without review", () => {
+  const QUOTE = "We ran it on 600 tickets";
+  const good = (url: string, extra: Partial<SourceInput> = {}) => source(url, { quote: QUOTE, ...extra });
+  const pass = { problem: null, grade: { scores: { evidence: 0.95 }, failed: [] } };
+  const fail = { problem: null, grade: { scores: { ad: 0.1 }, failed: ["it reads like an ad"] } };
+
+  it("publishes only sources that pass every check, and says why the rest wait", async () => {
+    const { store } = createStore();
+    const cases: Array<[SourceInput, typeof pass | typeof fail | { problem: string | null; grade: null }, string | null]> = [
+      [good("https://example.com/ok"), pass, null],
+      [good("https://example.com/disagrees", { effect: "challenges" }), pass, "change the answer"],
+      [good("https://example.com/vendor", { source_type: "vendor" }), pass, "first-hand"],
+      [good("https://example.com/unsure", { confidence: "medium" }), pass, "confident"],
+      [good("https://example.com/undated", { published_at: null }), pass, "date"],
+      [good("https://example.com/no-quote", { quote: null }), pass, "quote"],
+      [good("https://example.com/fake-quote"), { problem: "The quote wasn't on the page when we checked.", grade: null }, "wasn't on the page"],
+      [good("https://example.com/ad"), fail, "reads like an ad"],
+      [good("https://example.com/no-grade"), { problem: null, grade: null }, "couldn't grade"],
+    ];
+    const result = await store.submit(submission({ sources: cases.map(([item]) => item) }), [], true, Object.fromEntries(cases.map(([item, check]) => [item.url, check])));
+    if (!("results" in result)) throw new Error(result.error);
+    for (const [index, [, , reason]] of cases.entries()) {
+      expect(result.results[index].status, cases[index][0].url).toBe(reason ? "needs_review" : "published");
+      if (reason) expect(result.results[index].reason).toContain(reason);
+    }
+    expect((await store.live()).map((item) => item.url)).toEqual(["https://example.com/ok"]);
+  });
+
+  it("holds everything when the switch is off, and stops at five a day", async () => {
+    const { store } = createStore();
+    expect(await store.submit(submission({ sources: [good("https://example.com/off")] }), [], false, { "https://example.com/off": pass })).toMatchObject({ results: [{ status: "needs_review" }] });
+    const urls = Array.from({ length: 6 }, (_, index) => `https://example.com/${index}`);
+    const result = await store.submit(submission({ sources: urls.map((url) => good(url)) }), [], true, Object.fromEntries(urls.map((url) => [url, pass])));
+    expect("results" in result && result.results.map((item) => item.status)).toEqual([...Array(5).fill("published"), "needs_review"]);
+
+    expect(await store.autoPublish(question.slug, true)).toBe(true);
+    await store.setAutoPublish(question.slug, false);
+    expect(await store.autoPublish(question.slug, true)).toBe(false);
+  });
+
+  it("takes a source down, puts it back and tracks how often Jev agreed", async () => {
+    const { store } = createStore();
+    await store.submit(submission({ sources: [good("https://example.com/a")] }), [], true, { "https://example.com/a": pass });
+    const [{ id }] = (await store.inbox()).auto;
+    await store.decide(id, "dropped", "Not real", "user-1");
+    expect(await store.live()).toEqual([]);
+    expect((await store.inbox()).jev).toEqual({ decided: 1, agreed: 0 });
+    await store.decide(id, "auto", null, "user-1");
+    expect(await store.live()).toMatchObject([{ reviewed: false }]);
+    await store.decide(id, "kept", null, "user-1");
+    expect(await store.live()).toMatchObject([{ reviewed: true }]);
+    expect((await store.inbox()).jev).toEqual({ decided: 1, agreed: 1 });
+  });
+
+  it("can't be marked as published without review by hand", async () => {
+    const { store } = createStore();
     await store.submit(submission(), []);
-    await store.decide((await store.inbox()).pending[0].id, "kept", null, "user-1");
-    env.ASSETS = { fetch: async () => Response.json({ questions: [{ ...question, known_urls: ["https://example.com/new/"] }] }) } as never;
-    expect((await loadInbox(env)).kept).toEqual([]);
+    await store.decide((await store.inbox()).pending[0].id, "auto", null, "user-1");
+    expect(await store.live()).toEqual([]);
+  });
+
+  it("asks Grok Bot again only when what we're looking for changes", async () => {
+    const { store } = createStore();
+    await store.sync([question]);
+    expect(await store.sync([{ ...question, looking_for: "People building" }])).toBe(1);
+    expect(await store.sync([{ ...question, looking_for: "People building" }])).toBe(0);
+    await store.alarm();
+    expect(sentBodies()[1]).toMatchObject({ event: "research.requested", request: "People building" });
+  });
+
+  it("finds a quote through markup and punctuation, and reads X posts", async () => {
+    fetchMock.mockImplementation(async (url) => String(url).startsWith("https://publish.x.com/")
+      ? Response.json({ html: "<blockquote><p>We ran it on 600 tickets</p></blockquote>" })
+      : new Response("<script>We ran it on 600 emails</script><p>We ran <b>it</b> on&nbsp;600 tickets.</p>"));
+    expect(await checkPage(good("https://example.com/a"))).toMatchObject({ problem: null, excerpt: expect.stringContaining("600 tickets") });
+    expect(await checkPage(good("https://x.com/me/status/123"))).toMatchObject({ problem: null });
+    expect((await checkPage(good("https://example.com/a", { quote: "We ran it on 600 emails" }))).problem).toContain("wasn't on the page");
+    fetchMock.mockImplementation(async () => new Response("no", { status: 403 }));
+    expect(await checkPage(good("https://example.com/a"))).toEqual({ problem: "The link didn't open for our site.", excerpt: null });
+  });
+
+  it("asks Jev for each grade and never trusts a broken answer", async () => {
+    const item = good("https://example.com/a", { effect: "builds" });
+    const answers = (scores: Record<string, unknown>) => fetchMock.mockImplementation(async () => Response.json({ answers: Object.fromEntries(Object.entries(scores).map(([name, noul]) => [name, { noul }])) }));
+    const ask = () => gradeSource(question, item, "Page text", { JEV_API_KEY: "jev-key" });
+    answers({ builds: 0.95, own_work: 0.9, contradicts: 0.05, ad: 0.1 });
+    expect(await ask()).toEqual({ scores: { builds: 0.95, own_work: 0.9, contradicts: 0.95, ad: 0.9 }, failed: [] });
+    answers({ builds: 0.95, own_work: 0.9, contradicts: 0.05, ad: 0.9 });
+    expect((await ask())?.failed).toEqual(["it reads like an ad"]);
+    answers({ builds: 0.95, own_work: "yes", contradicts: 0.05, ad: 0.1 });
+    expect(await ask()).toBeNull();
+    fetchMock.mockClear();
+    expect(await gradeSource(question, item, "Page text", {})).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("adds live sources to the public feed without our settings", async () => {
+    const { store } = createStore();
+    await store.submit(submission({ sources: [good("https://example.com/a", { published_at: "2026-12-22" }), good("https://example.com/known")] }), [], true, { "https://example.com/a": pass, "https://example.com/known": pass });
+    const [feed] = publicFeed([{ ...question, auto_publish: true }], await store.live());
+    expect(feed).not.toHaveProperty("auto_publish");
+    expect(feed.entries.map((item) => item.source_url)).toEqual(["https://example.com/a", "https://growthcircuit.club/blog/a"]);
   });
 });

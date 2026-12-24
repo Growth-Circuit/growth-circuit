@@ -33,6 +33,18 @@ export const questionSchema = z
     publishDate: calendarDate,
     updatedDate: calendarDate,
     answer: z.array(text).min(1),
+    /** Heading for a section of things people built. Leave out to skip the section. */
+    builders: text.optional(),
+    research: z
+      .object({
+        /** What Grok Bot should look for. Changing this sends it a new request. */
+        lookingFor: text.max(1000).optional(),
+        /** One sentence on what counts as the topic. Jev grades sources against it. */
+        topicMeans: text.max(400).optional(),
+        /** First-hand sources with a confirmed quote go live without review. Can be switched in the inbox. */
+        autoPublish: z.boolean().default(false),
+      })
+      .optional(),
     /** What could change the answer next. */
     watching: text.optional(),
     table: z

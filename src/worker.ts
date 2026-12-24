@@ -12,7 +12,7 @@ import {
   reconcileCrmPeople,
   syncCrmPerson,
 } from "@/lib/crm-sync";
-import { forumResearch, loadQuestions } from "@/lib/forum-research/feed";
+import { forumResearch, loadQuestions, questionFeedResponse } from "@/lib/forum-research/feed";
 import { handleNotionWebhook } from "@/lib/notion-webhook";
 import { isPrivateAnalyticsPath, isStaticAssetPath, sendProfoundAnalytics } from "@/lib/profound-agent-analytics";
 import { getCanonicalNoTrailingSlashUrl } from "@/lib/canonical-url";
@@ -252,6 +252,10 @@ async function serveRequest(
       status: 301,
       headers: { Location: canonicalUrl.toString() },
     });
+  }
+
+  if (url.pathname === "/q/index.json" && request.method === "GET") {
+    return questionFeedResponse(env);
   }
 
   // Keep Cloudflare's asset response, including redirects and conditional requests.

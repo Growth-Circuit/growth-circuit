@@ -1,3 +1,4 @@
+import type { Grade } from "./grade";
 import { z } from "astro/zod";
 
 /** Public questions feed, prerendered at `/q/index.json`. */
@@ -17,6 +18,14 @@ export type FeedQuestion = {
   answer_updated_at: string;
   entries: FeedEntry[];
   known_urls: string[];
+  /** What Grok Bot should look for. */
+  looking_for?: string;
+  /** What counts as this topic, for the grader. */
+  topic_means?: string;
+  /** Set when the page has a section for things people built. */
+  collects_builds?: boolean;
+  /** The starting value. Admins can switch it in the inbox. Left out of the public feed. */
+  auto_publish?: boolean;
 };
 
 export const PING_TYPES = ["question.created", "reply.created", "research.requested", "test"] as const;
@@ -41,7 +50,7 @@ export const sourceSchema = z.object({
   title: short(300),
   author: short(200).nullable().describe("Who wrote or posted it. Null if unknown."),
   published_at: z.string().nullable().describe("YYYY-MM-DD, or null if the source does not say. Never guess."),
-  effect: z.enum(["supports", "challenges", "changes", "answers"]),
+  effect: z.enum(["supports", "challenges", "changes", "answers", "builds"]).describe("Use builds for something a person or team made, only when the question has collects_builds."),
   summary: short(800).describe("One or two plain sentences on what the source says."),
   why: short(500).describe("One sentence on what it means for this question."),
   quote: short(600).nullable().describe("Copied word for word, 40 words at most. Null if no line stands out."),
@@ -61,7 +70,7 @@ export const submissionSchema = z.object({
 });
 export type Submission = z.infer<typeof submissionSchema>;
 
-export type SourceResult = { url: string; status: "needs_review" | "duplicate" | "rejected"; reason?: string };
+export type SourceResult = { url: string; status: "published" | "needs_review" | "duplicate" | "rejected"; reason?: string };
 
 const TRACKING_PARAM = /^(?:utm_|fbclid$|gclid$|ref$|ref_src$|ref_url$)/i;
 
@@ -106,7 +115,12 @@ export type SourceRow = SourceInput & {
   suggested_question: string | null;
   suggested_answer_change: string | null;
   notes: string | null;
-  state: "pending" | "kept" | "dropped" | "done";
+  /** `auto` is live but unreviewed. `kept` is live and reviewed. */
+  state: "pending" | "auto" | "kept" | "dropped" | "done";
+  /** Why it waited for review on a question that publishes on its own. */
+  held: string | null;
+  /** Jev's grade, when it answered. */
+  grade: Grade | null;
   reason: string | null;
   created_at: number;
   reviewed_at: number | null;
@@ -125,18 +139,20 @@ export type Activity = {
   at: number;
 };
 
-/** A news entry ready to paste under `entries:` in the question's YAML file. */
-export function newsEntryYaml(source: Pick<SourceRow, "title" | "published_at" | "summary" | "why" | "author" | "url">) {
-  const text = (value: string) => JSON.stringify(value.replace(/\s*\u2014\s*/g, ", "));
-  return [
-    "  - kind: news",
-    `    title: ${text(source.title)}`,
-    `    date: ${source.published_at ?? "YYYY-MM-DD # The source had no date. Check it."}`,
-    `    body: ${text(source.summary)}`,
-    `    why: ${text(source.why)}`,
-    "    source:",
-    `      label: ${text(source.author ? `From ${source.author}` : source.title)}`,
-    `      url: ${JSON.stringify(source.url)}`,
-    "",
-  ].join("\n");
+/** Why a source has to wait for a person even when its question publishes on its own. */
+export function autoPublishProblem(source: SourceInput): string | null {
+  if (source.effect === "challenges" || source.effect === "changes") return "It could change the answer.";
+  if (source.source_type !== "first_hand" && source.source_type !== "independent_test") return "It isn't a first-hand report or an independent test.";
+  if (source.confidence !== "high") return "Grok Bot wasn't fully confident.";
+  if (!source.published_at) return "It has no date.";
+  if (!source.quote || source.quote.trim().split(/\s+/).length < 4) return "It has no quote to check.";
+  return null;
 }
+
+/** A source shown on its question page. */
+export type LiveSource = Pick<SourceRow, "id" | "url" | "title" | "author" | "published_at" | "effect" | "summary" | "why"> & {
+  question_slug: string;
+  reviewed: boolean;
+  /** YYYY-MM-DD */
+  added: string;
+};

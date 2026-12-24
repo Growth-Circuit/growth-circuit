@@ -1,0 +1,54 @@
+---
+import { resolveAuthors } from "@/lib/blog";
+import { entryDate, externalLink, splitEnding, type PageEntry } from "@/lib/questions";
+
+type Props = { entries: PageEntry[]; builds?: boolean };
+const { entries, builds = false } = Astro.props;
+const tag = (item: PageEntry) => (item.found?.reviewed === false ? "Found by Grok Bot" : builds ? null : "News");
+// A link nobody has checked yet doesn't get our endorsement in search.
+const link = (item: PageEntry) =>
+  item.found?.reviewed === false ? { target: "_blank", rel: "noopener noreferrer nofollow" } : externalLink(item.source.url);
+---
+
+<ol class="q-entries">
+  {entries.map((item) => {
+    const [author] = item.kind === "member" ? resolveAuthors([item.author]) : [];
+    return (
+      <li class:list={["q-entry", { "q-news": item.kind === "news" }]}>
+        {author && <img src={author.photo} alt="" width="44" height="44" loading="lazy" decoding="async" style={author.photoPosition ? `object-position: ${author.photoPosition}` : undefined} />}
+        <div>
+          <div class="q-byline">
+            {author ? <h3>{author.name}</h3> : <h3>{item.kind === "news" && item.title}</h3>}
+            {item.kind === "news" && tag(item) && <span class="q-tag">{tag(item)}</span>}
+            {item.kind === "member" && item.firsthand && <span class="q-tag q-tag--tested">Tested it</span>}
+            <time datetime={item.date}>{entryDate(item)}</time>
+          </div>
+          <p>{splitEnding(item.body)[0]}<span class="keep-together">{splitEnding(item.body)[1]}</span></p>
+          {item.kind === "news" && <p><strong>{item.why}</strong></p>}
+          <a class="q-source" href={item.source.url} {...link(item)}>{item.source.label}</a>
+        </div>
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  .q-entries { margin: 20px 0 0; padding: 0; border-top: 2px solid var(--theme-ink); list-style: none; }
+  .q-entry { display: flex; gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--pivot-line); }
+  .q-entry img { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+  .q-entry p { margin-top: 6px; font-size: 17px; }
+  .q-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .q-byline h3 { margin: 0; font-size: 17px; line-height: 1.4; letter-spacing: 0; }
+  .q-tag { padding: 2px 10px; border-radius: 999px; background: #fbdca9; font-size: 13px; font-weight: 600; }
+  .q-tag--tested { background: #d6e5d2; }
+  .q-news { margin: 20px 0; padding: 22px 24px; border: 0; border-radius: 16px; background: #fff0d6; }
+  .q-entry > div { min-width: 0; overflow-wrap: anywhere; }
+  .q-entry p { margin-bottom: 0; line-height: 1.6; }
+  .q-byline time { color: var(--sky-muted); font-size: 14px; }
+  .q-source { display: inline-flex; align-items: center; min-height: 44px; color: var(--theme-ink); font-size: 14px; font-weight: 650; text-decoration: underline; text-decoration-color: rgba(23, 49, 58, 0.35); text-underline-offset: 3px; }
+  .q-source:hover { text-decoration-color: currentColor; }
+  @media (max-width: 600px) {
+    .q-news { padding: 20px; }
+    .q-entry { gap: 12px; }
+  }
+</style>

@@ -1,13 +1,16 @@
-import type { APIRoute, GetStaticPaths } from "astro";
-import { getCollection, type CollectionEntry } from "astro:content";
-import { renderQuestionMarkdown } from "@/lib/questions";
+import type { APIRoute } from "astro";
+import { getEntry } from "astro:content";
+import { env } from "cloudflare:workers";
+import { liveSources, type ForumBindings } from "@/lib/forum-research/feed";
+import { renderQuestionMarkdown, withLiveSources } from "@/lib/questions";
 
-export const prerender = true;
+export const prerender = false;
 
-export const getStaticPaths = (async () =>
-  (await getCollection("questions")).map((entry) => ({ params: { slug: entry.id }, props: { entry } }))) satisfies GetStaticPaths;
-
-export const GET: APIRoute<{ entry: CollectionEntry<"questions"> }> = ({ props }) =>
-  new Response(renderQuestionMarkdown(props.entry.id, props.entry.data), {
-    headers: { "Content-Type": "text/markdown; charset=utf-8" },
+export const GET: APIRoute = async ({ params }) => {
+  const entry = await getEntry("questions", params.slug ?? "");
+  if (!entry) return new Response("Not found", { status: 404 });
+  const live = await liveSources(env as unknown as ForumBindings);
+  return new Response(renderQuestionMarkdown(entry.id, withLiveSources(entry.id, entry.data, live)), {
+    headers: { "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "public, max-age=60" },
   });
+};

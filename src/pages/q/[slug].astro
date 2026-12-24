@@ -1,27 +1,24 @@
 ---
+import QuestionEntries from "@/components/QuestionEntries.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { authors } from "@/data/authors";
-import { formatBlogDate, resolveAuthors } from "@/lib/blog";
-import { questionPath } from "@/lib/questions";
+import { formatBlogDate } from "@/lib/blog";
+import { liveSources, type ForumBindings } from "@/lib/forum-research/feed";
+import { externalLink as external, questionPath, splitEnding, withLiveSources } from "@/lib/questions";
 import { breadcrumbJsonLd, questionPageJsonLd } from "@/lib/seo";
-import { getCollection } from "astro:content";
+import { getEntry } from "astro:content";
+import { env } from "cloudflare:workers";
 
-export const prerender = true;
+// Rendered per request so a source kept in the research inbox is live without a deploy.
+export const prerender = false;
 
-export async function getStaticPaths() {
-  const questions = await getCollection("questions");
-  return questions.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
-}
+const entry = await getEntry("questions", Astro.params.slug ?? "");
+if (!entry) return new Response("Not found", { status: 404 });
+Astro.response.headers.set("Cache-Control", "public, max-age=60");
 
-const { entry } = Astro.props;
-const { question, topic, description, answer, watching, table, entries, history, publishDate, updatedDate } = entry.data;
+const { question, topic, description, answer, watching, table, entries, builders, builds, history, publishDate, pageUpdated } =
+  withLiveSources(entry.id, entry.data, await liveSources(env as unknown as ForumBindings));
 const path = questionPath(entry.id);
-const external = (url: string) => (url.startsWith("/") ? {} : { target: "_blank", rel: "noopener noreferrer" });
-/** Keeps the last three words together so no line ends on a stray word or two. */
-const splitEnding = (value: string) => {
-  const words = value.split(" ");
-  return words.length > 5 ? [`${words.slice(0, -3).join(" ")} `, words.slice(-3).join(" ")] : [value, ""];
-};
 const hosts = authors.filter((author) => author.linkedin);
 ---
 
@@ -33,17 +30,17 @@ const hosts = authors.filter((author) => author.linkedin);
   socialType="article"
   markdownPath={`${path}.md`}
   articlePublishedTime={publishDate}
-  articleModifiedTime={updatedDate}
+  articleModifiedTime={pageUpdated}
   jsonLd={[
     breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: question, path }]),
-    questionPageJsonLd({ question, description, answer: answer.join(" "), publishDate, updatedDate, path }),
+    questionPageJsonLd({ question, description, answer: answer.join(" "), publishDate, updatedDate: pageUpdated, path }),
   ]}
 >
   <article>
     <header class="shell listing-hero listing-hero--compact">
       <nav class="q-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / {topic}</nav>
       <h1>{question}</h1>
-      <p class="q-updated">Updated <time datetime={updatedDate}>{formatBlogDate(updatedDate)}</time></p>
+      <p class="q-updated">Updated <time datetime={pageUpdated}>{formatBlogDate(pageUpdated)}</time></p>
     </header>
 
     <div class="shell q-layout">
@@ -61,28 +58,15 @@ const hosts = authors.filter((author) => author.linkedin);
               <>{index > 0 && " or "}<a href={host.linkedin} target="_blank" rel="noopener noreferrer">{host.name.split(" ")[0]}</a></>
             ))} on LinkedIn what happened. <span class="keep-together">We can add it here.</span>
           </p>
-          <ol class="q-entries">
-            {entries.map((item) => {
-              const [author] = item.kind === "member" ? resolveAuthors([item.author]) : [];
-              return (
-                <li class:list={["q-entry", { "q-news": item.kind === "news" }]}>
-                  {author && <img src={author.photo} alt="" width="44" height="44" loading="lazy" decoding="async" style={author.photoPosition ? `object-position: ${author.photoPosition}` : undefined} />}
-                  <div>
-                    <div class="q-byline">
-                      {author ? <h3>{author.name}</h3> : <h3>{item.kind === "news" && item.title}</h3>}
-                      {item.kind === "news" && <span class="q-tag">News</span>}
-                      {item.kind === "member" && item.firsthand && <span class="q-tag q-tag--tested">Tested it</span>}
-                      <time datetime={item.date}>{formatBlogDate(item.date)}</time>
-                    </div>
-                    <p>{splitEnding(item.body)[0]}<span class="keep-together">{splitEnding(item.body)[1]}</span></p>
-                    {item.kind === "news" && <p><strong>{item.why}</strong></p>}
-                    <a class="q-source" href={item.source.url} {...external(item.source.url)}>{item.source.label}</a>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+          <QuestionEntries entries={entries} />
         </section>
+
+        {builders && builds.length > 0 && (
+          <section aria-labelledby="builders">
+            <h2 id="builders">{builders}</h2>
+            <QuestionEntries entries={builds} builds />
+          </section>
+        )}
       </div>
 
       <div class="q-side">
@@ -141,16 +125,7 @@ const hosts = authors.filter((author) => author.linkedin);
 
   .q-main > section + section { margin-top: 40px; }
   .q-main .q-invite { margin-top: 8px; font-size: 16px; }
-  .q-entries { margin: 20px 0 0; padding: 0; border-top: 2px solid var(--theme-ink); list-style: none; }
-  .q-entry { display: flex; gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--pivot-line); }
-  .q-entry img { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
-  .q-entry p { margin-top: 6px; font-size: 17px; }
-  .q-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-  .q-byline h3 { margin: 0; font-size: 17px; line-height: 1.4; letter-spacing: 0; }
-  .q-byline time, .q-side time { color: var(--sky-muted); font-size: 14px; }
-  .q-tag { padding: 2px 10px; border-radius: 999px; background: #fbdca9; font-size: 13px; font-weight: 600; }
-  .q-tag--tested { background: #d6e5d2; }
-  .q-news { margin: 20px 0; padding: 22px 24px; border: 0; border-radius: 16px; background: #fff0d6; }
+  .q-side time { color: var(--sky-muted); font-size: 14px; }
   .q-source { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
 
   .q-side { display: grid; gap: 40px; }
@@ -170,7 +145,5 @@ const hosts = authors.filter((author) => author.linkedin);
   @media (max-width: 600px) {
     .q-layout { padding-top: 60px; }
     .q-answer { padding: 22px 20px; }
-    .q-news { padding: 20px; }
-    .q-entry { gap: 12px; }
   }
 </style>
