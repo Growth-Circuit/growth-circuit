@@ -9,6 +9,17 @@ answer:
   - Pay when something is waiting on the answer. The free model's speed swings a lot from one hour to the next.
 watching: Jev 1.16 is half price through the end of 2026. Its cost should go back up to about $0.06 per 1,000 people in January.
 
+builders: Who's building with decision models
+research:
+  autoPublish: true
+  topicMeans: >-
+    AI models that return a choice, a score or a yes/no probability instead of written text, such as Jev, Perplexity Decider, Gemini Decision or GPT-6 Luna used as a classifier. Chatbots, writing tools and coding agents don't count.
+  lookingFor: >-
+    People and teams building with decision models such as Jev, Perplexity Decider, Gemini Decision or GPT-6 Luna.
+    Find posts and write-ups where someone shows what they built, which model it uses, what it decides,
+    and any real numbers on volume, accuracy or cost. Send these with the effect "builds".
+    Prefer people describing their own work over company announcements.
+
 table:
   title: The free model is within a point of every paid one
   caption: Accuracy across the same 1,061 yes or no labels, with cost per 1,000 people.

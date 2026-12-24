@@ -138,12 +138,15 @@ Grok Bot researches the questions at `/q/*`. Its instructions are in `docs/grok-
 - The hourly cron job pings Grok Bot about new questions and new member replies. News entries never ping it.
 - Grok Bot sends sources back through the MCP connector at `/api/forum/mcp`.
 - Nick and Lucy review them at `/admin/research`. Cloudflare Access handles sign-in. To add or remove someone, edit the policy on the "Growth Circuit research inbox" Access app.
-- Keeping a source gives you a news entry to paste into the question's YAML file. Nothing publishes itself.
+- Publishing a source puts it on the question page within a minute or two, with no deploy. Taking it down works the same way.
+- Every source is opened and graded by Jev (`src/lib/forum-research/grade.ts`).
+- Questions with `research.autoPublish: true` can publish without review. The source has to be first-hand or an independent test, agree with or add to the answer, have a date and a quote we find on the page, and pass Jev's checks. The limit is five a day. The switch in the inbox overrides the file.
 
 Set these as encrypted Worker secrets. Each side stays off until its secrets exist:
 
 - `FORUM_RESEARCH_WEBHOOK_URL`: the `https://` address under **POST to** in the Grok Bot routine
 - `FORUM_RESEARCH_WEBHOOK_KEY`: the key next to it, without the word Bearer
 - `FORUM_RESEARCH_MCP_KEY`: a random value of at least 32 characters, also entered in the Grok Bot connector
+- `JEV_API_KEY`: a TypeSafe API key. Without it, every source waits for review
 
 The project includes `wrangler.jsonc` for Cloudflare Workers. Set production environment variables in Cloudflare, then deploy through your preferred Cloudflare workflow.

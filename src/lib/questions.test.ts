@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { questionSchema } from "@/lib/question-schema";
-import { assertQuestionSlug, renderQuestionMarkdown } from "@/lib/questions";
+import { assertQuestionSlug, renderQuestionMarkdown, withLiveSources } from "@/lib/questions";
 
 const source = { label: "Source", url: "/blog/a-post" };
 const member = { kind: "member", author: "nick", firsthand: true, date: "2026-12-20", body: "I tried it.", source };
@@ -51,11 +51,27 @@ describe("question pages", () => {
   });
 
   it("renders a text copy with absolute links", () => {
-    const text = renderQuestionMarkdown("does-it-work", questionSchema.parse(base));
+    const text = renderQuestionMarkdown("does-it-work", withLiveSources("does-it-work", questionSchema.parse(base), []));
     expect(text).toContain("# Does it work?");
     expect(text).toContain("Page: https://growthcircuit.club/q/does-it-work");
     expect(text).toContain("| A \\| B | 90% |");
     expect(text).toContain("### Nick Lafferty, Profound");
     expect(text).toContain("[Source](https://growthcircuit.club/blog/a-post)");
+  });
+
+  it("adds live sources in date order, with builds in their own section", () => {
+    const live = (id: string, extra: object) => ({
+      id, question_slug: "does-it-work", url: `https://example.com/${id}`, title: `Title ${id}`, author: "Sam", published_at: "2026-12-23",
+      effect: "supports" as const, summary: "Fast \u2014 and cheap.", why: "Useful.", reviewed: false, added: "2026-12-24", ...extra,
+    });
+    const data = questionSchema.parse({ ...base, builders: "Who's building" });
+    const page = withLiveSources("does-it-work", data, [live("one", {}), live("two", { effect: "builds", reviewed: true }), live("other", { question_slug: "another-one" })]);
+    expect(page.entries[0]).toMatchObject({ title: "Title one", body: "Fast, and cheap.", found: { reviewed: false } });
+    expect(page.entries).toHaveLength(3);
+    expect(page.builds.map((item) => item.kind === "news" && item.title)).toEqual(["Title two"]);
+    expect(page.pageUpdated).toBe("2026-12-24");
+    const text = renderQuestionMarkdown("does-it-work", page);
+    expect(text).toContain("## Who's building");
+    expect(text).toContain("Not reviewed yet.");
   });
 });

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, normalize, sep } from "node:path";
 import { defineConfig, sessionDrivers } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
@@ -157,6 +157,10 @@ export default defineConfig({
   integrations: [react(), sitemap({
     // /blog, /blog/<slug>, and /about stay in the sitemap. The RSS feed is not a page.
     filter: includeInSitemap,
+    // Question pages render per request, so the sitemap can't find them on its own.
+    customPages: readdirSync("./src/content/questions")
+      .filter((name) => name.endsWith(".yaml"))
+      .map((name) => `https://growthcircuit.club/q/${name.slice(0, -5)}`),
   })],
   redirects: {
     "/blog/grok-bot-front-door.png": {

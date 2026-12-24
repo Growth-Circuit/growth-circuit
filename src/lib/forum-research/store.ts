@@ -1,9 +1,12 @@
 import { DurableObject } from "cloudflare:workers";
+import type { SourceCheck } from "./review";
 import {
+  autoPublishProblem,
   sourceProblem,
   urlKey,
   type Activity,
   type FeedQuestion,
+  type LiveSource,
   type Ping,
   type SourceResult,
   type SourceRow,
@@ -21,6 +24,7 @@ const DAY = 24 * HOUR;
 const RETRY_DELAYS = [60_000, 5 * 60_000, 30 * 60_000, 2 * HOUR, 6 * HOUR];
 const MAX_SOURCES_PER_DAY = 100;
 const MAX_IDEAS_PER_DAY = 2;
+const MAX_AUTO_PER_DAY = 5;
 
 type Row = Record<string, SqlStorageValue>;
 
@@ -68,6 +72,7 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
         data TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending', reason TEXT, reviewed_by TEXT,
         reviewed_at INTEGER, created_at INTEGER NOT NULL, UNIQUE (slug, url_key)
       );
+      CREATE TABLE IF NOT EXISTS settings (slug TEXT PRIMARY KEY, looking_for TEXT, auto_publish INTEGER);
     `);
   }
 
@@ -83,11 +88,16 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
       const members = question.entries.filter((entry) => entry.kind === "member");
       const ids = members.map(entryId);
       const [known] = this.rows("SELECT seen FROM questions WHERE slug = ?", question.slug);
+      const newFocus = this.saveFocus(question);
       if (!known) {
         this.sql.exec("INSERT INTO questions (slug, seen, last_activity_at) VALUES (?, ?, ?)", question.slug, JSON.stringify(ids), now);
-        this.addPing("question.created", now, { question });
+        this.addPing("question.created", now, { question, request: question.looking_for });
         created += 1;
         continue;
+      }
+      if (newFocus) {
+        this.addPing("research.requested", now, { question, request: newFocus });
+        created += 1;
       }
       const seen = new Set(JSON.parse(String(known.seen)) as string[]);
       const fresh = members.filter((entry) => !seen.has(entryId(entry)));
@@ -101,6 +111,31 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
     }
     await this.wake();
     return created;
+  }
+
+  /** Returns what to look for when it changed since the last run. */
+  private saveFocus(question: FeedQuestion) {
+    const focus = question.looking_for ?? null;
+    const [saved] = this.rows("SELECT looking_for FROM settings WHERE slug = ?", question.slug);
+    if ((saved?.looking_for ?? null) === focus) return null;
+    this.sql.exec(
+      "INSERT INTO settings (slug, looking_for) VALUES (?, ?) ON CONFLICT (slug) DO UPDATE SET looking_for = excluded.looking_for",
+      question.slug, focus,
+    );
+    return focus;
+  }
+
+  /** Whether good sources go live on their own. The inbox switch wins over the question's file. */
+  async autoPublish(slug: string, startsOn: boolean) {
+    const [saved] = this.rows("SELECT auto_publish FROM settings WHERE slug = ?", slug);
+    return typeof saved?.auto_publish === "number" ? saved.auto_publish === 1 : startsOn;
+  }
+
+  async setAutoPublish(slug: string, on: boolean) {
+    this.sql.exec(
+      "INSERT INTO settings (slug, auto_publish) VALUES (?, ?) ON CONFLICT (slug) DO UPDATE SET auto_publish = excluded.auto_publish",
+      slug, on ? 1 : 0,
+    );
   }
 
   async requestResearch(question: FeedQuestion, request: string) {
@@ -198,8 +233,11 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
     }
   }
 
-  /** Returns a result per source, or an error when the whole submission is wrong. Safe to retry. */
-  async submit(input: Submission, knownUrls: string[]): Promise<{ results: SourceResult[] } | { error: string }> {
+  /**
+   * Returns a result per source, or an error when the whole submission is wrong. Safe to retry.
+   * `checks` holds what we found when we opened and graded each URL. `auto` is on when the question publishes on its own.
+   */
+  async submit(input: Submission, knownUrls: string[], auto = false, checks: Record<string, SourceCheck> = {}): Promise<{ results: SourceResult[] } | { error: string }> {
     const now = Date.now();
     const slug = input.question_slug;
     const [ping] = input.event_id ? this.rows("SELECT slug FROM pings WHERE id = ? AND type != 'test'", input.event_id) : [];
@@ -213,6 +251,8 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
     const known = new Set(knownUrls.map(urlKey));
     const [today] = this.rows("SELECT COUNT(*) AS total, COUNT(DISTINCT CASE WHEN slug = '' THEN submission_id END) AS ideas FROM sources WHERE created_at > ?", now - DAY);
     let total = Number(today.total);
+    const [autoToday] = this.rows("SELECT COUNT(*) AS total FROM sources WHERE created_at > ? AND json_extract(data, '$.auto') = 1", now - DAY);
+    let autoTotal = Number(autoToday.total);
     const ideasFull = slug === null && Number(today.ideas) >= MAX_IDEAS_PER_DAY;
 
     const results = input.sources.map((source): SourceResult => {
@@ -222,22 +262,32 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
       if (known.has(key)) return { url: source.url, status: "duplicate", reason: "Already on the page." };
       const [existing] = this.rows("SELECT submission_id, state FROM sources WHERE slug = ? AND url_key = ?", slug ?? "", key);
       if (existing) {
-        return existing.submission_id === id && existing.state === "pending"
-          ? { url: source.url, status: "needs_review" }
+        return existing.submission_id === id && (existing.state === "pending" || existing.state === "auto")
+          ? { url: source.url, status: existing.state === "auto" ? "published" : "needs_review" }
           : { url: source.url, status: "duplicate", reason: "Already sent." };
       }
       if (ideasFull) return { url: source.url, status: "rejected", reason: `Send ${MAX_IDEAS_PER_DAY} new question ideas a day at most.` };
       if (total >= MAX_SOURCES_PER_DAY) return { url: source.url, status: "rejected", reason: "Daily limit reached. Try again tomorrow." };
       total += 1;
+      const { problem: unconfirmed, grade } = checks[source.url] ?? { problem: "We didn't check the link.", grade: null };
+      const held = slug === null || !auto ? null : autoPublishProblem(source)
+        ?? unconfirmed
+        ?? (grade ? null : "Jev couldn't grade it.")
+        ?? (grade!.failed.length ? `Jev wasn't sure: ${grade!.failed.join(", and ")}.` : null)
+        ?? (autoTotal >= MAX_AUTO_PER_DAY ? `${MAX_AUTO_PER_DAY} already went live on their own today.` : null);
+      const live = slug !== null && auto && held === null;
+      if (live) autoTotal += 1;
       this.sql.exec(
-        "INSERT INTO sources (id, submission_id, slug, url_key, data, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-        `src_${crypto.randomUUID()}`, id, slug ?? "", key, JSON.stringify(source), now,
+        "INSERT INTO sources (id, submission_id, slug, url_key, data, state, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        `src_${crypto.randomUUID()}`, id, slug ?? "", key, JSON.stringify({ ...source, held, grade, auto: live ? 1 : 0 }), live ? "auto" : "pending", now,
       );
-      return { url: source.url, status: "needs_review" };
+      return live
+        ? { url: source.url, status: "published" }
+        : { url: source.url, status: "needs_review", ...(held && { reason: held }) };
     });
 
     // A repeat of something with no event_id adds nothing new, so don't log it twice.
-    const repeat = !input.event_id && results.length > 0 && results.every((result) => result.status !== "needs_review");
+    const repeat = !input.event_id && results.length > 0 && results.every((result) => result.status === "duplicate" || result.status === "rejected");
     if (!repeat) {
       this.sql.exec(
         `INSERT INTO submissions (id, event_id, slug, status, suggested_answer_change, suggested_question, notes, created_at)
@@ -279,6 +329,8 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
       suggested_question: row.suggested_question as string | null,
       suggested_answer_change: row.suggested_answer_change as string | null,
       notes: row.notes as string | null,
+      held: (JSON.parse(String(row.data)) as Partial<SourceRow>).held ?? null,
+      grade: (JSON.parse(String(row.data)) as Partial<SourceRow>).grade ?? null,
       state: row.state as SourceRow["state"],
       reason: row.reason as string | null,
       created_at: Number(row.created_at),
@@ -286,8 +338,25 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
     }));
   }
 
+  /** Everything on the question pages, newest first. */
+  async live(): Promise<LiveSource[]> {
+    return this.sources("s.slug != '' AND s.state IN ('auto', 'kept') ORDER BY s.created_at DESC LIMIT 500").map((source) => ({
+      id: source.id,
+      question_slug: source.question_slug!,
+      url: source.url,
+      title: source.title,
+      author: source.author,
+      published_at: source.published_at,
+      effect: source.effect,
+      summary: source.summary,
+      why: source.why,
+      reviewed: source.state === "kept",
+      added: new Date(source.created_at).toISOString().slice(0, 10),
+    }));
+  }
+
   async feedback(since: number) {
-    return this.sources("s.state != 'pending' AND s.reviewed_at >= ? ORDER BY s.reviewed_at DESC LIMIT 100", since).map((source) => ({
+    return this.sources("s.state IN ('kept', 'dropped', 'done') AND s.reviewed_at >= ? ORDER BY s.reviewed_at DESC LIMIT 100", since).map((source) => ({
       url: source.url,
       question_slug: source.question_slug,
       decision: source.state === "dropped" ? "dropped" : "kept",
@@ -318,22 +387,30 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
         at: Number(row.at),
       };
     });
+    // How often Jev's grade matched what Nick or Lucy decided.
+    const graded = this.sources("s.slug != '' AND s.state IN ('kept', 'dropped') AND s.reviewed_at IS NOT NULL ORDER BY s.reviewed_at DESC LIMIT 1000").filter((source) => source.grade);
     return {
+      jev: { decided: graded.length, agreed: graded.filter((source) => (source.grade!.failed.length === 0) === (source.state === "kept")).length },
       webhookReady: this.configured(),
       pending: this.sources("s.state = 'pending' ORDER BY s.created_at DESC LIMIT 100"),
-      kept: this.sources("s.state = 'kept' ORDER BY s.reviewed_at DESC LIMIT 100"),
+      auto: this.sources("s.state = 'auto' ORDER BY s.created_at DESC LIMIT 100"),
+      kept: this.sources("s.state = 'kept' ORDER BY s.reviewed_at DESC LIMIT 30"),
+      switches: Object.fromEntries(this.rows("SELECT slug, auto_publish FROM settings WHERE auto_publish IS NOT NULL").map((row) => [String(row.slug), row.auto_publish === 1])),
       activity,
     };
   }
 
-  /** `pending` undoes a decision. `done` clears a kept source off the list. */
+  /** `pending` and `auto` undo a decision. `done` clears a kept question idea off the list. */
   async decide(id: string, state: SourceRow["state"], reason: string | null, reviewer: string) {
-    const [row] = this.rows("SELECT state, reason, reviewed_at FROM sources WHERE id = ?", id);
+    const [row] = this.rows("SELECT id FROM sources WHERE id = ?", id);
     if (!row) return false;
     if (state === "done") {
-      this.sql.exec("UPDATE sources SET state = 'done' WHERE id = ? AND state = 'kept'", id);
-    } else if (state === "pending") {
-      this.sql.exec("UPDATE sources SET state = 'pending', reason = NULL, reviewed_by = NULL, reviewed_at = NULL WHERE id = ?", id);
+      this.sql.exec("UPDATE sources SET state = 'done' WHERE id = ? AND state = 'kept' AND slug = ''", id);
+    } else if (state === "pending" || state === "auto") {
+      this.sql.exec(
+        `UPDATE sources SET state = ?, reason = NULL, reviewed_by = NULL, reviewed_at = NULL
+         WHERE id = ? AND (? = 'pending' OR json_extract(data, '$.auto') = 1)`, state, id, state,
+      );
     } else {
       this.sql.exec("UPDATE sources SET state = ?, reason = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?", state, reason, reviewer, Date.now(), id);
     }

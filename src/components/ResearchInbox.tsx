@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from "react";
 import type { InboxData } from "@/lib/forum-research/admin";
-import { newsEntryYaml, type Activity, type SourceRow } from "@/lib/forum-research/contract";
+import type { Activity, SourceRow } from "@/lib/forum-research/contract";
+import { CHECKS } from "@/lib/forum-research/grade";
 
 const EFFECTS = {
   supports: "Supports the answer",
   challenges: "Challenges the answer",
   changes: "Changes the answer",
   answers: "Adds to the answer",
+  builds: "Someone's build",
 } as const;
 const SOURCE_TYPES = {
   first_hand: "First-hand",
@@ -34,14 +36,16 @@ function outcome(item: Activity) {
   return "Sent to Grok Bot";
 }
 
+type Undo = { id: string; state: SourceRow["state"]; text: string };
+
 export default function ResearchInbox({ csrfToken, initial }: { csrfToken: string; initial: InboxData }) {
   const [data, setData] = useState(initial);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<{ text: string; undo?: string } | null>(null);
+  const [notice, setNotice] = useState<{ text: string; undo?: Undo } | null>(null);
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const titles = new Map(data.questions.map((question) => [question.slug, question.title]));
 
-  async function send(body: Record<string, unknown>, done: { text: string; undo?: string }) {
+  async function send(body: Record<string, unknown>, done: { text: string; undo?: Undo }) {
     setBusy(true);
     try {
       const response = await fetch("/api/admin/research", {
@@ -68,7 +72,12 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
   }
 
   const decide = (source: SourceRow, state: "kept" | "dropped") =>
-    send({ action: "decide", id: source.id, state, reason: reasons[source.id] }, { text: state === "kept" ? "Kept." : "Dropped.", undo: source.id });
+    send({ action: "decide", id: source.id, state, reason: reasons[source.id] }, {
+      text: !source.question_slug ? (state === "kept" ? "Kept." : "Dropped.")
+        : state === "kept" ? (source.state === "auto" ? "Marked as reviewed." : "Published. It can take a minute to show up.")
+          : source.state === "pending" ? "Dropped." : "Taken down. It can take a minute to disappear.",
+      undo: { id: source.id, state: source.state, text: source.state === "pending" ? "Back in review." : "Back on the site." },
+    });
 
   async function ask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,15 +85,6 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
     const values = new FormData(form);
     const text = data.webhookReady ? "On its way to Grok Bot." : "Saved. It will go out once the webhook is set up.";
     if (await send({ action: "ask", slug: values.get("slug"), request: values.get("request") }, { text })) form.reset();
-  }
-
-  async function copy(source: SourceRow) {
-    try {
-      await navigator.clipboard.writeText(newsEntryYaml(source));
-      setNotice({ text: "Copied." });
-    } catch {
-      setNotice({ text: "Your browser blocked the copy. Select the text instead." });
-    }
   }
 
   const heading = (source: SourceRow) => (
@@ -98,60 +98,102 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
   const target = (source: SourceRow) => source.question_slug
     ? <a href={`/q/${source.question_slug}`}>{titles.get(source.question_slug) ?? source.question_slug}</a>
     : <strong>{source.suggested_question}</strong>;
-  const missing = [!data.webhookReady && "FORUM_RESEARCH_WEBHOOK_URL and FORUM_RESEARCH_WEBHOOK_KEY", !data.connectorReady && "FORUM_RESEARCH_MCP_KEY"].filter(Boolean);
+  const grade = (source: SourceRow) => source.grade && (
+    <p className="ri-meta">Jev: {Object.entries(source.grade.scores).map(([name, score]) => `${CHECKS[name] ?? name} ${Math.round(score * 100)}%`).join(" · ")}</p>
+  );
+  const details = (source: SourceRow) => (
+    <>
+      {heading(source)}
+      <p>{source.summary}</p>
+      <p><strong>{source.why}</strong></p>
+      {source.quote && <blockquote>{source.quote}</blockquote>}
+      {source.suggested_answer_change && <p><strong>Suggested change:</strong> {source.suggested_answer_change}</p>}
+      {source.notes && <p><strong>Grok Bot's notes:</strong> {source.notes}</p>}
+      {source.state === "pending" && source.held && <p><strong>Why it's waiting:</strong> {source.held}</p>}
+      {grade(source)}
+      <label htmlFor={`why-${source.id}`}>Why? Grok Bot sees this (optional)</label>
+      <input id={`why-${source.id}`} maxLength={500} value={reasons[source.id] ?? ""} onChange={(event) => setReasons((current) => ({ ...current, [source.id]: event.target.value }))} />
+    </>
+  );
+  const buttons = (source: SourceRow, yes: string, no: string) => (
+    <div className="ri-actions">
+      <button className="ri-button ri-button--main" type="button" disabled={busy} onClick={() => void decide(source, "kept")}>{yes}</button>
+      <button className="ri-button" type="button" disabled={busy} onClick={() => void decide(source, "dropped")}>{no}</button>
+    </div>
+  );
+  const effect = (source: SourceRow) => (
+    <span className={source.question_slug && source.effect !== "challenges" && source.effect !== "changes" ? "ri-tag" : "ri-tag ri-tag--warn"}>{source.question_slug ? EFFECTS[source.effect] : "New question idea"}</span>
+  );
+  const published = data.kept.filter((source) => source.question_slug);
+  const ideas = data.kept.filter((source) => !source.question_slug);
+  const missing = [!data.webhookReady && "FORUM_RESEARCH_WEBHOOK_URL and FORUM_RESEARCH_WEBHOOK_KEY", !data.connectorReady && "FORUM_RESEARCH_MCP_KEY", !data.graderReady && "JEV_API_KEY"].filter(Boolean);
 
   return (
     <div className="shell ri" aria-busy={busy}>
       {missing.length > 0 && (
-        <p className="ri-notice ri-full"><strong>Setup isn't finished.</strong> Add {missing.join(" and ")} in Cloudflare.</p>
+        <p className="ri-notice ri-full"><strong>Setup isn't finished.</strong> Add {missing.join(" and ")} in Cloudflare.{!data.graderReady && " Nothing publishes on its own until Jev can grade it."}</p>
       )}
       <div className="ri-full" aria-live="polite" hidden={!notice}>
         {notice && (
           <p className="ri-notice">
             {notice.text}
-            {notice.undo && <button className="ri-link" type="button" disabled={busy} onClick={() => void send({ action: "decide", id: notice.undo, state: "pending" }, { text: "Back in review." })}>Undo</button>}
+            {notice.undo && <button className="ri-link" type="button" disabled={busy} onClick={() => void send({ action: "decide", id: notice.undo!.id, state: notice.undo!.state }, { text: notice.undo!.text })}>Undo</button>}
           </p>
         )}
       </div>
 
       <div className="ri-main">
+        {data.auto.length > 0 && (
+          <section aria-labelledby="ri-auto">
+            <h2 id="ri-auto">{data.auto.length} live without review</h2>
+            <p className="ri-empty">These passed every check and went live on their own.</p>
+            {data.auto.map((source) => (
+              <article className="ri-card" key={source.id}>
+                <p className="ri-for">{effect(source)}{target(source)}</p>
+                {details(source)}
+                {buttons(source, "Looks good", "Take down")}
+              </article>
+            ))}
+          </section>
+        )}
+
         <section aria-labelledby="ri-review">
           <h2 id="ri-review">{data.pending.length ? `${data.pending.length} to review` : "Nothing to review"}</h2>
           {!data.pending.length && <p className="ri-empty">Ask Grok Bot to look something up, and what it finds will show up here.</p>}
           {data.pending.map((source) => (
             <article className="ri-card" key={source.id}>
-              <p className="ri-for">
-                <span className={source.question_slug && source.effect === "supports" ? "ri-tag" : "ri-tag ri-tag--warn"}>{source.question_slug ? EFFECTS[source.effect] : "New question idea"}</span>
-                {target(source)}
-              </p>
-              {heading(source)}
-              <p>{source.summary}</p>
-              <p><strong>{source.why}</strong></p>
-              {source.quote && <blockquote>{source.quote}</blockquote>}
-              {source.suggested_answer_change && <p><strong>Suggested change:</strong> {source.suggested_answer_change}</p>}
-              {source.notes && <p><strong>Grok Bot's notes:</strong> {source.notes}</p>}
-              <label htmlFor={`why-${source.id}`}>Why? Grok Bot sees this (optional)</label>
-              <input id={`why-${source.id}`} maxLength={500} value={reasons[source.id] ?? ""} onChange={(event) => setReasons((current) => ({ ...current, [source.id]: event.target.value }))} />
-              <div className="ri-actions">
-                <button className="ri-button ri-button--main" type="button" disabled={busy} onClick={() => void decide(source, "kept")}>Keep</button>
-                <button className="ri-button" type="button" disabled={busy} onClick={() => void decide(source, "dropped")}>Drop</button>
-              </div>
+              <p className="ri-for">{effect(source)}{target(source)}</p>
+              {details(source)}
+              {buttons(source, source.question_slug ? "Publish" : "Keep", "Drop")}
             </article>
           ))}
         </section>
 
-        {data.kept.length > 0 && (
-          <section aria-labelledby="ri-kept">
-            <h2 id="ri-kept">Kept, not on the site yet</h2>
-            <p className="ri-empty">Add each one to its question file. It leaves this list when the page is live.</p>
-            {data.kept.map((source) => (
+        {ideas.length > 0 && (
+          <section aria-labelledby="ri-ideas">
+            <h2 id="ri-ideas">Question ideas you kept</h2>
+            {ideas.map((source) => (
               <article className="ri-card" key={source.id}>
-                <p className="ri-for">{!source.question_slug && <span className="ri-tag ri-tag--warn">New question idea</span>}{target(source)}</p>
+                <p className="ri-for">{target(source)}</p>
                 {heading(source)}
-                {source.question_slug && <pre>{newsEntryYaml(source).trimEnd()}</pre>}
                 <div className="ri-actions">
-                  {source.question_slug && <button className="ri-button ri-button--main" type="button" onClick={() => void copy(source)}>Copy</button>}
                   <button className="ri-button" type="button" disabled={busy} onClick={() => void send({ action: "decide", id: source.id, state: "done" }, { text: "Cleared." })}>Clear</button>
+                </div>
+              </article>
+            ))}
+          </section>
+        )}
+
+        {published.length > 0 && (
+          <section aria-labelledby="ri-live">
+            <h2 id="ri-live">Reviewed and live</h2>
+            {published.map((source) => (
+              <article className="ri-card" key={source.id}>
+                <p className="ri-for">{effect(source)}{target(source)}</p>
+                {heading(source)}
+                {grade(source)}
+                <div className="ri-actions">
+                  <button className="ri-button" type="button" disabled={busy} onClick={() => void decide(source, "dropped")}>Take down</button>
                 </div>
               </article>
             ))}
@@ -171,6 +213,18 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
             <textarea id="ri-request" name="request" required maxLength={1000} placeholder="Has anyone else tested this since December?" />
             <div className="ri-actions"><button className="ri-button ri-button--main" type="submit" disabled={busy || !data.questions.length}>Send</button></div>
           </form>
+        </section>
+
+        <section aria-labelledby="ri-publishing">
+          <h2 id="ri-publishing">Publish without review</h2>
+          <p className="ri-empty">Only first-hand sources that Jev passes. The rest wait for you.</p>
+          {data.questions.map((question) => (
+            <label className="ri-switch" key={question.slug}>
+              <input type="checkbox" checked={question.autoPublish} disabled={busy} onChange={(event) => void send({ action: "auto", slug: question.slug, on: event.target.checked }, { text: event.target.checked ? "On. Good sources will go live on their own." : "Off. Everything new waits for you." })} />
+              {question.title}
+            </label>
+          ))}
+          {data.jev.decided > 0 && <p className="ri-meta">Jev agreed with your call on {data.jev.agreed} of {data.jev.decided}.</p>}
         </section>
 
         <section aria-labelledby="ri-activity">
