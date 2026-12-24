@@ -25,9 +25,10 @@ Do these in order. Tell Nick when each one is done.
    > Use the Forum research skill to run the daily watch. If the growth-circuit-forum connector isn't connected, do nothing and don't post a message.
 
    Leave it **paused** until Nick confirms the connector works.
-5. **Wait for the connector.** The website side is not built yet. When it is, Nick will add a custom Remote HTTPS connector called `growth-circuit-forum` and enter its key in the connector settings. Never ask for that key in chat.
+5. **Ask Nick to add the connector.** It's a custom Remote HTTPS connector called `growth-circuit-forum`, with the server URL `https://growthcircuit.club/api/forum/mcp` and one header, `Authorization: Bearer <key>`. Nick enters the key in the connector settings. Never ask for it in chat.
+6. **Test it.** Call `list_questions`. If it returns questions, tell Nick the connector works.
 
-Until the connector exists, handle webhook requests normally and post the result in our chat as the JSON shown in "Send results back". Say clearly that it was not submitted.
+Until the connector works, handle webhook requests normally and post the result in our chat as the JSON shown in "Send results back". Say clearly that it was not submitted.
 
 ## What we send you
 
@@ -63,7 +64,7 @@ Every ping is one JSON object:
 | `research.requested` | Nick or Lucy asked for something specific. Follow `request`. |
 | `test` | Do no research. Reply in our chat with the `event_id` and "Webhook works". |
 
-`post`, `request` and `known_urls` can be missing. The page has a plain text copy at the same URL with `.md` added. Read it first for the full conversation. If it doesn't load, work from the ping and say so in your notes.
+`actor` is `member` for a member reply and `admin` for anything from Nick or Lucy. If several replies arrive together, `post.text` holds all of them. `post`, `request` and `known_urls` can be missing, and a `test` has no `question`. The page has a plain text copy at the same URL with `.md` added. Read it first for the full conversation. If it doesn't load, work from the ping and say so in your notes.
 
 Skip an event when:
 
@@ -146,7 +147,7 @@ The connector replies with a status for each source: `needs_review`, `duplicate`
 
 ## Daily watch
 
-1. Call `get_feedback` to see what Nick and Lucy kept or dropped since your last run. Apply the reasons to today's research.
+1. Call `get_feedback` with `since` set to your last run to see what Nick and Lucy kept or dropped. Apply the reasons to today's research.
 2. Call `list_questions` with `due: true`. It returns only the questions that need a check today. We check active questions more often and quiet ones less.
 3. For each one, call `get_question`, then look for anything new since its `last_checked_at`. Search X first, then the web.
 4. Call `submit_research` once for each question you checked, even when you found nothing. That's how we know it was checked.
@@ -161,7 +162,7 @@ Post in chat only when a source has the effect `changes` or something failed. No
 | `list_questions` | Lists questions. `due: true` returns only the ones to check today. |
 | `get_question` | Returns one question with its answer, conversation, known URLs and `last_checked_at`. |
 | `submit_research` | Sends your findings to the review inbox. Safe to retry. |
-| `get_feedback` | Returns what was kept or dropped, with reasons. |
+| `get_feedback` | Returns what was kept or dropped, with reasons. Covers the last 14 days unless you set `since`. |
 
 If a tool is missing or behaves differently from this file, stop and tell Nick. Don't look for another way in.
 

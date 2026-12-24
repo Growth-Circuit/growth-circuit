@@ -1,0 +1,68 @@
+---
+import { env } from "cloudflare:workers";
+import ResearchInbox from "@/components/ResearchInbox";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { loadInbox } from "@/lib/forum-research/admin";
+import type { ForumBindings } from "@/lib/forum-research/feed";
+
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+const { user, role } = Astro.locals.communityIdentity;
+if (!user) return Astro.redirect("/auth?next=/admin/research", 303);
+const allowed = role === "admin";
+if (!allowed) Astro.response.status = 403;
+const inbox = allowed ? await loadInbox(env as unknown as ForumBindings) : null;
+---
+
+<BaseLayout title="Research inbox" description="Review what Grok Bot found." path="/admin/research" bodyClass="sky-page pivot-page" noindex>
+  <header class="shell listing-hero listing-hero--compact">
+    <h1>Research inbox</h1>
+    <p>{inbox ? "Grok Bot finds sources for our questions. You decide what goes on the site." : `You're signed in as ${user.email}, which isn't an admin account. Ask Nick to add it.`}</p>
+  </header>
+  {inbox && <ResearchInbox client:load csrfToken={Astro.locals.csrfToken} initial={inbox} />}
+</BaseLayout>
+
+<style is:global>
+  .ri { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px 56px; align-items: start; padding-block: 64px 72px; }
+  .ri h2 { margin: 0; font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; }
+  .ri p { margin: 0; line-height: 1.55; }
+  .ri a { color: inherit; font-weight: 650; text-decoration: underline; text-decoration-color: rgba(23, 49, 58, 0.35); text-underline-offset: 3px; }
+  .ri a:hover { text-decoration-color: currentColor; }
+  .ri-full { grid-column: 1 / -1; }
+  .ri-notice { padding: 14px 20px; border-radius: 14px; background: #fff0d6; }
+  .ri-notice button { margin-left: 12px; }
+  .ri-main, .ri-side { display: grid; gap: 40px; min-width: 0; }
+  .ri-empty { margin-top: 12px !important; color: var(--sky-muted); }
+
+  .ri-card { margin-top: 20px; padding: 26px 28px; border: 2px solid var(--theme-ink); border-radius: 20px; background: #fffefb; overflow-wrap: anywhere; }
+  .ri-card h3 { margin: 12px 0 0; font-size: 20px; line-height: 1.35; letter-spacing: -0.01em; }
+  .ri-card p { margin-top: 10px; font-size: 16px; }
+  .ri-card .ri-meta, .ri-activity .ri-meta { margin-top: 4px; color: var(--sky-muted); font-size: 14px; }
+  .ri-card blockquote { margin: 14px 0 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--theme-sun); font-size: 16px; line-height: 1.55; }
+  .ri-for { font-size: 14px !important; margin: 0 !important; }
+  .ri-tag { display: inline-block; margin-right: 8px; padding: 3px 11px; border-radius: 999px; background: #d6e5d2; font-size: 13px; font-weight: 650; }
+  .ri-tag--warn { background: #fbdca9; }
+  .ri-card pre { margin: 14px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--theme-sky); font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
+
+  .ri label { display: block; margin-top: 16px; font-size: 14px; font-weight: 650; }
+  .ri input, .ri select, .ri textarea { box-sizing: border-box; width: 100%; min-height: 48px; margin-top: 6px; padding: 11px 14px; border: 2px solid var(--theme-ink); border-radius: 12px; background: #fff; color: var(--theme-ink); font: inherit; font-size: 16px; }
+  .ri textarea { min-height: 110px; resize: vertical; }
+  .ri :is(input, select, textarea):focus-visible { outline: 3px solid var(--theme-sun); outline-offset: 2px; }
+  .ri-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .ri-button { min-height: 46px; padding: 11px 24px; border: 2px solid var(--theme-ink); border-radius: 999px; background: transparent; color: var(--theme-ink); font-size: 15px; font-weight: 650; cursor: pointer; }
+  .ri-button:hover { background: var(--theme-sky); }
+  .ri-button--main { background: var(--theme-ink); color: #fff; }
+  .ri-button--main:hover { background: #28505d; }
+  .ri-button:disabled { cursor: progress; opacity: 0.6; }
+  .ri-link { padding: 6px 0; border: 0; background: none; color: inherit; font-size: 14px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+  .ri-side h2 { font-size: 20px; }
+  .ri-activity { margin: 8px 0 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+  .ri-activity li { padding: 14px 0; border-bottom: 1px solid var(--pivot-line); font-size: 15px; }
+  .ri-activity p + p { margin-top: 4px; }
+
+  @media (max-width: 1000px) { .ri { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 600px) {
+    .ri { padding-top: 52px; }
+    .ri-card { padding: 22px 20px; }
+  }
+</style>

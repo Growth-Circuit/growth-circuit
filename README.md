@@ -131,4 +131,19 @@ The database-policy command requires the local Supabase foundation added with th
 
 ## Deploy
 
+### Forum research
+
+Grok Bot researches the questions at `/q/*`. Its instructions are in `docs/grok-bot-forum-research.md`.
+
+- The hourly cron job pings Grok Bot about new questions and new member replies. News entries never ping it.
+- Grok Bot sends sources back through the MCP connector at `/api/forum/mcp`.
+- Nick and Lucy review them at `/admin/research`. Reviewing needs an account listed in `community_admins`.
+- Keeping a source gives you a news entry to paste into the question's YAML file. Nothing publishes itself.
+
+Set these as encrypted Worker secrets. Each side stays off until its secrets exist:
+
+- `FORUM_RESEARCH_WEBHOOK_URL`: the `https://` address under **POST to** in the Grok Bot routine
+- `FORUM_RESEARCH_WEBHOOK_KEY`: the key next to it, without the word Bearer
+- `FORUM_RESEARCH_MCP_KEY`: a random value of at least 32 characters, also entered in the Grok Bot connector
+
 The project includes `wrangler.jsonc` for Cloudflare Workers. Set production environment variables in Cloudflare, then deploy through your preferred Cloudflare workflow.

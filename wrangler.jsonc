@@ -32,6 +32,7 @@
     }
   ],
   // Encrypted server binding required at deploy time: SUPABASE_SERVICE_ROLE_KEY
+  // Forum research stays off until these secrets are set: FORUM_RESEARCH_WEBHOOK_URL, FORUM_RESEARCH_WEBHOOK_KEY, FORUM_RESEARCH_MCP_KEY
   "routes": [
     { "pattern": "growthcircuit.club", "custom_domain": true },
     { "pattern": "www.growthcircuit.club", "custom_domain": true }
@@ -65,6 +66,10 @@
       {
         "name": "CRM_PERSON_LOCK",
         "class_name": "CrmPersonLock"
+      },
+      {
+        "name": "FORUM_RESEARCH",
+        "class_name": "ForumResearch"
       }
     ]
   },
@@ -72,6 +77,10 @@
     {
       "tag": "v1",
       "new_sqlite_classes": ["CrmPersonLock"]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": ["ForumResearch"]
     }
   ],
   "queues": {

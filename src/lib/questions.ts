@@ -1,4 +1,5 @@
 import { formatBlogDate, resolveAuthors } from "@/lib/blog";
+import type { FeedQuestion } from "@/lib/forum-research/contract";
 import type { Question } from "@/lib/question-schema";
 
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || "https://growthcircuit.club";
@@ -13,6 +14,27 @@ export function assertQuestionSlug(slug: string) {
 
 export function questionPath(slug: string) {
   return `/q/${slug}`;
+}
+
+export function toFeedQuestion(slug: string, data: Question): FeedQuestion {
+  const absolute = (url: string) => new URL(url, siteUrl).toString();
+  const entries = data.entries.map((item) => ({
+    kind: item.kind,
+    date: item.date,
+    author: item.kind === "member" ? resolveAuthors([item.author])[0].name : null,
+    text: item.kind === "member" ? item.body : `${item.title}. ${item.body} ${item.why}`,
+    source_url: absolute(item.source.url),
+  }));
+  return {
+    slug,
+    title: data.question,
+    topic: data.topic,
+    url: absolute(questionPath(slug)),
+    short_answer: data.answer.join(" "),
+    answer_updated_at: data.updatedDate,
+    entries,
+    known_urls: [...new Set([...entries.map((item) => item.source_url), ...(data.table ? [absolute(data.table.source.url)] : [])])],
+  };
 }
 
 /** Plain text copy of the page for agents, served at `/q/<slug>.md`. */

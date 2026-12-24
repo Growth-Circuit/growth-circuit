@@ -22,11 +22,12 @@ interface __BaseEnv_Env {
 	COMMUNITY_ROLLOUT_ALLOWLIST?: string;
 	LOOPS_API_KEY: string;
 	CRM_PERSON_LOCK: DurableObjectNamespace<import("./src/worker").CrmPersonLock>;
+	FORUM_RESEARCH: DurableObjectNamespace<import("./src/worker").ForumResearch>;
 }
 declare namespace Cloudflare {
 	interface GlobalProps {
 		mainModule: typeof import("./src/worker");
-		durableNamespaces: "CrmPersonLock";
+		durableNamespaces: "CrmPersonLock" | "ForumResearch";
 	}
 	interface Env extends __BaseEnv_Env {}
 }

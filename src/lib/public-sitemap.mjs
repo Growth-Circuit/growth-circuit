@@ -2,6 +2,7 @@
 const excludedPath = [
   /\/homepage-preview(?:\/|$)/,
   /\/auth(?:\/|$)/,
+  /\/admin(?:\/|$)/,
   /\/newsletter\/confirm(?:\/|$)/,
   /\/community(?:\/|$)/,
   /\/people\/(?:claim|edit|admin)(?:\/|$)/,

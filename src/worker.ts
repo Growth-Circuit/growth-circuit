@@ -12,11 +12,13 @@ import {
   reconcileCrmPeople,
   syncCrmPerson,
 } from "@/lib/crm-sync";
+import { forumResearch, loadQuestions } from "@/lib/forum-research/feed";
 import { handleNotionWebhook } from "@/lib/notion-webhook";
 import { isPrivateAnalyticsPath, isStaticAssetPath, sendProfoundAnalytics } from "@/lib/profound-agent-analytics";
 import { getCanonicalNoTrailingSlashUrl } from "@/lib/canonical-url";
 
 export { CrmPersonLock } from "@/lib/crm-person-lock";
+export { ForumResearch } from "@/lib/forum-research/store";
 
 const DELIVERY_TTL_SECONDS = 60 * 60 * 24 * 90;
 const DEAD_LETTER_QUEUE = "growth-circuit-submission-alerts-dlq";
@@ -33,6 +35,7 @@ const CONCIERGE_TIMEOUT_MS = 2_000;
 interface WorkerEnv extends Env {
   PROFOUND_CONCIERGE_KEY?: string;
   PROFOUND_LOG_INGESTION_TOKEN?: string;
+  FORUM_RESEARCH_MCP_KEY?: string;
 }
 
 function deliveredKey(notionPageId: string) {
@@ -238,6 +241,11 @@ async function serveRequest(
     return handleSupabaseAuthEmailHook(request, env);
   }
 
+  if (url.pathname === "/api/forum/mcp") {
+    const { handleForumMcp } = await import("@/lib/forum-research/mcp");
+    return handleForumMcp(request, env);
+  }
+
   const canonicalUrl = getCanonicalNoTrailingSlashUrl(url, request.method);
   if (canonicalUrl) {
     return new Response(null, {
@@ -322,6 +330,16 @@ async function serveRequest(
   return response;
 }
 
+/** Tells Grok Bot about questions and replies that shipped since the last run. */
+async function syncForumResearch(env: WorkerEnv) {
+  try {
+    const created = await forumResearch(env).sync(await loadQuestions(env));
+    console.log(JSON.stringify({ event: "forum_research_synced", created }));
+  } catch (error) {
+    console.error(JSON.stringify({ event: "forum_research_sync_failed", error: error instanceof Error ? error.message : "unknown" }));
+  }
+}
+
 export default {
   async fetch(request: Request, env, ctx) {
     const url = new URL(request.url);
@@ -365,6 +383,7 @@ export default {
   },
 
   async scheduled(_controller, env, ctx) {
+    ctx.waitUntil(syncForumResearch(env));
     if (!isCrmSyncEnabled(env)) {
       console.log(JSON.stringify({ event: "crm_reconciliation_skipped", reason: "disabled" }));
       return;
