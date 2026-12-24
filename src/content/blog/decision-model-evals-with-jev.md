@@ -2,7 +2,7 @@
 title: "I tested 4 AI decision models on 13,000 LinkedIn contacts. The $0 one was just as good."
 description: "I ran 29,460 eval requests across Jev, Gemini, GPT-6, and Perplexity's free model on my CRM. Better rules beat swapping models."
 publishDate: 2026-12-16
-updatedDate: 2026-12-17
+updatedDate: 2026-12-24
 authors:
   - nick
 featured: false
@@ -328,7 +328,9 @@ I checked the same stats again the next day (December 18) and got a different pi
 
 For a one-off job, who cares. Scoring 13,000 people overnight works at either speed. For anything live, where a new contact gets scored the moment they show up, a wait that might be 1 second or might be 20 is a real problem.
 
-Two more things worth knowing. Decider V1.3 only has a free tier on OpenRouter, so there's no paid version to fall back on if the free tier gets throttled (slowed down or rate-limited under heavy traffic). And I ran it on about a third as many requests as the paid models, so I trust its numbers a little less.
+Two more things worth knowing. Decider V1.3 is only free through OpenRouter. If that gets throttled (slowed down or rate-limited under heavy traffic), Perplexity [sells the same model on its own API](https://docs.perplexity.ai/getting-started/pricing) for $0.02 per million input tokens, less than half of Jev 1.14's $0.042. (When I first published this, I said there was no paid version. There is.)
+
+I also ran Decider on about a third as many requests as the paid models, so I trust its numbers a little less.
 
 So the free model is as accurate as the paid ones. What the $0.06 per thousand people buys you is speed you can count on.
 
