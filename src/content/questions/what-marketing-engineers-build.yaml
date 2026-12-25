@@ -1,0 +1,59 @@
+question: What are marketing engineers building with AI?
+topic: Marketing engineering
+description: Mostly internal tools, automations and agents. 41 of 49 heavy AI users we surveyed build them, and 24 run agents on a schedule.
+publishDate: 2026-12-25
+updatedDate: 2026-12-25
+
+answer:
+  - Mostly internal tools, automations and agents. In Nick Lafferty's survey of 49 marketers, founders and operators, 41 build them with AI, and 24 already run agents on a schedule.
+  - Writing copy came fifth. Only 13 of the 49 put it in their top three uses. These are heavy AI users from Nick's network, so the average marketer is probably behind them.
+
+builders: Things marketing engineers built
+research:
+  topicMeans: >-
+    Software, automations or agents that a marketing or growth person built with AI and uses for marketing work.
+    AI-written copy, prompt lists, courses and products sold to marketers don't count.
+  lookingFor: >-
+    Marketers, growth people and marketing engineers showing a tool, automation or agent they built and use at work.
+    Find posts where the builder says what it does, what they built it with and what changed, with real numbers on
+    time saved, cost, volume or results. Send these with the effect "builds". Good examples are lead scoring, reporting,
+    event sourcing, website visitor follow-up, internal linking, content checks and ad operations.
+    Prefer builds a small team could copy. Skip vendors showing their own product, templates for sale and demos nobody uses yet.
+
+table:
+  title: Building tools beats writing copy almost three to one
+  caption: Where 49 people say AI does most of their work. Each picked up to three.
+  columns: [Use, Share]
+  rows:
+    - [Building tools or automations, 76%]
+    - [Data and analysis, 65%]
+    - [Research, 43%]
+    - [Strategy and planning, 41%]
+    - [Writing copy, 27%]
+    - ["Images, video or creative", 20%]
+    - [Summarizing meetings or docs, 18%]
+  source:
+    label: The full survey
+    url: /blog/how-ai-pilled-marketers-use-ai
+
+entries:
+  - kind: member
+    author: nick
+    firsthand: true
+    date: 2026-12-14
+    body: Building beat writing copy almost three to one. For this group, AI in marketing is mostly an operations story.
+    source:
+      label: From Nick's survey
+      url: /blog/how-ai-pilled-marketers-use-ai#marketers-are-building-software-not-generating-copy
+  - kind: member
+    author: nick
+    firsthand: true
+    date: 2026-10-07
+    body: We built an event classifier in Jev that filters all those events down to the ones that are actually helpful for marketers. It's about 95% accurate now (meaning it correctly filters for the right events 95% of the time).
+    source:
+      label: How we run Growth Circuit with Grok Bot
+      url: /blog/how-we-run-growth-circuit-with-grok-bot#newsletter-finds-the-events-and-stages-the-weekly-email
+
+history:
+  - date: 2026-12-25
+    change: First answer, from Nick's survey of 49 heavy AI users.

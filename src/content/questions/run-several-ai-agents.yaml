@@ -1,0 +1,43 @@
+question: How do you get several AI agents to work together?
+topic: AI agents
+description: Give each agent one job and put a supervisor in front. Growth Circuit runs on nine specialist bots and one supervisor.
+publishDate: 2026-12-25
+updatedDate: 2026-12-25
+
+answer:
+  - Give each agent one job, and put one supervisor in front of them. Growth Circuit runs on ten bots, nine specialists and a supervisor that only brings Nick Lafferty decisions and real problems.
+  - Start with one boring recurring job, and add the supervisor before you add more bots. Keep a person on anything that sends, publishes or merges.
+
+builders: Who's running a team of agents
+research:
+  topicMeans: >-
+    Running two or more AI agents that split up work, hand things to each other or report to a supervisor agent.
+    A single chatbot, a single coding agent, or a general post about AI agents doesn't count.
+  lookingFor: >-
+    People running two or more AI agents on real work, in marketing or anywhere the setup would carry over.
+    Find posts where someone shows how the agents split the work, how they hand things off, who checks the output, what broke,
+    and any real numbers on agents, hours saved, cost or error rate. Send these with the effect "builds".
+    Also find evidence that one agent does the job better than several, and send it with the effect "challenges".
+    Skip framework announcements, tool lists and plans for setups that aren't running yet.
+
+entries:
+  - kind: member
+    author: nick
+    firsthand: true
+    date: 2026-10-07
+    body: I'd also add a supervisor bot before adding more bots. Without one, more bots just means more notifications.
+    source:
+      label: How we run Growth Circuit with Grok Bot
+      url: /blog/how-we-run-growth-circuit-with-grok-bot#how-to-build-your-own-version-of-these
+  - kind: member
+    author: nick
+    firsthand: true
+    date: 2026-10-07
+    body: Every bot stays quiet when nothing changed, so I only hear about decisions and real problems. Even a bot telling me "all good, nothing changed" is noise.
+    source:
+      label: From the same post
+      url: /blog/how-we-run-growth-circuit-with-grok-bot#grok-bot-the-main-supervisor-bot
+
+history:
+  - date: 2026-12-25
+    change: First answer, from how Growth Circuit runs its own bots.

@@ -1,0 +1,58 @@
+question: Do AI search engines cite the same pages?
+topic: AI search
+description: Mostly no. Nick's site got 43,099 citations from Perplexity and 7,452 from ChatGPT over the same six months.
+publishDate: 2026-12-25
+updatedDate: 2026-12-25
+
+answer:
+  - Mostly no. Over the same six months, Nick Lafferty's site was cited 43,099 times by Perplexity and 7,452 times by ChatGPT. In a separate study of more than 600 queries, Claude and ChatGPT shared only 8% of the domains they cited.
+  - Track each engine on its own. One blended score hides gaps this big. Nick works at Profound, which supplied the data behind both numbers.
+
+research:
+  topicMeans: >-
+    Which pages or websites AI answer engines such as ChatGPT, Perplexity, Gemini, Claude, Copilot and Google AI Mode cite as sources,
+    and how that differs between them. General SEO advice with no citation data doesn't count.
+  lookingFor: >-
+    Data on whether ChatGPT, Perplexity, Gemini, Claude, Copilot and Google AI Mode cite the same pages or websites.
+    Find studies with a stated sample and method, and people sharing citation counts by engine for their own site.
+    The answer leans on data from Profound, where Nick works, so independent tests matter most here. Look hard for ones that disagree.
+    Also look for changes in how an engine picks or shows its sources. Label any company that sells AI search tools as a vendor.
+    Skip general tips for ranking in AI search.
+
+table:
+  title: The same site, cited very differently
+  caption: Citations of nicklafferty.com from June 24 to December 21, 2026, across the questions Profound tracks about AI visibility products.
+  columns: [Engine, Citations]
+  rows:
+    - [Google Gemini, "53,960"]
+    - [Google AI Overviews, "47,892"]
+    - [Perplexity, "43,099"]
+    - [Google AI Mode, "41,207"]
+    - [Grok, "31,701"]
+    - [Microsoft Copilot, "10,205"]
+    - [ChatGPT, "7,452"]
+  source:
+    label: Nick's citation tracker
+    url: https://nicklafferty.com/citations/
+
+entries:
+  - kind: member
+    author: nick
+    firsthand: true
+    date: 2026-12-24
+    body: Measure each engine separately, pick two to win on, and accept that the third will look worse for structural reasons you can't write your way out of.
+    source:
+      label: From Nick's post on citation gaps
+      url: https://nicklafferty.com/blog/ai-engine-citation-asymmetry/
+  - kind: news
+    title: Claude and ChatGPT rarely share a source
+    date: 2026-07-22
+    body: Across more than 600 queries, Josh Blyskal and Jasman Singh at Profound found the two shared 8% of the domains they cited on average.
+    why: Being cited by one tells you very little about the other.
+    source:
+      label: The state of AEO in 2026
+      url: https://www.joshblyskal.com/research/state-of-aeo-2026
+
+history:
+  - date: 2026-12-25
+    change: First answer, from Nick's citation data and a study of more than 600 queries.
