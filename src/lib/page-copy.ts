@@ -14,6 +14,8 @@ export const SHOW_AND_TELL_DESCRIPTION =
   "A casual remote Friday call where marketing engineers take 5 minutes to demo what they built with AI. No slide deck and no sales pitches.";
 export const JOBS_DESCRIPTION =
   "Curated Marketing Engineer, GTM Engineer, Content Engineer, and Growth Engineer roles with listed salary ranges from Growth Circuit.";
+export const QUESTIONS_DESCRIPTION =
+  "Short answers to questions marketers ask about AI, with the numbers behind them and first-hand tests from Growth Circuit members.";
 export const PEOPLE_DESCRIPTION = "Meet Growth Circuit members and explore the projects they build.";
 export const CONTRIBUTE_DESCRIPTION =
   "Share your work on Growth Circuit with a GitHub pull request and your favorite coding agent.";

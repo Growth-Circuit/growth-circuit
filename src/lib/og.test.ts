@@ -49,6 +49,7 @@ async function sources(): Promise<OgSources> {
       showAndTellDescription: "Show and Tell copy.",
       jobsDescription: "Jobs copy.",
       blogDescription: "Blog copy.",
+      questionsDescription: "Questions copy.",
       peopleDescription: "People copy.",
       contributeDescription: "Contribute copy.",
       shipOrSkipDescription: "Ship or Skip copy.",

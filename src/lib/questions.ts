@@ -55,6 +55,17 @@ export function withLiveSources(slug: string, data: Question, live: LiveSource[]
     pageUpdated: [data.updatedDate, ...mine.map((source) => source.added)].sort().at(-1)!,
   };
 }
+/** The whole short answer as plain text, for structured data and agents. */
+export const answerText = (data: Pick<Question, "headline" | "answer">) => `${data.headline}. ${data.answer.join(" ")}`;
+
+/** Questions that use a page on this site as a source, so that page can link back. */
+export function questionsCiting(page: string, questions: Array<{ id: string; data: Question }>) {
+  const uses = (url: string) => url === page || url.startsWith(`${page}#`) || url.startsWith(`${page}/`);
+  return questions
+    .filter(({ data }) => [...data.entries, ...data.followUps, ...(data.table ? [data.table] : [])].some((item) => uses(item.source.url)))
+    .map(({ id, data }) => ({ id, question: data.question }));
+}
+
 export type PageQuestion = ReturnType<typeof withLiveSources>;
 
 export function toFeedQuestion(slug: string, data: Question): FeedQuestion {
@@ -63,7 +74,7 @@ export function toFeedQuestion(slug: string, data: Question): FeedQuestion {
     kind: item.kind,
     date: item.date,
     author: item.kind === "member" ? resolveAuthors([item.author])[0].name : null,
-    text: item.kind === "member" ? item.body : `${item.title}. ${item.body} ${item.why}`,
+    text: item.kind === "member" ? `${item.title}. ${item.body}` : `${item.title}. ${item.body} ${item.why}`,
     source_url: absolute(item.source.url),
   }));
   return {
@@ -71,10 +82,10 @@ export function toFeedQuestion(slug: string, data: Question): FeedQuestion {
     title: data.question,
     topic: data.topic,
     url: absolute(questionPath(slug)),
-    short_answer: data.answer.join(" "),
+    short_answer: answerText(data),
     answer_updated_at: data.updatedDate,
     entries,
-    known_urls: [...new Set([...entries.map((item) => item.source_url), ...(data.table ? [absolute(data.table.source.url)] : [])])],
+    known_urls: [...new Set([...entries.map((item) => item.source_url), ...data.followUps.map((item) => absolute(item.source.url)), ...(data.table ? [absolute(data.table.source.url)] : [])])],
     ...(data.research?.lookingFor && { looking_for: data.research.lookingFor }),
     ...(data.research?.topicMeans && { topic_means: data.research.topicMeans }),
     ...(data.builders && { collects_builds: true }),
@@ -96,7 +107,7 @@ export function renderQuestionMarkdown(slug: string, data: PageQuestion) {
     `Published: ${data.publishDate}`,
     `Updated: ${data.pageUpdated}`,
     "",
-    "## Short answer",
+    `## Short answer: ${data.headline}`,
     "",
     ...data.answer.flatMap((paragraph) => [paragraph, ""]),
   ];
@@ -108,7 +119,7 @@ export function renderQuestionMarkdown(slug: string, data: PageQuestion) {
   const addEntry = (item: PageEntry) => {
     if (item.kind === "member") {
       const [author] = resolveAuthors([item.author]);
-      lines.push(`### ${author.name}, ${author.role}`, "", `${formatBlogDate(item.date)}${item.firsthand ? ". First-hand." : ""}`, "", item.body);
+      lines.push(`### ${item.title}`, "", `${author.name}, ${author.role}. ${formatBlogDate(item.date)}${item.firsthand ? ". First-hand." : ""}`, "", item.body);
     } else {
       lines.push(`### ${item.title}`, "", entryDate(item), "", item.body, "", item.why);
       if (item.found && !item.found.reviewed) lines.push("", "Found by Grok Bot. Not reviewed yet.");
@@ -117,6 +128,7 @@ export function renderQuestionMarkdown(slug: string, data: PageQuestion) {
   };
   lines.push("## The conversation", "");
   data.entries.forEach(addEntry);
+  for (const item of data.followUps) lines.push(`## ${item.question}`, "", item.answer, "", `Source: ${link(item.source)}`, "");
   if (data.builders && data.builds.length) {
     lines.push(`## ${data.builders}`, "");
     data.builds.forEach(addEntry);

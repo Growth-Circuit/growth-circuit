@@ -18,6 +18,8 @@ const entry = z.discriminatedUnion("kind", [
     author: z.string().trim().min(1),
     /** They tried it themselves. */
     firsthand: z.boolean(),
+    /** The point they make, so the heading makes sense on its own. */
+    title: text,
     date: calendarDate,
     body: text,
     source,
@@ -32,7 +34,14 @@ export const questionSchema = z
     description: text.max(160),
     publishDate: calendarDate,
     updatedDate: calendarDate,
+    /** The answer in a few words, shown as its heading. No closing period. */
+    headline: text.max(90).refine((value) => !value.endsWith("."), "Leave off the closing period."),
+    /** The evidence. Don't repeat the headline. */
     answer: z.array(text).min(1),
+    /** What people ask next. Each answer has to make sense without the rest of the page. */
+    followUps: z
+      .array(z.object({ question: text.refine((value) => value.endsWith("?"), "End the question with a question mark."), answer: text, source }))
+      .default([]),
     /** Heading for a section of things people built. Leave out to skip the section. */
     builders: text.optional(),
     research: z
