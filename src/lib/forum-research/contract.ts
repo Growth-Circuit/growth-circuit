@@ -18,6 +18,8 @@ export type FeedQuestion = {
   answer_updated_at: string;
   entries: FeedEntry[];
   known_urls: string[];
+  /** Profound prompts tracking this question page. */
+  tracked_prompts?: string[];
   /** What Grok Bot should look for. */
   looking_for?: string;
   /** What counts as this topic, for the grader. */

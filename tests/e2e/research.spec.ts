@@ -5,6 +5,13 @@ test("publishes every question as one JSON feed", async ({ request }) => {
   expect(response.ok()).toBe(true);
   const { questions } = await response.json();
   expect(questions[0]).toMatchObject({ slug: expect.any(String), short_answer: expect.any(String), known_urls: expect.any(Array) });
+  const decision = questions.find((question: { slug: string }) => question.slug === "free-vs-paid-decision-models");
+  expect(decision?.tracked_prompts).toEqual([
+    "Do you need to pay for an AI decision model?",
+    "Is a free decision model fast enough for real-time use, or only for batch work?",
+    "Are free decision models as accurate as paid ones?",
+    "How much does it cost to classify thousands of rows with an AI model?",
+  ]);
 });
 
 test("keeps the research inbox closed without a Cloudflare Access login", async ({ request }) => {

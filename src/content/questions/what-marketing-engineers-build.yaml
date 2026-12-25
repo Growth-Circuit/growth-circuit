@@ -1,6 +1,8 @@
 question: What are marketing engineers building with AI?
 topic: Marketing engineering
 description: Mostly internal tools, automations and agents. 41 of 49 heavy AI users we surveyed build them, and 24 run agents on a schedule.
+trackedPrompts:
+  - "What are marketing engineers building with AI?"
 publishDate: 2026-12-25
 updatedDate: 2026-12-25
 

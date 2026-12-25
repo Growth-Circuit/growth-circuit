@@ -1,0 +1,54 @@
+---
+import { citationWindowDays, getPageCitations } from "@/lib/citations";
+
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+const citations = getPageCitations(path);
+const windowDays = citationWindowDays();
+const total = citations?.total ?? 0;
+const totalFormatted = citations?.total_formatted ?? "";
+const timesLabel = `${totalFormatted} ${total === 1 ? "time" : "times"}`;
+---
+
+{citations && (
+  <aside
+    class="q-citation"
+    title="Citation data from Profound, past 180 days across ChatGPT, Perplexity, Gemini, Google AI Overviews, Google AI Mode, Microsoft Copilot, Grok, and Meta AI"
+  >
+    <p>
+      This page has been cited <strong>{timesLabel}</strong> in <span class="keep-together">AI Search</span> in the last {windowDays} days.
+    </p>
+    <p class="q-citation-source">Data from Profound, updated weekly.</p>
+  </aside>
+)}
+
+<style>
+  .q-citation {
+    margin-top: 14px;
+    max-width: 42rem;
+    padding: 14px 16px;
+    border: 1px solid var(--pivot-line);
+    border-radius: 16px;
+    background: #fffefb;
+    color: var(--theme-ink);
+  }
+  .q-citation p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .q-citation strong { font-weight: 650; }
+  .q-citation-source {
+    margin-top: 4px;
+    color: var(--sky-muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  @media (max-width: 600px) {
+    .q-citation { padding: 12px 14px; }
+    .q-citation p { font-size: 14px; }
+  }
+</style>

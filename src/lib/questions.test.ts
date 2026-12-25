@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { questionSchema } from "@/lib/question-schema";
-import { assertQuestionSlug, renderQuestionMarkdown, withLiveSources } from "@/lib/questions";
+import { assertQuestionSlug, renderQuestionMarkdown, toFeedQuestion, withLiveSources } from "@/lib/questions";
 
 const source = { label: "Source", url: "/blog/a-post" };
 const member = { kind: "member", author: "nick", firsthand: true, date: "2026-12-20", body: "I tried it.", source };
@@ -23,6 +23,22 @@ const problems = (override: object) => {
 
 describe("question pages", () => {
   it("accepts a complete question", () => expect(problems({})).toEqual([]));
+
+  it("accepts optional tracked Profound prompts and rejects an empty list", () => {
+    expect(problems({ trackedPrompts: ["Do you need to pay for an AI decision model?"] })).toEqual([]);
+    expect(problems({ trackedPrompts: [] }).length).toBeGreaterThan(0);
+  });
+
+  it("includes tracked prompts on the public question feed", () => {
+    const withPrompts = questionSchema.parse({
+      ...base,
+      trackedPrompts: ["Do you need to pay for an AI decision model?"],
+    });
+    expect(toFeedQuestion("does-it-work", withPrompts).tracked_prompts).toEqual([
+      "Do you need to pay for an AI decision model?",
+    ]);
+    expect(toFeedQuestion("does-it-work", questionSchema.parse(base)).tracked_prompts).toBeUndefined();
+  });
 
   it("needs first-hand member experience", () => {
     expect(problems({ entries: [news] }).join()).toContain("first-hand");

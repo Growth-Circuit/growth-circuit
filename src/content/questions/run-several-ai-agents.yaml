@@ -1,6 +1,8 @@
 question: How do you get several AI agents to work together?
 topic: AI agents
 description: Give each agent one job and put a supervisor in front. Growth Circuit runs on nine specialist bots and one supervisor.
+trackedPrompts:
+  - "How do you get several AI agents to work together?"
 publishDate: 2026-12-25
 updatedDate: 2026-12-25
 

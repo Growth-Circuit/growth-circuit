@@ -1,6 +1,8 @@
 question: Do AI search engines cite the same pages?
 topic: AI search
 description: Mostly no. Nick's site got 43,099 citations from Perplexity and 7,452 from ChatGPT over the same six months.
+trackedPrompts:
+  - "Do AI search engines like ChatGPT, Perplexity and Google cite the same sources?"
 publishDate: 2026-12-25
 updatedDate: 2026-12-25
 

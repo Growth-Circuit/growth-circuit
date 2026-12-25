@@ -1,4 +1,5 @@
 ---
+import CitationBadge from "@/components/CitationBadge.astro";
 import QuestionEntries from "@/components/QuestionEntries.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { authors } from "@/data/authors";
@@ -41,6 +42,7 @@ const hosts = authors.filter((author) => author.linkedin);
       <nav class="q-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / {topic}</nav>
       <h1>{question}</h1>
       <p class="q-updated">Updated <time datetime={pageUpdated}>{formatBlogDate(pageUpdated)}</time></p>
+      <CitationBadge path={path} />
     </header>
 
     <div class="shell q-layout">

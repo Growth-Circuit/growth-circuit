@@ -1,6 +1,8 @@
 question: How much do marketing engineers make?
 topic: Marketing engineering jobs
 description: Ten US job posts from November 2026 ran from $97K to $300K. The New York roles sat between $140K and $242K.
+trackedPrompts:
+  - "How much do marketing engineers make?"
 publishDate: 2026-12-25
 updatedDate: 2026-12-25
 

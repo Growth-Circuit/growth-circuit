@@ -8,6 +8,7 @@ test("question page puts the answer first and the conversation right after it", 
   expect((await page.locator("article h2").allTextContents()).slice(0, 2)).toEqual(["Short answer", "The conversation"]);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://growthcircuit.club${path}`);
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  await expect(page.locator(".q-citation")).toHaveCount(0);
 
   const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((text) => JSON.parse(text));
   expect(schemas.find((schema) => schema["@type"] === "WebPage")?.mainEntity?.["@type"]).toBe("Question");
