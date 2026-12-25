@@ -25,18 +25,7 @@ const DEAD_LETTER_QUEUE = "growth-circuit-submission-alerts-dlq";
 const CRM_SYNC_QUEUE = "growth-circuit-crm-sync";
 const CRM_SYNC_DEAD_LETTER_QUEUE = "growth-circuit-crm-sync-dlq";
 
-const CONCIERGE_ENDPOINT = "https://concierge.tryprofound.com/v1/concierge";
-const CONCIERGE_ASSISTANTS =
-  /duckassistbot|chatgpt-user|gemini-deep-research|perplexity-user|amzn-user|mistralai-user|claude-user|claude-code|codex/i;
-// The homepage and blog posts. Profound keeps serving a published copy until someone
-// republishes it, so pages that update on their own (/q, /jobs, /events) stay out.
-const CONCIERGE_PATHS = /^\/(?:blog\/[a-z0-9-]+)?$/;
-const CONCIERGE_HEADERS = ["user-agent", "accept", "accept-encoding", "accept-language"];
-const CONCIERGE_FAILOVER_STATUSES = new Set([400, 401, 403, 500, 502, 503, 504]);
-const CONCIERGE_TIMEOUT_MS = 2_000;
-
 interface WorkerEnv extends Env {
-  PROFOUND_CONCIERGE_KEY?: string;
   PROFOUND_LOG_INGESTION_TOKEN?: string;
   FORUM_RESEARCH_MCP_KEY?: string;
 }
@@ -261,71 +250,8 @@ async function serveRequest(
     return questionFeedResponse(env);
   }
 
-  const key = env.PROFOUND_CONCIERGE_KEY;
-  // Query variants have separate publications.
-  if (
-    !key ||
-    url.hostname !== "growthcircuit.club" ||
-    !CONCIERGE_PATHS.test(url.pathname) ||
-    url.search ||
-    request.method !== "GET" ||
-    request.headers.has("x-concierge-request") ||
-    request.headers.has("cookie") ||
-    request.headers.has("authorization") ||
-    !CONCIERGE_ASSISTANTS.test(request.headers.get("user-agent") ?? "")
-  ) {
-    // Keep Cloudflare's asset response, including redirects and conditional requests.
-    return (await fetchStaticAsset(request, env)) ?? handle(request, env, ctx);
-  }
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), CONCIERGE_TIMEOUT_MS);
-  try {
-    const headers = new Headers({
-      "x-concierge-api-key": key,
-      "x-concierge-host": url.hostname,
-      "x-concierge-url": url.pathname,
-    });
-    for (const name of CONCIERGE_HEADERS) {
-      const value = request.headers.get(name);
-      if (value !== null) headers.set(name, value);
-    }
-
-    const upstream = await fetch(CONCIERGE_ENDPOINT, {
-      method: "GET",
-      headers,
-      cache: "no-store",
-      redirect: "manual",
-      signal: controller.signal,
-    });
-    if (!CONCIERGE_FAILOVER_STATUSES.has(upstream.status)) {
-      const response = new Response(upstream.body, upstream);
-      response.headers.set("cache-control", "no-store");
-      return response;
-    }
-    const auth = upstream.headers.get("x-concierge-auth") ?? "";
-    console.warn(JSON.stringify({
-      event: "profound_render_fallback",
-      status: upstream.status,
-      auth: /^(missing-key|unknown-key|inactive-key)$/.test(auth) ? auth : undefined,
-      profoundReached: upstream.headers.has("x-concierge-request-id"),
-      originFallback: upstream.headers.get("x-concierge-failopen") === "1",
-    }));
-    controller.abort();
-  } catch (error) {
-    console.warn(JSON.stringify({
-      event: "profound_render_fallback",
-      reason: controller.signal.aborted ? "timeout" : error instanceof Error ? error.name : "unknown",
-    }));
-  } finally {
-    clearTimeout(timer);
-  }
-
-  const origin = (await fetchStaticAsset(request, env)) ?? (await handle(request, env, ctx));
-  const response = new Response(origin.body, origin);
-  response.headers.set("x-concierge-cdn-failover", "1");
-  response.headers.set("cache-control", "no-store");
-  return response;
+  // Keep Cloudflare's asset response, including redirects and conditional requests.
+  return (await fetchStaticAsset(request, env)) ?? handle(request, env, ctx);
 }
 
 /** Tells Grok Bot about questions and replies that shipped since the last run. */
