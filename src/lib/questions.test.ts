@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { questionSchema } from "@/lib/question-schema";
-import { assertQuestionSlug, renderQuestionMarkdown, withLiveSources } from "@/lib/questions";
+import { assertQuestionSlug, questionsCiting, renderQuestionMarkdown, withLiveSources } from "@/lib/questions";
 
 const source = { label: "Source", url: "/blog/a-post" };
-const member = { kind: "member", author: "nick", firsthand: true, date: "2026-12-20", body: "I tried it.", source };
+const member = { kind: "member", author: "nick", firsthand: true, title: "It worked for me", date: "2026-12-20", body: "I tried it.", source };
 const news = { kind: "news", title: "A release", date: "2026-12-21", body: "It came out.", why: "It matters.", source };
 const base = {
   question: "Does it work?",
@@ -11,7 +11,9 @@ const base = {
   description: "It does.",
   publishDate: "2026-12-20",
   updatedDate: "2026-12-22",
-  answer: ["Yes."],
+  headline: "Yes, most of the time",
+  answer: ["It worked in 9 of 10 tries."],
+  followUps: [{ question: "Does it cost anything?", answer: "No.", source: { label: "Pricing", url: "https://example.com/pricing" } }],
   table: { title: "Results", caption: "One test.", columns: ["Tool", "Score"], rows: [["A | B", "90%"]], source },
   entries: [news, member],
   history: [{ date: "2026-12-22", change: "First answer." }],
@@ -50,12 +52,21 @@ describe("question pages", () => {
     for (const slug of ["models", "Free-Models", "a-b-c-d-e-f", "free--models"]) expect(() => assertQuestionSlug(slug)).toThrow();
   });
 
+  it("finds the questions that use one of our pages as a source", () => {
+    const questions = [{ id: "does-it-work", data: questionSchema.parse(base) }];
+    expect(questionsCiting("/blog/a-post", questions)).toEqual([{ id: "does-it-work", question: "Does it work?" }]);
+    expect(questionsCiting("/blog", questions)).toHaveLength(1);
+    expect(questionsCiting("/blog/a-po", questions)).toEqual([]);
+  });
+
   it("renders a text copy with absolute links", () => {
     const text = renderQuestionMarkdown("does-it-work", withLiveSources("does-it-work", questionSchema.parse(base), []));
     expect(text).toContain("# Does it work?");
     expect(text).toContain("Page: https://growthcircuit.club/q/does-it-work");
     expect(text).toContain("| A \\| B | 90% |");
-    expect(text).toContain("### Nick Lafferty, Profound");
+    expect(text).toContain("## Short answer: Yes, most of the time");
+    expect(text).toContain("### It worked for me\n\nNick Lafferty, Profound.");
+    expect(text).toContain("## Does it cost anything?\n\nNo.\n\nSource: [Pricing](https://example.com/pricing)");
     expect(text).toContain("[Source](https://growthcircuit.club/blog/a-post)");
   });
 

@@ -1,12 +1,13 @@
-question: Do you need to pay for an AI decision model?
+question: Do you need to pay for an AI decision model like Jev?
 topic: Decision models
-description: Usually not for batch work. A free model scored 95.7% across 1,061 labels, and the best paid one scored 96.3%.
+description: Usually not under 1,000 requests a day. A free model scored 95.7% across 1,061 labels, and the best paid one scored 96.3%.
 publishDate: 2026-12-24
-updatedDate: 2026-12-24
+updatedDate: 2026-12-25
 
+headline: Usually not, if you send fewer than 1,000 requests a day
 answer:
-  - Usually not for batch work. In Nick Lafferty's test of 1,061 yes or no labels, Perplexity's Decider V1.3 scored 95.7%, and it's free through OpenRouter. The best paid model, Jev 1.16, scored 96.3% and cost $0.03 per 1,000 people.
-  - Pay when something is waiting on the answer. The free version's speed swings a lot from one hour to the next. Perplexity also sells Decider V1.3 directly for $0.02 per million input tokens.
+  - In Nick Lafferty's test of 1,061 yes or no labels, Perplexity's Decider V1.3 scored 95.7%, and it's free through OpenRouter. The best paid model, Jev 1.16, scored 96.3% and cost $0.03 per 1,000 people.
+  - Pay for bigger jobs, or when something is waiting on the answer. The free version's speed swings a lot from one hour to the next. Perplexity also sells Decider V1.3 directly for $0.02 per million input tokens.
 watching: Jev 1.16 is half price through the end of 2026. Its cost should go back up to about $0.06 per 1,000 people in January.
 
 builders: Who's building with decision models
@@ -19,6 +20,29 @@ research:
     Find posts and write-ups where someone shows what they built, which model it uses, what it decides,
     and any real numbers on volume, accuracy or cost. Send these with the effect "builds".
     Prefer people describing their own work over company announcements.
+
+followUps:
+  - question: How many free decision model calls do you get?
+    answer: >-
+      OpenRouter caps free models at 50 requests a day, or 1,000 a day once you've bought $10 of credits. At one request per person,
+      a list of 13,000 contacts would take 13 days.
+    source:
+      label: OpenRouter's limits
+      url: https://openrouter.ai/docs/api_reference/limits
+  - question: How much does Jev cost?
+    answer: >-
+      Jev 1.16 cost $0.03 per 1,000 people in Nick Lafferty's test, and Jev 1.14 cost $0.06. Jev 1.16 is half price through
+      the end of 2026, so expect about $0.06 from January.
+    source:
+      label: Nick's Jev 1.16 retest
+      url: /blog/decision-model-evals-with-jev#jev-116-the-same-tests-rerun
+  - question: Can simple rules replace a decision model?
+    answer: >-
+      Sometimes. Keyword rules with no AI scored 93.3% on the same 1,061 labels, 2.4 points behind the free model.
+      Always guessing the most common answer scored 79.0%, so judge any model against that.
+    source:
+      label: Nick's rules test
+      url: /blog/decision-model-evals-with-jev#how-far-can-you-get-for-0
 
 table:
   title: The free model is within a point of every paid one
@@ -40,13 +64,14 @@ entries:
   - kind: member
     author: nick
     firsthand: true
+    title: Jev 1.16 does the same job as 1.14 for half the price
     date: 2026-12-20
     body: The short version is that 1.16 is the same model for my purposes, at half the price.
     source:
       label: From Nick's Jev 1.16 retest
       url: /blog/decision-model-evals-with-jev#jev-116-the-same-tests-rerun
   - kind: news
-    title: An outside test of Jev 1.16
+    title: An outside test put Jev 1.16 a point ahead of 1.14
     date: 2026-12-17
     body: JP Caparas at Sulat ran it on 3,080 messages. Accuracy went from 79.8% on Jev 1.14 to 80.9%, and 8.6% of the answers changed.
     why: If you switch versions, recheck any cutoffs you tuned.
@@ -56,6 +81,7 @@ entries:
   - kind: member
     author: nick
     firsthand: true
+    title: Paying for Jev buys steadier speed
     date: 2026-12-17
     body: So the free model is as accurate as the paid ones. What the $0.06 per thousand people buys you is speed you can count on.
     source:
@@ -64,6 +90,7 @@ entries:
   - kind: member
     author: nick
     firsthand: true
+    title: Check your own data before you ask a model
     date: 2026-12-16
     body: Before you ask a model, check whether a column you already have answers the question.
     source:
@@ -71,6 +98,8 @@ entries:
       url: /blog/decision-model-evals-with-jev
 
 history:
+  - date: 2026-12-25
+    change: Added OpenRouter's daily cap, so the free answer now only covers jobs under 1,000 requests a day.
   - date: 2026-12-24
     change: Made clear that Decider V1.3 is only free through OpenRouter, and added Perplexity's direct price.
   - date: 2026-12-24

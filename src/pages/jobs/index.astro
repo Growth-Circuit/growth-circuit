@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import QuestionLinks from "@/components/QuestionLinks.astro";
 import NewsletterSignup from "@/components/NewsletterSignup.astro";
 import { jobCompanyLogo, jobCompanyMonogram } from "@/data/job-company-logos";
 import { listPublishedJobsIssues } from "@/lib/jobs-issues";
@@ -16,7 +17,9 @@ import {
 import { formatNewsletterIssueDate } from "@/lib/newsletter-issues";
 import { parseJobsIssueListings, type ParsedJobListing } from "@/lib/newsletter-roundups";
 import { JOBS_DESCRIPTION } from "@/lib/page-copy";
+import { questionsCiting } from "@/lib/questions";
 import { breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
+import { getCollection } from "astro:content";
 
 export const prerender = true;
 
@@ -24,6 +27,8 @@ const [liveDataset, jobsIssues] = await Promise.all([
   fetchLiveJobsDataset(),
   listPublishedJobsIssues(),
 ]);
+
+const questions = questionsCiting("/jobs", await getCollection("questions"));
 
 const latestIssue = jobsIssues[0] ?? null;
 const archivedListings: ParsedJobListing[] = latestIssue ? parseJobsIssueListings(latestIssue) : [];
@@ -407,6 +412,8 @@ if (hasLiveJobs && liveDataset) {
       ))}
     </dl>
   </section>
+
+  <div class="shell jobs-section"><QuestionLinks heading="What these jobs pay" questions={questions} /></div>
 
   <NewsletterSignup variant="jobs" layout="paired" />
 

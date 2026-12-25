@@ -1,6 +1,6 @@
 import { ABOUT_LLMS_DESCRIPTION, ABOUT_PATH } from "@/data/about";
 import { SITE_DESCRIPTION } from "@/lib/seo";
-import { NEWSLETTER_DESCRIPTION, PEOPLE_DESCRIPTION, SHIP_OR_SKIP_DESCRIPTION } from "@/lib/page-copy";
+import { QUESTIONS_DESCRIPTION, NEWSLETTER_DESCRIPTION, PEOPLE_DESCRIPTION, SHIP_OR_SKIP_DESCRIPTION } from "@/lib/page-copy";
 
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || "https://growthcircuit.club";
 
@@ -66,7 +66,7 @@ export function renderLlmsTxt(input: LlmsTxtInput) {
       ...input.newsletters.slice(0, LLMS_RECENT_NEWSLETTERS),
     ]),
     ...section("Blog", input.posts.slice(0, LLMS_RECENT_POSTS)),
-    ...(input.questions.length ? section("Questions", input.questions) : []),
+    ...(input.questions.length ? section("Questions", [{ title: "All questions", path: "/q", description: QUESTIONS_DESCRIPTION }, ...input.questions]) : []),
     ...section("People", [{ title: "People", path: "/people", description: PEOPLE_DESCRIPTION }]),
     ...section("Ship or Skip", [{ title: "Ship or Skip", path: "/ship-or-skip", description: SHIP_OR_SKIP_DESCRIPTION }]),
     ...section("Jobs", [

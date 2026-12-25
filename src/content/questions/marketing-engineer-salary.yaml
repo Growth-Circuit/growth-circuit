@@ -1,12 +1,13 @@
 question: How much do marketing engineers make?
 topic: Marketing engineering jobs
-description: Ten US job posts from November 2026 ran from $97K to $300K. The New York roles sat between $140K and $242K.
+description: The median is $167,500 across 17 US job posts from November and December 2026. The typical range ran from $135K to $200K before equity.
 publishDate: 2026-12-25
 updatedDate: 2026-12-25
 
+headline: About $167,500 in the US, going by 17 job posts
 answer:
-  - Ten US job posts from November 3, 2026 listed pay from $97K to $300K. The New York roles sat between $140K and $242K, before equity.
-  - That's one snapshot of marketing engineer and GTM engineer posts, and 5 more in the same roundup didn't list pay. The top number was a principal role at Temporal.
+  - That's the median midpoint of the pay ranges on 17 marketing engineer and GTM engineer posts from November and December 2026. The typical range ran from $135K to $200K before equity.
+  - These are posted ranges, which can differ from what people get paid. Five of the 17 are from Profound, where Nick Lafferty works. Without them the median is about $176K.
 
 research:
   topicMeans: >-
@@ -19,29 +20,55 @@ research:
     Pay outside New York and outside the US would fill a gap. Also look for evidence that these jobs pay less than the posts suggest.
     Skip salary sites that don't say where their numbers come from.
 
+followUps:
+  - question: What do marketing engineers make in New York?
+    answer: >-
+      The median is $167,500 across the 12 New York posts we counted, the same as the full US list. They ran from $90K to $242K.
+      Some of those jobs can also be done from San Francisco or remotely.
+    source:
+      label: Open jobs with pay
+      url: /jobs
+  - question: Do GTM engineers make more than marketing engineers?
+    answer: >-
+      Not in the posts we counted. The median was about $167K for 10 GTM engineer posts and $167,500 for 7 marketing engineer posts.
+      Both typical ranges topped out at $200K.
+    source:
+      label: Open jobs with pay
+      url: /jobs
+
 table:
-  title: Eight of ten ranges start at $140K or more
-  caption: Published US pay on November 3, 2026. Some add equity, and the Forward Deployed role counts on-target pay. Nick works at Profound.
+  title: Eleven of 17 ranges reach $200K
+  caption: >-
+    US posts with "marketing engineer" or "GTM engineer" in the title and a pay range, from Lucy's November 3 roundup and our December 22 job list.
+    Repeats are counted once at the newest range. Equity and variable pay are left out where the post separates them.
   columns: [Role, Pay]
   rows:
     - ["Temporal, Principal Product Marketing Engineer", $182K–$300K]
     - ["Vercel, GTM Engineer", $180K–$295K]
-    - ["Faire, Marketing Engineer", $176K–$242K]
     - ["Modal, GTM Engineer", $200K–$220K]
-    - ["Clay, GTM Engineer", $150K–$220K]
-    - ["Profound, Marketing Engineer", $140K–$220K]
-    - ["Profound, Forward Deployed Marketing Engineer", $150K–$210K]
+    - ["Faire, Marketing Engineer", $176K–$242K]
     - ["Baseten, GTM Engineer", $175K–$200K]
-    - ["Toast, GTM Engineer, Web", $97K–$198K]
+    - ["Clay, GTM Engineer", $150K–$220K]
+    - ["Profound, Marketing Engineer, Demand Generation", $140K–$220K]
+    - ["DualEntry, GTM Engineer", $135K–$200K]
+    - ["Profound, Marketing Engineer", $135K–$200K]
+    - ["Spring Health, Senior GTM Data Engineer", $159K–$175K]
+    - ["Profound, GTM Engineer, Pre-Sales", $130K–$200K]
+    - ["Profound, GTM Engineer, Post-Sales", $130K–$200K]
+    - ["Ruder Finn, Marketing Engineer", $130K–$190K]
     - ["Tremendous, GTM Engineer", $135K–$180K]
+    - ["Toast, GTM Engineer, Web", $97K–$198K]
+    - ["Stuut, Marketing Engineer", $110K–$150K]
+    - ["Profound, Forward Deployed Marketing Engineer", $90K–$155K]
   source:
-    label: Lucy's jobs roundup from that week
+    label: Lucy's November jobs roundup
     url: /jobs/2026-11-03
 
 entries:
   - kind: member
     author: nick
     firsthand: true
+    title: Jobs closer to software engineering pay more
     date: 2026-12-22
     body: Roles tied to production web software, data platforms, or on-call ownership (like Faire or Modal) pay closer to software engineering bands than traditional marketing ops bands. Read the job description carefully before anchoring on the top number.
     source:
@@ -49,5 +76,7 @@ entries:
       url: https://nicklafferty.com/blog/marketing-ops-to-marketing-engineering/
 
 history:
+  - date: 2026-12-25
+    change: Added December posts and a median, and corrected the Forward Deployed role to base pay.
   - date: 2026-12-25
     change: First answer, from 10 job posts with published pay.

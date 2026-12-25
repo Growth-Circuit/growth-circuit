@@ -1,0 +1,51 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { formatBlogDate } from "@/lib/blog";
+import { liveSources, type ForumBindings } from "@/lib/forum-research/feed";
+import { QUESTIONS_DESCRIPTION } from "@/lib/page-copy";
+import { questionPath, withLiveSources } from "@/lib/questions";
+import { breadcrumbJsonLd } from "@/lib/seo";
+import { getCollection } from "astro:content";
+import { env } from "cloudflare:workers";
+
+// Rendered per request so the dates match the question pages, which update without a deploy.
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "public, max-age=60");
+
+const live = await liveSources(env as unknown as ForumBindings);
+const questions = (await getCollection("questions"))
+  .map((entry) => ({ id: entry.id, ...withLiveSources(entry.id, entry.data, live) }))
+  .sort((a, b) => b.pageUpdated.localeCompare(a.pageUpdated) || a.question.localeCompare(b.question));
+---
+
+<BaseLayout
+  title="Questions marketers ask about AI"
+  description={QUESTIONS_DESCRIPTION}
+  path="/q"
+  bodyClass="sky-page pivot-page"
+  jsonLd={[breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Questions", path: "/q" }])]}
+>
+  <section class="shell listing-hero listing-hero--compact">
+    <h1>Questions marketers ask about AI.</h1>
+    <p>Each page has a short answer, the numbers behind it, and what people found when they tried it. We update them <span class="keep-together">as things change.</span></p>
+  </section>
+  <section class="shell blog-index q-index" aria-label="All questions">
+    <ol class="blog-index-list">
+      {questions.map((item) => (
+        <li>
+          <a class="blog-index-card" href={questionPath(item.id)}>
+            <p class="eyebrow">Updated <time datetime={item.pageUpdated}>{formatBlogDate(item.pageUpdated)}</time></p>
+            <h2>{item.question}</h2>
+            <p>{item.description}</p>
+            <span>Read the answer →</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  :global(#gc-site) .q-index { padding-top: 48px; }
+  :global(#gc-site) .q-index ol { border-top: 0; }
+</style>

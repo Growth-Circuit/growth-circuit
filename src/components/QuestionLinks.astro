@@ -1,0 +1,32 @@
+---
+import { questionPath } from "@/lib/questions";
+
+type Props = { heading: string; questions: Array<{ id: string; question: string }> };
+const { heading, questions } = Astro.props;
+---
+
+{questions.length > 0 && (
+  <section class="question-links" aria-labelledby="question-links">
+    <h2 id="question-links">{heading}</h2>
+    <ul>
+      {questions.map((item) => <li><a href={questionPath(item.id)}>{item.question}</a></li>)}
+    </ul>
+  </section>
+)}
+
+<style>
+  .question-links h2 { margin: 0; font-size: 20px; line-height: 1.3; letter-spacing: -0.02em; }
+  .question-links ul { margin: 8px 0 0; padding: 0; list-style: none; }
+  .question-links a {
+    display: inline-block;
+    padding: 8px 0;
+    color: var(--theme-ink);
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-decoration-color: rgba(23, 49, 58, 0.35);
+    text-underline-offset: 3px;
+  }
+  .question-links a:hover { text-decoration-color: currentColor; }
+</style>

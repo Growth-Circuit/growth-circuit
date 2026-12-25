@@ -73,7 +73,8 @@ describe("llms.txt", () => {
       "- [Marketing Engineering Jobs](https://growthcircuit.club/jobs): Curated Marketing Engineer, GTM Engineer, and Growth Engineer openings and salary ranges from Growth Circuit.",
     );
     expect(text).toContain("- [Blog RSS](https://growthcircuit.club/blog/rss.xml): The Growth Circuit blog feed.");
-    expect(text).toContain("## Questions\n\n- [A question?](https://growthcircuit.club/q/a-question): An answer.");
+    expect(text).toContain("[All questions](https://growthcircuit.club/q)");
+    expect(text).toContain("- [A question?](https://growthcircuit.club/q/a-question): An answer.");
     expect(text).toContain("https://growthcircuit.club/jobs/2026-11-03");
 
     for (const issue of newsletters.slice(0, LLMS_RECENT_NEWSLETTERS)) {

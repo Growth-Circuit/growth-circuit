@@ -68,6 +68,7 @@ describe("OG text layout", () => {
         eventsDescription: "Find upcoming Growth Circuit events and RSVP on Luma.",
         newsletterDescription: "A public archive of Growth Circuit’s weekly NYC events newsletter and Lucy Hoyle’s jobs newsletter.",
         blogDescription: "Writing about how Growth Circuit runs, from the weekly newsletter to the bots that help.",
+        questionsDescription: "Questions copy.",
         peopleDescription: "Meet Growth Circuit members and explore the projects they build.",
         contributeDescription: "Share your work on Growth Circuit with a GitHub pull request and your favorite coding agent.",
         shipOrSkipDescription: "Ship or Skip: AI model evals for GTM tasks. A verdict in 10 seconds on which model to ship for which marketing task.",

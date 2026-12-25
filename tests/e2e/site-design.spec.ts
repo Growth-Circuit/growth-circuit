@@ -8,7 +8,7 @@ test('public pages use the site design, shared footer, and stay indexable', asyn
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('.brand')).toHaveAttribute('href', '/');
     const footer = page.getByRole('navigation', { name: 'Explore Growth Circuit' });
-    for (const [name, href] of [['About', '/about'], ['Newsletter', '/newsletter'], ['Events', '/events'], ['Blog', '/blog'], ['Member projects', '/people'], ['Ship or Skip', '/ship-or-skip']]) {
+    for (const [name, href] of [['About', '/about'], ['Newsletter', '/newsletter'], ['Events', '/events'], ['Blog', '/blog'], ['Questions', '/q'], ['Member projects', '/people'], ['Ship or Skip', '/ship-or-skip']]) {
       await expect(footer.getByRole('link', { name, exact: true }), `${route} ${name}`).toHaveAttribute('href', href);
     }
     expect(await page.locator('body').evaluate(el => getComputedStyle(el).fontFamily), route).toContain('Parkinsans');
