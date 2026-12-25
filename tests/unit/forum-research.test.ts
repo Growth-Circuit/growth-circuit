@@ -252,7 +252,11 @@ describe("connector", () => {
       return { isError: Boolean(result.isError), text: result.content[0].text, data: result.isError ? null : JSON.parse(result.content[0].text) };
     };
 
-    expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(["block_request", "claim_request", "get_feedback", "get_question", "list_questions", "list_requests", "submit_research"]);
+    expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(["block_request", "claim_request", "get_feedback", "get_instructions", "get_question", "list_questions", "list_requests", "submit_research"]);
+    // The instructions have to mention every tool, and none that don't exist.
+    const guide = (await client.callTool({ name: "get_instructions", arguments: {} }) as { content: Array<{ text: string }> }).content[0].text;
+    const listed = [...guide.slice(guide.indexOf("## Connector tools")).matchAll(/^\| `(\w+)`/gm)].map((match) => match[1]);
+    expect(listed.sort()).toEqual((await client.listTools()).tools.map((tool) => tool.name).sort());
     expect((await call("list_questions", { due: true })).data.questions).toHaveLength(1);
     expect((await call("get_question", { slug: question.slug })).data).toMatchObject({ known_urls: question.known_urls, last_checked_at: null });
     expect((await call("get_question", { slug: "nope" })).isError).toBe(true);
