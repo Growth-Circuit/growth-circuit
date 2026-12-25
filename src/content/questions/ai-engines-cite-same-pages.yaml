@@ -1,14 +1,15 @@
-question: Do AI search engines cite the same pages?
+question: Do ChatGPT and Perplexity cite the same sources?
 topic: AI search
-description: Mostly no. Nick's site got 43,099 citations from Perplexity and 7,452 from ChatGPT over the same six months.
+description: Mostly no. On the same question, Perplexity skipped 89.1% of the websites ChatGPT cited, in a 2026 study of 22.7 million AI citations.
 trackedPrompts:
   - "Do AI search engines like ChatGPT, Perplexity and Google cite the same sources?"
 publishDate: 2026-12-25
 updatedDate: 2026-12-25
 
+headline: Mostly no, they overlap on about one website in eight
 answer:
-  - Mostly no. Over the same six months, Nick Lafferty's site was cited 43,099 times by Perplexity and 7,452 times by ChatGPT. In a separate study of more than 600 queries, Claude and ChatGPT shared only 8% of the domains they cited.
-  - Track each engine on its own. One blended score hides gaps this big. Nick works at Profound, which supplied the data behind both numbers.
+  - Writesonic compared 119,513 prompts and found that ChatGPT and Perplexity shared 13% of the websites they cited. Wellows checked 22.7 million citations and found that Perplexity skipped 89.1% of the websites ChatGPT used on the same question.
+  - Track each engine on its own, because one blended score hides gaps this big. Writesonic and Wellows both sell AI search tools, and so does Profound, where Nick Lafferty works.
 
 research:
   topicMeans: >-
@@ -20,6 +21,22 @@ research:
     The answer leans on data from Profound, where Nick works, so independent tests matter most here. Look hard for ones that disagree.
     Also look for changes in how an engine picks or shows its sources. Label any company that sells AI search tools as a vendor.
     Skip general tips for ranking in AI search.
+
+followUps:
+  - question: Do any AI search engines cite mostly the same sources?
+    answer: >-
+      Not in the studies we've found. Perplexity and Google AI Overviews came closest in Writesonic's test, sharing 24% of the
+      websites they cited. ChatGPT and Gemini shared the least, at 12%.
+    source:
+      label: Writesonic's study of 161,286 prompts
+      url: https://writesonic.com/blog/ai-citation-source-overlap-study
+  - question: How different can one website's citations be on ChatGPT and Perplexity?
+    answer: >-
+      Almost six times different, in one case. Perplexity cited Nick Lafferty's site 43,099 times from June 24 to December 21, 2026,
+      and ChatGPT cited it 7,452 times. Nick works at Profound, which supplied the data.
+    source:
+      label: Nick's citation tracker
+      url: https://nicklafferty.com/citations/
 
 table:
   title: The same site, cited very differently
@@ -41,11 +58,28 @@ entries:
   - kind: member
     author: nick
     firsthand: true
+    title: Pick two AI engines to win and measure each one separately
     date: 2026-12-24
     body: Measure each engine separately, pick two to win on, and accept that the third will look worse for structural reasons you can't write your way out of.
     source:
       label: From Nick's post on citation gaps
       url: https://nicklafferty.com/blog/ai-engine-citation-asymmetry/
+  - kind: news
+    title: Perplexity skips 89% of the websites ChatGPT cites
+    date: 2026-07-29
+    body: Wellows compared 22.7 million citations from January to June 2026. On the same question, Perplexity never cited 89.1% of ChatGPT's websites, and ChatGPT never cited 90.1% of Perplexity's.
+    why: The gap runs both ways, so a win on either one won't carry over by itself.
+    source:
+      label: Wellows' study
+      url: https://wellows.com/research/ai-citation-overlap-study/
+  - kind: news
+    title: ChatGPT and Perplexity share 13% of their sources
+    date: 2026-07-22
+    body: Writesonic found that overlap across 119,513 prompts where both engines cited something. It counts websites, and matching exact pages would push it lower.
+    why: A second company got a similar answer with its own data.
+    source:
+      label: Writesonic's study
+      url: https://writesonic.com/blog/ai-citation-source-overlap-study
   - kind: news
     title: Claude and ChatGPT rarely share a source
     date: 2026-07-22
@@ -56,5 +90,7 @@ entries:
       url: https://www.joshblyskal.com/research/state-of-aeo-2026
 
 history:
+  - date: 2026-12-25
+    change: Narrowed the question to ChatGPT and Perplexity, and added two studies from outside Profound.
   - date: 2026-12-25
     change: First answer, from Nick's citation data and a study of more than 600 queries.

@@ -9,6 +9,7 @@ const pageTypes: Record<string, string> = {
   blog: '/blog',
   blogPost: '/blog/how-we-run-growth-circuit-with-grok-bot',
   showAndTell: '/blog/show-and-tell-proactive-agents',
+  questions: '/q',
   question: '/q/free-vs-paid-decision-models',
   memberProjects: '/people',
   profileGuide: '/people/contribute',

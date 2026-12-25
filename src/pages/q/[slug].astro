@@ -1,13 +1,14 @@
 ---
 import CitationBadge from "@/components/CitationBadge.astro";
 import QuestionEntries from "@/components/QuestionEntries.astro";
+import QuestionLinks from "@/components/QuestionLinks.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { authors } from "@/data/authors";
 import { formatBlogDate } from "@/lib/blog";
 import { liveSources, type ForumBindings } from "@/lib/forum-research/feed";
-import { externalLink as external, questionPath, splitEnding, withLiveSources } from "@/lib/questions";
+import { answerText, externalLink as external, questionPath, splitEnding, withLiveSources } from "@/lib/questions";
 import { breadcrumbJsonLd, questionPageJsonLd } from "@/lib/seo";
-import { getEntry } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 import { env } from "cloudflare:workers";
 
 // Rendered per request so a source kept in the research inbox is live without a deploy.
@@ -17,9 +18,12 @@ const entry = await getEntry("questions", Astro.params.slug ?? "");
 if (!entry) return new Response("Not found", { status: 404 });
 Astro.response.headers.set("Cache-Control", "public, max-age=60");
 
-const { question, topic, description, answer, watching, table, entries, builders, builds, history, publishDate, pageUpdated } =
+const { question, description, headline, answer, followUps, watching, table, entries, builders, builds, history, publishDate, pageUpdated } =
   withLiveSources(entry.id, entry.data, await liveSources(env as unknown as ForumBindings));
 const path = questionPath(entry.id);
+const others = (await getCollection("questions"))
+  .filter((item) => item.id !== entry.id)
+  .map((item) => ({ id: item.id, question: item.data.question }));
 const hosts = authors.filter((author) => author.linkedin);
 ---
 
@@ -33,13 +37,13 @@ const hosts = authors.filter((author) => author.linkedin);
   articlePublishedTime={publishDate}
   articleModifiedTime={pageUpdated}
   jsonLd={[
-    breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: question, path }]),
-    questionPageJsonLd({ question, description, answer: answer.join(" "), publishDate, updatedDate: pageUpdated, path }),
+    breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Questions", path: "/q" }, { name: question, path }]),
+    questionPageJsonLd({ question, description, answer: answerText({ headline, answer }), publishDate, updatedDate: pageUpdated, path }),
   ]}
 >
   <article>
     <header class="shell listing-hero listing-hero--compact">
-      <nav class="q-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / {topic}</nav>
+      <nav class="q-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/q">Questions</a></nav>
       <h1>{question}</h1>
       <p class="q-updated">Updated <time datetime={pageUpdated}>{formatBlogDate(pageUpdated)}</time></p>
       <CitationBadge path={path} />
@@ -48,7 +52,7 @@ const hosts = authors.filter((author) => author.linkedin);
     <div class="shell q-layout">
       <div class="q-main">
         <section class="q-answer" aria-labelledby="short-answer">
-          <h2 id="short-answer">Short answer</h2>
+          <h2 id="short-answer">{headline}</h2>
           {answer.map((paragraph) => <p>{splitEnding(paragraph)[0]}<span class="keep-together">{splitEnding(paragraph)[1]}</span></p>)}
           {watching && <p class="q-watching"><strong>What could change this:</strong> {watching}</p>}
         </section>
@@ -62,6 +66,14 @@ const hosts = authors.filter((author) => author.linkedin);
           </p>
           <QuestionEntries entries={entries} />
         </section>
+
+        {followUps.map((item, index) => (
+          <section class="q-follow-up" aria-labelledby={`follow-up-${index + 1}`}>
+            <h2 id={`follow-up-${index + 1}`}>{item.question}</h2>
+            <p>{splitEnding(item.answer)[0]}<span class="keep-together">{splitEnding(item.answer)[1]}</span></p>
+            <a class="q-source" href={item.source.url} {...external(item.source.url)}>{item.source.label}</a>
+          </section>
+        ))}
 
         {builders && builds.length > 0 && (
           <section aria-labelledby="builders">
@@ -93,6 +105,7 @@ const hosts = authors.filter((author) => author.linkedin);
             {history.map((item) => <li><time datetime={item.date}>{formatBlogDate(item.date)}</time><p>{item.change}</p></li>)}
           </ul>
         </section>
+        <QuestionLinks heading="More questions" questions={others} />
       </div>
     </div>
   </article>
@@ -127,6 +140,8 @@ const hosts = authors.filter((author) => author.linkedin);
 
   .q-main > section + section { margin-top: 40px; }
   .q-main .q-invite { margin-top: 8px; font-size: 16px; }
+  .q-follow-up h2 { text-wrap: balance; }
+  .q-follow-up p { margin-top: 8px; font-size: 17px; }
   .q-side time { color: var(--sky-muted); font-size: 14px; }
   .q-source { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
 

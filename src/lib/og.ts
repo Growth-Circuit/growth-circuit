@@ -95,6 +95,7 @@ export interface OgSources {
     showAndTellDescription?: string;
     jobsDescription?: string;
     blogDescription: string;
+    questionsDescription: string;
     peopleDescription: string;
     contributeDescription: string;
     shipOrSkipDescription: string;
@@ -241,6 +242,16 @@ export function buildOgCards(sources: OgSources): OgCard[] {
         ? { kind: "hero", src: post.heroImage, alt: post.heroImageAlt }
         : { kind: "rings" },
     })),
+    {
+      path: "/q",
+      pageType: "question",
+      label: "Questions",
+      eyebrow: "Tested by marketers",
+      title: "Questions marketers ask about AI",
+      description: copy.questionsDescription,
+      cta: "Read the answers",
+      visual: { kind: "rings" },
+    },
     ...sources.questions.map((item): Omit<OgCard, "cta"> => ({
       path: `/q/${item.id}`,
       pageType: "question",

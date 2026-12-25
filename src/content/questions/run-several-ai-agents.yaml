@@ -1,13 +1,14 @@
-question: How do you get several AI agents to work together?
+question: How do you run a team of AI agents for marketing?
 topic: AI agents
-description: Give each agent one job and put a supervisor in front. Growth Circuit runs on nine specialist bots and one supervisor.
+description: Give each agent one job and put a supervisor in front. Growth Circuit runs its community and newsletter on nine specialists and one supervisor.
 trackedPrompts:
   - "How do you get several AI agents to work together?"
 publishDate: 2026-12-25
 updatedDate: 2026-12-25
 
+headline: Give each agent one job, and put a supervisor in front
 answer:
-  - Give each agent one job, and put one supervisor in front of them. Growth Circuit runs on ten bots, nine specialists and a supervisor that only brings Nick Lafferty decisions and real problems.
+  - Growth Circuit runs on ten bots. Nine specialists each own one job, like the newsletter or the website, and a supervisor only brings Nick Lafferty decisions and real problems.
   - Start with one boring recurring job, and add the supervisor before you add more bots. Keep a person on anything that sends, publishes or merges.
 
 builders: Who's running a team of agents
@@ -22,10 +23,27 @@ research:
     Also find evidence that one agent does the job better than several, and send it with the effect "challenges".
     Skip framework announcements, tool lists and plans for setups that aren't running yet.
 
+followUps:
+  - question: How many AI agents does a small marketing team need?
+    answer: >-
+      Start with one. Give it a boring recurring job, the tools for it, and a written list of things it never does.
+      Growth Circuit, run by two people, is up to ten bots, and Nick Lafferty plans to remove one that isn't earning its place.
+    source:
+      label: What each of the ten bots does
+      url: /blog/how-we-run-growth-circuit-with-grok-bot#the-bots-on-the-team
+  - question: What should a person still approve when AI agents run marketing?
+    answer: >-
+      Anything that sends, publishes or merges. At Growth Circuit a person signs off on the final newsletter, social posts,
+      the wording of LinkedIn outreach, and every website change.
+    source:
+      label: What Nick and Lucy still decide
+      url: /blog/how-we-run-growth-circuit-with-grok-bot#what-role-humans-play-in-this-system
+
 entries:
   - kind: member
     author: nick
     firsthand: true
+    title: Add a supervisor bot before you add more bots
     date: 2026-10-07
     body: I'd also add a supervisor bot before adding more bots. Without one, more bots just means more notifications.
     source:
@@ -34,6 +52,7 @@ entries:
   - kind: member
     author: nick
     firsthand: true
+    title: Bots should stay quiet when nothing changed
     date: 2026-10-07
     body: Every bot stays quiet when nothing changed, so I only hear about decisions and real problems. Even a bot telling me "all good, nothing changed" is noise.
     source:
