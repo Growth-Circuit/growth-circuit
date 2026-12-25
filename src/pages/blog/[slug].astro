@@ -61,6 +61,7 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
   socialImage={post.data.socialImage ?? (post.data.researchCover ? post.data.heroImage : undefined)}
   socialImageAlt={post.data.socialImage ? post.data.socialImageAlt : post.data.heroImageAlt}
   feedPath="/blog/rss.xml"
+  markdownPath={`${path}.md`}
   articlePublishedTime={post.data.publishDate}
   articleModifiedTime={post.data.updatedDate}
   jsonLd={jsonLd}

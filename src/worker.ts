@@ -25,6 +25,11 @@ const DEAD_LETTER_QUEUE = "growth-circuit-submission-alerts-dlq";
 const CRM_SYNC_QUEUE = "growth-circuit-crm-sync";
 const CRM_SYNC_DEAD_LETTER_QUEUE = "growth-circuit-crm-sync-dlq";
 
+/** Assistants fetching a page for someone. Search and training crawlers keep the HTML. */
+const ASSISTANTS =
+  /duckassistbot|chatgpt-user|gemini-deep-research|perplexity-user|amzn-user|mistralai-user|claude-user|claude-code|codex/i;
+const MARKDOWN_PAGES = /^\/(?:(?:blog|q)\/[a-z0-9-]+)?$/;
+
 interface WorkerEnv extends Env {
   PROFOUND_LOG_INGESTION_TOKEN?: string;
   FORUM_RESEARCH_MCP_KEY?: string;
@@ -220,6 +225,28 @@ async function fetchStaticAsset(request: Request, env: WorkerEnv): Promise<Respo
   return null;
 }
 
+/** The page's own Markdown copy, or null so the caller serves the HTML. */
+async function fetchMarkdownPage(request: Request, env: WorkerEnv, ctx: ExecutionContext, url: URL) {
+  if (request.method !== "GET" || !MARKDOWN_PAGES.test(url.pathname)) return null;
+  const asked = request.headers.get("accept")?.includes("text/markdown");
+  if (!asked && !ASSISTANTS.test(request.headers.get("user-agent") ?? "")) return null;
+
+  try {
+    const copy = new Request(new URL(url.pathname === "/" ? "/index.md" : `${url.pathname}.md`, url.origin));
+    const page = (await fetchStaticAsset(copy, env)) ?? (await handle(copy, env, ctx));
+    if (page.status !== 200) return null;
+    const response = new Response(page.body, page);
+    response.headers.set("Content-Type", "text/markdown; charset=utf-8");
+    response.headers.set("Cache-Control", "no-store");
+    response.headers.set("Vary", "Accept, User-Agent");
+    response.headers.set("Link", `<${url.origin}${url.pathname}>; rel="canonical"`);
+    return response;
+  } catch (error) {
+    console.warn(JSON.stringify({ event: "markdown_page_failed", path: url.pathname, error: error instanceof Error ? error.name : "unknown" }));
+    return null;
+  }
+}
+
 async function serveRequest(
   request: Request,
   env: WorkerEnv,
@@ -249,6 +276,9 @@ async function serveRequest(
   if (url.pathname === "/q/index.json" && request.method === "GET") {
     return questionFeedResponse(env);
   }
+
+  const markdown = await fetchMarkdownPage(request, env, ctx, url);
+  if (markdown) return markdown;
 
   // Keep Cloudflare's asset response, including redirects and conditional requests.
   return (await fetchStaticAsset(request, env)) ?? handle(request, env, ctx);
