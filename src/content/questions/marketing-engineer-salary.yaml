@@ -1,6 +1,8 @@
 question: How much do marketing engineers make?
 topic: Marketing engineering jobs
 description: The median is $167,500 across 17 US job posts from November and December 2026. The typical range ran from $135K to $200K before equity.
+trackedPrompts:
+  - "How much do marketing engineers make?"
 publishDate: 2026-12-25
 updatedDate: 2026-12-25
 

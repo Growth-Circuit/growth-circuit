@@ -1,6 +1,11 @@
 question: Do you need to pay for an AI decision model like Jev?
 topic: Decision models
 description: Usually not under 1,000 requests a day. A free model scored 95.7% across 1,061 labels, and the best paid one scored 96.3%.
+trackedPrompts:
+  - "Do you need to pay for an AI decision model?"
+  - "Is a free decision model fast enough for real-time use, or only for batch work?"
+  - "Are free decision models as accurate as paid ones?"
+  - "How much does it cost to classify thousands of rows with an AI model?"
 publishDate: 2026-12-24
 updatedDate: 2026-12-25
 

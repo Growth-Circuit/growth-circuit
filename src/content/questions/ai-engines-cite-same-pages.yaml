@@ -1,6 +1,8 @@
 question: Do ChatGPT and Perplexity cite the same sources?
 topic: AI search
 description: Mostly no. On the same question, Perplexity skipped 89.1% of the websites ChatGPT cited, in a 2026 study of 22.7 million AI citations.
+trackedPrompts:
+  - "Do AI search engines like ChatGPT, Perplexity and Google cite the same sources?"
 publishDate: 2026-12-25
 updatedDate: 2026-12-25
 

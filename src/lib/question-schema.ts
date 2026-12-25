@@ -32,6 +32,8 @@ export const questionSchema = z
     question: text.refine((value) => value.endsWith("?"), "End the question with a question mark."),
     topic: text,
     description: text.max(160),
+    /** Profound prompts tracking this question page. */
+    trackedPrompts: z.array(text).min(1).optional(),
     publishDate: calendarDate,
     updatedDate: calendarDate,
     /** The answer in a few words, shown as its heading. No closing period. */

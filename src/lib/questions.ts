@@ -86,6 +86,7 @@ export function toFeedQuestion(slug: string, data: Question): FeedQuestion {
     answer_updated_at: data.updatedDate,
     entries,
     known_urls: [...new Set([...entries.map((item) => item.source_url), ...data.followUps.map((item) => absolute(item.source.url)), ...(data.table ? [absolute(data.table.source.url)] : [])])],
+    ...(data.trackedPrompts?.length && { tracked_prompts: data.trackedPrompts }),
     ...(data.research?.lookingFor && { looking_for: data.research.lookingFor }),
     ...(data.research?.topicMeans && { topic_means: data.research.topicMeans }),
     ...(data.builders && { collects_builds: true }),

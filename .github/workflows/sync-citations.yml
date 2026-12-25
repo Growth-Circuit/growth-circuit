@@ -1,0 +1,148 @@
+name: Sync Profound citations
+
+# Weekly pull of growthcircuit.club /q/ citation counts from the Profound API.
+# Writes src/data/citations.json, which Astro imports at build time for the
+# citation badge on question pages.
+#
+# Long-running PR pattern: if a PR is already open on agent/sync-citations,
+# this run updates that same review surface.
+
+on:
+  schedule:
+    # Mondays at 12:23 UTC.
+    - cron: "23 12 * * 1"
+  workflow_dispatch:
+    inputs:
+      window_days:
+        description: "Lookback window in days (default 180)"
+        required: false
+        default: "180"
+      threshold:
+        description: "Minimum total citations to include (default 1)"
+        required: false
+        default: "1"
+      dry_run:
+        description: "Dry run (log only, no PR)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Detect existing open PR
+        id: existing_pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          existing=$(gh pr list \
+            -R "$GITHUB_REPOSITORY" \
+            --head agent/sync-citations \
+            --state open \
+            --json number,title,url \
+            --jq '.[0]')
+          if [ -n "$existing" ] && [ "$existing" != "null" ]; then
+            num=$(echo "$existing" | jq -r '.number')
+            url=$(echo "$existing" | jq -r '.url')
+            echo "::notice title=Appending to open PR::PR #${num} is open on branch agent/sync-citations. This run will update it. ${url}"
+            echo "open=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "open=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Switch to existing PR branch
+        if: steps.existing_pr.outputs.open == 'true'
+        run: |
+          git fetch origin agent/sync-citations
+          git checkout agent/sync-citations
+          # Keep pending citation data, but run the sync code from this workflow revision.
+          git restore --source="$GITHUB_SHA" -- .github/workflows/sync-citations.yml scripts/sync-citations.py scripts/test_sync_citations.py
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run citation sync tests
+        run: python3 -m unittest scripts/test_sync_citations.py
+
+      - name: Run citation sync
+        env:
+          PROFOUND_API_KEY: ${{ secrets.PROFOUND_API_KEY }}
+          WINDOW_DAYS: ${{ inputs.window_days || '180' }}
+          THRESHOLD: ${{ inputs.threshold || '1' }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--window-days "$WINDOW_DAYS" --threshold "$THRESHOLD")
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          python3 scripts/sync-citations.py "${args[@]}"
+
+      - name: Detect citation data changes
+        id: changes
+        run: |
+          if git diff --quiet -- src/data/citations.json && git diff --cached --quiet -- src/data/citations.json; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build PR body
+        if: steps.changes.outputs.has_changes == 'true' && inputs.dry_run != true
+        id: pr_body
+        run: |
+          {
+            echo "body<<PR_BODY_EOF"
+            python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path("src/data/citations.json").read_text())
+          meta = data.get("_meta") or {}
+          pages = data.get("pages") or {}
+          print("Auto-synced Profound citation counts for Growth Circuit question pages.")
+          print()
+          print(f"**Window:** {meta.get('window_start', '?')} to {meta.get('window_end', '?')} ({meta.get('window_days', '?')} days)")
+          print(f"**Question pages with badges:** {meta.get('url_count', len(pages))}")
+          print(f"**Total citations on those pages:** {meta.get('total_citations', 0)}")
+          print()
+          ranked = sorted(pages.items(), key=lambda item: (-item[1].get("total", 0), item[0]))
+          if ranked:
+              print("## Top cited question pages")
+              print()
+              print("| Path | Citations | Top engines |")
+              print("| --- | ---: | --- |")
+              for path, record in ranked[:10]:
+                  engines = record.get("top_engines_formatted") or ""
+                  print(f"| `{path}` | {record.get('total', 0):,} | {engines} |")
+              print()
+          else:
+              print("No `/q/` pages currently meet the citation threshold, so badges stay hidden.")
+              print()
+          print("Astro imports `src/data/citations.json` at build time. The badge renders on `/q/[slug]` when a page has at least one citation.")
+          PY
+            echo "PR_BODY_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Open or update PR
+        if: steps.changes.outputs.has_changes == 'true' && inputs.dry_run != true
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "Sync Profound citation counts"
+          base: main
+          branch: agent/sync-citations
+          title: "Sync Profound citation counts"
+          body: ${{ steps.pr_body.outputs.body }}
+          delete-branch: false
+          reviewers: nicklafferty
+          assignees: nicklafferty
+          add-paths: src/data/citations.json
