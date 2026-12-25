@@ -63,21 +63,57 @@ describe("CRM queue consumer", () => {
 });
 
 
-describe("AI assistants", () => {
-  it.each(["/", "/blog/decision-model-evals-with-jev"])("get our own page for %s", async (path) => {
-    const outside = vi.fn();
-    vi.stubGlobal("fetch", outside);
-    const env = { ASSETS: { fetch: vi.fn(async () => new Response("our page")) } } as unknown as Env;
+describe("Markdown for AI assistants", () => {
+  const site = "https://growthcircuit.club";
+  const files: Record<string, string> = { "/index.md": "# Home", "/blog/a-post.md": "# Post", "/": "html", "/blog/a-post": "html" };
+  const env = {
+    ASSETS: { fetch: vi.fn(async (request: Request) => {
+      const body = files[new URL(request.url).pathname];
+      return new Response(body ?? null, { status: body ? 200 : 404 });
+    }) },
+  } as unknown as Env;
+  const get = (path: string, headers: Record<string, string>, method = "GET") =>
+    worker.fetch(new Request(site + path, { headers, method }), env, {} as ExecutionContext);
 
-    const response = await worker.fetch(
-      new Request("https://growthcircuit.club" + path, { headers: { "user-agent": "ChatGPT-User" } }),
-      env,
-      {} as ExecutionContext,
-    );
+  beforeEach(() => {
+    vi.mocked(handle).mockImplementation(async (request) =>
+      new Response(new URL(request.url).pathname === "/q/a-question.md" ? "# Question" : "html"));
+  });
 
-    expect(await response.text()).toBe("our page");
-    expect(outside).not.toHaveBeenCalled();
-    vi.unstubAllGlobals();
+  it.each([
+    ["/", "# Home"],
+    ["/?utm_source=chatgpt.com", "# Home"],
+    ["/blog/a-post", "# Post"],
+    ["/q/a-question", "# Question"],
+  ])("sends assistants the Markdown copy of %s", async (path, body) => {
+    const response = await get(path, { "user-agent": "Mozilla/5.0; compatible; ChatGPT-User/1.0" });
+
+    expect(await response.text()).toBe(body);
+    expect(response.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+    expect(response.headers.get("link")).toBe(`<${site}${path.split("?")[0]}>; rel="canonical"`);
+  });
+
+  it("answers clients that ask for Markdown", async () => {
+    expect(await (await get("/", { "user-agent": "curl/8", accept: "text/markdown, text/html" })).text()).toBe("# Home");
+  });
+
+  it.each([
+    ["/", "Mozilla/5.0 (Macintosh)", "GET"],
+    ["/", "Googlebot/2.1", "GET"],
+    ["/blog/a-post", "GPTBot/1.2", "GET"],
+    ["/", "ChatGPT-User", "HEAD"],
+    ["/jobs", "ChatGPT-User", "GET"],
+  ])("keeps the normal page for %s as %s (%s)", async (path, agent, method) => {
+    const response = await get(path, { "user-agent": agent }, method);
+    expect(response.headers.get("content-type")).not.toContain("markdown");
+  });
+
+  it("falls back to the normal page when the Markdown copy is missing or fails", async () => {
+    files["/blog/no-copy"] = "html";
+    vi.mocked(handle).mockResolvedValueOnce(new Response("nope", { status: 404 }));
+    expect(await (await get("/blog/no-copy", { "user-agent": "Claude-User" })).text()).toBe("html");
+    vi.mocked(handle).mockRejectedValueOnce(new Error("broken"));
+    expect(await (await get("/blog/no-copy", { "user-agent": "Claude-User" })).text()).toBe("html");
   });
 });
 
