@@ -20,7 +20,7 @@ const link = (item: PageEntry) =>
           <div class="q-byline">
             {author ? <h3>{author.name}</h3> : <h3>{item.kind === "news" && item.title}</h3>}
             {item.kind === "news" && tag(item) && <span class="q-tag">{tag(item)}</span>}
-            {item.kind === "member" && item.firsthand && <span class="q-tag q-tag--tested">Tested it</span>}
+            {item.kind === "member" && item.firsthand && <span class="q-tag q-tag--tested">First-hand</span>}
             <time datetime={item.date}>{entryDate(item)}</time>
           </div>
           <p>{splitEnding(item.body)[0]}<span class="keep-together">{splitEnding(item.body)[1]}</span></p>

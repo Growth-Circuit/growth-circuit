@@ -54,9 +54,9 @@ const hosts = authors.filter((author) => author.linkedin);
         <section aria-labelledby="conversation">
           <h2 id="conversation">The conversation</h2>
           <p class="q-invite">
-            Tried one yourself? Tell {hosts.map((host, index) => (
+            Got something to add? Tell {hosts.map((host, index) => (
               <>{index > 0 && " or "}<a href={host.linkedin} target="_blank" rel="noopener noreferrer">{host.name.split(" ")[0]}</a></>
-            ))} on LinkedIn what happened. <span class="keep-together">We can add it here.</span>
+            ))} on LinkedIn. <span class="keep-together">We can add it here.</span>
           </p>
           <QuestionEntries entries={entries} />
         </section>
@@ -134,6 +134,7 @@ const hosts = authors.filter((author) => author.linkedin);
   .q-side table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 15px; line-height: 1.4; }
   .q-side th, .q-side td { padding: 10px 0 10px 12px; border-bottom: 1px solid var(--pivot-line); text-align: right; vertical-align: top; }
   .q-side th:first-child { padding-left: 0; text-align: left; }
+  .q-side td { white-space: nowrap; }
   .q-side thead th { border-bottom: 2px solid var(--theme-ink); }
   .q-side tbody th { font-weight: 500; }
   .q-side ul { margin: 12px 0 0; padding: 0; list-style: none; }

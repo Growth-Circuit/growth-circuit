@@ -1,0 +1,53 @@
+question: How much do marketing engineers make?
+topic: Marketing engineering jobs
+description: Ten US job posts from November 2026 ran from $97K to $300K. The New York roles sat between $140K and $242K.
+publishDate: 2026-12-25
+updatedDate: 2026-12-25
+
+answer:
+  - Ten US job posts from November 3, 2026 listed pay from $97K to $300K. The New York roles sat between $140K and $242K, before equity.
+  - That's one snapshot of marketing engineer and GTM engineer posts, and 5 more in the same roundup didn't list pay. The top number was a principal role at Temporal.
+
+research:
+  topicMeans: >-
+    Pay for marketing engineers, GTM engineers, growth engineers and content engineers, or hiring demand for those jobs.
+    Pay for software engineers or traditional marketing managers doesn't count.
+  lookingFor: >-
+    Published pay for marketing engineer, GTM engineer, growth engineer and content engineer roles.
+    Find salary surveys that say how many people answered, original job posts with a pay range, and people sharing their own pay publicly.
+    Note the location, the level, and whether the number is base pay, on-target earnings or total pay.
+    Pay outside New York and outside the US would fill a gap. Also look for evidence that these jobs pay less than the posts suggest.
+    Skip salary sites that don't say where their numbers come from.
+
+table:
+  title: Eight of ten ranges start at $140K or more
+  caption: Published US pay on November 3, 2026. Some add equity, and the Forward Deployed role counts on-target pay. Nick works at Profound.
+  columns: [Role, Pay]
+  rows:
+    - ["Temporal, Principal Product Marketing Engineer", $182K–$300K]
+    - ["Vercel, GTM Engineer", $180K–$295K]
+    - ["Faire, Marketing Engineer", $176K–$242K]
+    - ["Modal, GTM Engineer", $200K–$220K]
+    - ["Clay, GTM Engineer", $150K–$220K]
+    - ["Profound, Marketing Engineer", $140K–$220K]
+    - ["Profound, Forward Deployed Marketing Engineer", $150K–$210K]
+    - ["Baseten, GTM Engineer", $175K–$200K]
+    - ["Toast, GTM Engineer, Web", $97K–$198K]
+    - ["Tremendous, GTM Engineer", $135K–$180K]
+  source:
+    label: Lucy's jobs roundup from that week
+    url: /jobs/2026-11-03
+
+entries:
+  - kind: member
+    author: nick
+    firsthand: true
+    date: 2026-12-22
+    body: Roles tied to production web software, data platforms, or on-call ownership (like Faire or Modal) pay closer to software engineering bands than traditional marketing ops bands. Read the job description carefully before anchoring on the top number.
+    source:
+      label: From Nick's breakdown of the listings
+      url: https://nicklafferty.com/blog/marketing-ops-to-marketing-engineering/
+
+history:
+  - date: 2026-12-25
+    change: First answer, from 10 job posts with published pay.

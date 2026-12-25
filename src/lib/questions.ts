@@ -108,7 +108,7 @@ export function renderQuestionMarkdown(slug: string, data: PageQuestion) {
   const addEntry = (item: PageEntry) => {
     if (item.kind === "member") {
       const [author] = resolveAuthors([item.author]);
-      lines.push(`### ${author.name}, ${author.role}`, "", `${formatBlogDate(item.date)}${item.firsthand ? ". Tested it." : ""}`, "", item.body);
+      lines.push(`### ${author.name}, ${author.role}`, "", `${formatBlogDate(item.date)}${item.firsthand ? ". First-hand." : ""}`, "", item.body);
     } else {
       lines.push(`### ${item.title}`, "", entryDate(item), "", item.body, "", item.why);
       if (item.found && !item.found.reviewed) lines.push("", "Found by Grok Bot. Not reviewed yet.");
