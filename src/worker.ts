@@ -28,6 +28,9 @@ const CRM_SYNC_DEAD_LETTER_QUEUE = "growth-circuit-crm-sync-dlq";
 const CONCIERGE_ENDPOINT = "https://concierge.tryprofound.com/v1/concierge";
 const CONCIERGE_ASSISTANTS =
   /duckassistbot|chatgpt-user|gemini-deep-research|perplexity-user|amzn-user|mistralai-user|claude-user|claude-code|codex/i;
+// The homepage and blog posts. Profound keeps serving a published copy until someone
+// republishes it, so pages that update on their own (/q, /jobs, /events) stay out.
+const CONCIERGE_PATHS = /^\/(?:blog\/[a-z0-9-]+)?$/;
 const CONCIERGE_HEADERS = ["user-agent", "accept", "accept-encoding", "accept-language"];
 const CONCIERGE_FAILOVER_STATUSES = new Set([400, 401, 403, 500, 502, 503, 504]);
 const CONCIERGE_TIMEOUT_MS = 2_000;
@@ -258,18 +261,12 @@ async function serveRequest(
     return questionFeedResponse(env);
   }
 
-  // Keep Cloudflare's asset response, including redirects and conditional requests.
-  if (url.pathname !== "/") {
-    const asset = await fetchStaticAsset(request, env);
-    if (asset) return asset;
-  }
-
   const key = env.PROFOUND_CONCIERGE_KEY;
-  // Start with the canonical public homepage. Query variants have separate publications.
+  // Query variants have separate publications.
   if (
     !key ||
     url.hostname !== "growthcircuit.club" ||
-    url.pathname !== "/" ||
+    !CONCIERGE_PATHS.test(url.pathname) ||
     url.search ||
     request.method !== "GET" ||
     request.headers.has("x-concierge-request") ||
@@ -277,11 +274,8 @@ async function serveRequest(
     request.headers.has("authorization") ||
     !CONCIERGE_ASSISTANTS.test(request.headers.get("user-agent") ?? "")
   ) {
-    if (url.pathname === "/") {
-      const asset = await fetchStaticAsset(request, env);
-      if (asset) return asset;
-    }
-    return handle(request, env, ctx);
+    // Keep Cloudflare's asset response, including redirects and conditional requests.
+    return (await fetchStaticAsset(request, env)) ?? handle(request, env, ctx);
   }
 
   const controller = new AbortController();

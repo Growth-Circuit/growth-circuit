@@ -112,6 +112,10 @@ describe("Profound bot rendering", () => {
     new Request(home, { headers: { ...assistant, authorization: "Bearer example" } }),
     new Request(home, { headers: { ...assistant, "x-concierge-request": "1" } }),
     new Request(home + "auth", { headers: assistant }),
+    new Request(home + "q/marketing-engineer-salary", { headers: assistant }),
+    new Request(home + "jobs", { headers: assistant }),
+    new Request(home + "blog", { headers: assistant }),
+    new Request(home + "blog/rss.xml", { headers: assistant }),
     new Request(home + "?variant=example", { headers: assistant }),
     new Request("https://www.growthcircuit.club/", { headers: assistant }),
   ])("keeps excluded requests on the origin", async (request) => {
@@ -123,6 +127,24 @@ describe("Profound bot rendering", () => {
     expect(upstream).not.toHaveBeenCalled();
     expect(await response.text()).toBe("origin");
     expect(response.headers.has("x-concierge-cdn-failover")).toBe(false);
+  });
+
+  it("sends assistants to Profound for blog posts", async () => {
+    const upstream = vi.fn<typeof fetch>().mockResolvedValue(new Response("rendered"));
+    const assets = { fetch: vi.fn(async () => new Response("asset")) };
+    vi.stubGlobal("fetch", upstream);
+    const post = home + "blog/decision-model-evals-with-jev";
+    const withAssets = { ...env, ASSETS: assets } as unknown as Env;
+
+    const response = await worker.fetch(new Request(post, { headers: assistant }), withAssets, ctx);
+
+    expect(await response.text()).toBe("rendered");
+    expect(new Headers(upstream.mock.calls[0][1]?.headers).get("x-concierge-url")).toBe("/blog/decision-model-evals-with-jev");
+    expect(assets.fetch).not.toHaveBeenCalled();
+
+    upstream.mockResolvedValue(new Response(null, { status: 503 }));
+    const fallback = await worker.fetch(new Request(post, { headers: assistant }), withAssets, ctx);
+    expect(await fallback.text()).toBe("asset");
   });
 
   it("serves the origin while the secret is unset", async () => {
