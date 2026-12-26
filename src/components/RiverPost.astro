@@ -86,6 +86,9 @@ const sections = [...story.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id
 </script>
 
 <style is:global>
+  /* The river starts behind the header's Subscribe button, so the sky behind the header belongs to the post. */
+  #gc-site main:has(> .river-post) { overflow: clip visible; }
+  #gc-site .gc-header:has(~ main > .river-post) { background: none; }
   #gc-site .river-post {
     --ink: #17313a;
     --muted: #4d6570;
@@ -96,6 +99,7 @@ const sections = [...story.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id
     --teal: #287f91;
     --line: #b8ced3;
     position: relative;
+    box-shadow: 0 -100px var(--sky);
     color: var(--ink);
     background: linear-gradient(var(--sky), var(--sky) 380px, var(--paper) 1050px) no-repeat var(--paper);
     font-size: 17px;
@@ -105,7 +109,7 @@ const sections = [...story.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id
   #gc-site .river-post .water {
     position: absolute;
     inset: 0;
-    overflow: hidden;
+    overflow: clip visible;
     pointer-events: none;
     opacity: 0;
     transition: opacity 1.4s ease;
@@ -113,6 +117,10 @@ const sections = [...story.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id
   #gc-site .river-post .water.in { opacity: 1; }
   #gc-site .river-post .water svg { position: absolute; display: block; max-width: none; overflow: hidden; }
   #gc-site .river-post .water path { fill: none; }
+  /* A pool of light under the mouse, only while it is on the river. */
+  #gc-site .river-post .water .light { opacity: 0; transition: opacity 0.6s ease; -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 95%); mask-image: radial-gradient(closest-side, #000 25%, transparent 95%); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  #gc-site .river-post .water .light.on { opacity: 1; transition-duration: 0.2s; }
+  #gc-site .river-post .light .halo { filter: blur(9px); }
 
   #gc-site .river-post h1,
   #gc-site .river-post h2,
@@ -163,7 +171,6 @@ const sections = [...story.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id
   #gc-site .river-post .guide li a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--teal); text-underline-offset: 3px; }
   #gc-site .river-post .guide [aria-current] { border-left-color: var(--sun); color: var(--ink); font-weight: 700; }
   #gc-site .river-post .guide-cta { display: inline-flex; align-items: center; min-height: 42px; padding: 0 18px; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 700; white-space: nowrap; }
-  #gc-site .river-post .guide-cta:hover { background: #355e49; }
   #gc-site .river-post .copytext > h2 { margin-top: 88px; scroll-margin-top: 40px; }
   #gc-site .river-post .copytext > #key-takeaways { margin: 0 0 12px; padding-top: 170px; font-size: 21px; }
   #gc-site .river-post .copytext > ul,

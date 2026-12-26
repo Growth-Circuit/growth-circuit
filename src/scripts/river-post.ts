@@ -225,6 +225,7 @@ function setUpGuide() {
 /**
  * The river is drawn once into the page, so it scrolls with the text and nothing runs per frame.
  * The glow stays put and its edges brighten and dim. Two layers of thin lines drift a few pixels over it. Everything pauses when off screen.
+ * With a mouse, the strands under the pointer light up. Only that small patch is redrawn, and only while the pointer moves.
  * On wide screens the river runs through each chart: the strand of everyone who answered leaves, plugs in, and comes back out below.
  */
 function setUpRiver() {
@@ -235,6 +236,9 @@ function setUpRiver() {
   const edge = (lines - 1) / 2;
   let drawn = "";
   let drifts: Animation[] = [];
+  let sways: Animation[] = [];
+  let mouth = 0;
+  let draw: ((offset: number, top: number, bottom: number) => string) | null = null;
   const drift = new WeakMap<Element, Animation>();
   const nearby = new IntersectionObserver(
     (entries) => {
@@ -249,6 +253,84 @@ function setUpRiver() {
     },
     { rootMargin: "300px 0px" },
   );
+
+  /** The slow side to side drift of a layer of strands. */
+  const swaying = ({ sway, seconds, offset }: { sway: number; seconds: number; offset: number }): [Keyframe[], KeyframeAnimationOptions] => [
+    [{ transform: `translateX(${-sway}px)` }, { transform: `translateX(${sway}px)` }],
+    { duration: seconds * 1000, iterations: Infinity, direction: "alternate", easing: "cubic-bezier(.45,0,.55,1)", delay: -offset * seconds * 1000 },
+  ];
+
+  // The light that follows the mouse: a soft halo and bright copies of the strands, for one patch of the river.
+  const patch = 380;
+  const light = document.createElementNS(svgNs, "svg");
+  light.setAttribute("class", "light");
+  light.setAttribute("width", String(patch));
+  light.setAttribute("height", String(patch));
+  light.innerHTML = `<g class="halo"></g><g></g><g></g>`;
+  const [halo, ...lit] = [...light.children] as SVGGElement[];
+  /** Blue on the left bank, yellow in the middle, orange on the right. */
+  const tint = (offset: number) => {
+    const at = ((offset + edge) / (2 * edge)) * 2;
+    const [from, to] = at < 1 ? [[38, 160, 208], [255, 200, 60]] : [[255, 200, 60], [246, 132, 34]];
+    return `rgb(${from.map((value, i) => Math.round(value + (to[i] - value) * (at % 1 || (at === 2 ? 1 : 0)))).join()})`;
+  };
+  const strand = (parent: SVGGElement, offset: number, width: number) => {
+    const path = document.createElementNS(svgNs, "path");
+    path.setAttribute("stroke", tint(offset));
+    path.setAttribute("stroke-width", String(width));
+    return parent.appendChild(path);
+  };
+  const glowing = Array.from({ length: lines }, (_, i) => ({ offset: i - edge, wide: strand(halo, i - edge, 16), thin: strand(lit[i % 2], i - edge, 2) }));
+  let mouse: { x: number; y: number } | null = null;
+  let spot = { x: 0, y: 0, offset: 0 };
+  let frame = 0;
+  /** Redraws the patch under the mouse, easing toward it, and stops once it catches up. */
+  const shine = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (!draw || !mouse) return light.classList.remove("on");
+      const origin = root.getBoundingClientRect();
+      const goal = { x: mouse.x - origin.left, y: mouse.y - origin.top };
+      const fresh = !light.classList.contains("on") || Math.hypot(goal.x - spot.x, goal.y - spot.y) > patch / 3;
+      const pace = fresh || still ? 1 : 0.3;
+      spot.x += (goal.x - spot.x) * pace;
+      spot.y += (goal.y - spot.y) * pace;
+      // Whole pixels, or the edge of the patch shows as a hairline.
+      const left = Math.round(spot.x - patch / 2);
+      const top = Math.round(spot.y - patch / 2);
+      light.setAttribute("viewBox", `${left} 0 ${patch} ${patch}`);
+      light.style.transform = `translate(${left}px, ${top}px)`;
+      light.style.clipPath = `inset(${Math.max(0, Math.round(mouth - top))}px 0 0)`;
+      const point = new DOMPoint(goal.x, goal.y - top);
+      const touched: number[] = [];
+      for (const { offset, wide, thin } of glowing) {
+        const path = draw(offset, top, top + patch);
+        wide.setAttribute("d", path);
+        thin.setAttribute("d", path);
+        if (wide.isPointInStroke(point)) touched.push(offset);
+      }
+      light.classList.toggle("on", touched.length > 0);
+      if (touched.length) {
+        const under = touched.reduce((sum, offset) => sum + offset, 0) / touched.length;
+        spot.offset += (under - spot.offset) * pace;
+        for (const { offset, wide, thin } of glowing) {
+          const near = Math.exp(-(((offset - spot.offset) / 9) ** 2));
+          wide.setAttribute("opacity", (0.03 + 0.2 * near).toFixed(3));
+          thin.setAttribute("opacity", (0.2 + 0.8 * near).toFixed(3));
+        }
+        if (Math.hypot(goal.x - spot.x, goal.y - spot.y) > 0.5 || Math.abs(under - spot.offset) > 0.2) shine();
+      }
+    });
+  };
+  addEventListener("pointermove", (event) => {
+    mouse = event.pointerType === "mouse" ? { x: event.clientX, y: event.clientY } : null;
+    if (draw) shine();
+  }, { passive: true });
+  addEventListener("scroll", () => mouse && draw && shine(), { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => {
+    mouse = null;
+    shine();
+  });
 
   type Detour = { people: number; height: number; card: number; from: number; into: number; out: number; to: number };
 
@@ -293,6 +375,16 @@ function setUpRiver() {
     });
   };
 
+  /** The header's Subscribe button, when there is clear space beside the title for the river to pour out of it. */
+  const subscribeButton = (origin: DOMRect) => {
+    const button = document.querySelector(".gc-subscribe")?.getBoundingClientRect();
+    if (!button?.width || button.bottom > origin.top) return null;
+    const title = document.createRange();
+    title.selectNodeContents(root.querySelector("h1")!);
+    const x = button.left + button.width / 2 - origin.left;
+    return title.getBoundingClientRect().right - origin.left < x - 70 ? { x, y: Math.round(button.top + button.height / 2 - origin.top) } : null;
+  };
+
   /** Where the middle of the river is at each step down the page, how far apart its lines are, and how wide it splits. */
   const course = () => {
     const origin = root.getBoundingClientRect();
@@ -314,10 +406,12 @@ function setUpRiver() {
     const takeaways = place("#key-takeaways").top + parseFloat(getComputedStyle(opening).paddingTop);
     const advice = place("#what-to-do-if-you-run-a-marketing-team").top;
     const pool = place(".pool");
+    const source = phone ? null : subscribeButton(origin);
     // y, middle, gap between lines, split
     const points = [
-      [0, middle + (phone ? 6 : 30), phone ? 1.8 : 3.4, 0],
-      [fork.top + (phone ? 20 : 40), middle + (phone ? 6 : 20), phone ? 1.8 : 3.2, 0],
+      ...(source
+        ? [[source.y, source.x, 2.2, 0], [source.y + 90, source.x, 2.2, 0], [fork.top + 10, source.x, 2.8, 0]]
+        : [[0, middle + (phone ? 6 : 30), phone ? 1.8 : 3.4, 0], [fork.top + (phone ? 20 : 40), middle + (phone ? 6 : 20), phone ? 1.8 : 3.2, 0]]),
       [fork.bottom - (phone ? 84 : 120), middle, phone ? 2 : 2.9, phone ? split : fork.width * 0.3],
       [fork.bottom + (phone ? -10 : 24), middle, phone ? 2 : 2.9, split],
       [takeaways - (phone ? 46 : 20), gutter, gap, 0],
@@ -374,17 +468,18 @@ function setUpRiver() {
       const wave = Math.min(phone ? 3 : 13, gaps[i] * (phone ? 2.2 : 4));
       return middles[i] + offset * gaps[i] + (offset < 0 ? -1 : 1) * splits[i] + Math.sin(y * 0.0031 + offset * 0.16) * wave * 0.6 + Math.sin(y * 0.0014 - offset * 0.09) * wave * 0.7;
     };
-    return { width, height, phone, start: fork.top - (phone ? 4 : 0), forkTop: Math.round(fork.top), x };
+    return { width, height, phone, start: fork.top - (phone ? 4 : 0), forkTop: Math.round(fork.top), source: source?.y, x };
   };
 
   const build = () => {
-    const { width, height, phone, start, forkTop, x } = course();
-    const key = [width, height, forkTop].join();
+    const { width, height, phone, start, forkTop, source, x } = course();
+    const key = [width, height, forkTop, source].join();
     if (key === drawn) return;
     drawn = key;
     nearby.disconnect();
     for (const animation of drifts) animation.cancel();
     drifts = [];
+    draw = null;
     water.textContent = "";
     const stops = phone ? [] : detours();
     addPorts(stops);
@@ -494,8 +589,8 @@ function setUpRiver() {
     ];
 
     layers.forEach((layer, index) => {
-      for (let top = 0; top < height; top += tileHeight) {
-        const size = Math.min(tileHeight, height - top);
+      for (let top = source ?? 0, size; top < height; top += size) {
+        size = Math.min(top < 0 ? -top : tileHeight, height - top);
         let left = Infinity;
         let right = -Infinity;
         for (let y = top - 60; y <= top + size + 60; y += 20) {
@@ -512,25 +607,31 @@ function setUpRiver() {
         tile.style.top = `${top}px`;
         tile.style.left = `${left}px`;
         const name = `river-fade-${index}-${top}`;
-        const fades = top < start + 400;
+        const fades = source === undefined && top < start + 400;
         tile.innerHTML = fades
           ? `<defs><linearGradient id="${name}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${start - top}" y2="${start - top + (phone ? 90 : 170)}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${name}-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${size}"><rect width="${width}" height="${size}" fill="url(#${name})"/></mask></defs><g mask="url(#${name}-mask)">${layer.draw(top, top + size)}</g>`
           : layer.draw(top, top + size);
         water.appendChild(tile);
         if (still || !(layer.sway || "pulses" in layer)) continue;
-        const animation = "pulses" in layer ? pulse(tile) : tile.animate([{ transform: `translateX(${-layer.sway}px)` }, { transform: `translateX(${layer.sway}px)` }], {
-          duration: layer.seconds * 1000,
-          iterations: Infinity,
-          direction: "alternate",
-          easing: "cubic-bezier(.45,0,.55,1)",
-          delay: -layer.offset * layer.seconds * 1000,
-        });
+        const animation = "pulses" in layer ? pulse(tile) : tile.animate(...swaying(layer));
         animation.startTime = 0;
         drifts.push(animation);
         drift.set(tile, animation);
         nearby.observe(tile);
       }
     });
+    if (!phone) {
+      draw = line;
+      mouth = source ?? start + 60;
+      water.appendChild(light);
+      for (const animation of sways) animation.cancel();
+      sways = still ? [] : layers.filter((layer) => layer.sway).map((layer, odd) => {
+        const animation = lit[odd].animate(...swaying(layer));
+        animation.startTime = 0;
+        return animation;
+      });
+      shine();
+    }
     requestAnimationFrame(() => water.classList.add("in"));
   };
 
