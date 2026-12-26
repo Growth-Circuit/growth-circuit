@@ -20,7 +20,7 @@ export default defineConfig({
     },
     {
       name: "webkit-mobile",
-      testMatch: /home-hero-readability\.spec\.ts/,
+      testMatch: /(home-hero-readability|survey-post)\.spec\.ts/,
       use: { ...devices["iPhone 14"] },
     },
   ],

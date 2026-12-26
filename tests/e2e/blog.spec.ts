@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { surveyCharts } from "../../src/data/ai-survey";
 
 const postPath = "/blog/how-we-run-growth-circuit-with-grok-bot";
 const title = "How We Run Growth Circuit With Grok Bot";
@@ -30,7 +31,6 @@ test("the opening paragraph starts below the hero on every blog post", async ({ 
   const posts = [
     "/blog/decision-model-evals-with-jev/",
     "/blog/how-our-weekly-newsletter-system-works/",
-    "/blog/how-ai-pilled-marketers-use-ai/",
     "/blog/show-and-tell-job-roundups-visitor-outreach-ai-editing/",
     "/blog/show-and-tell-proactive-agents/",
     "/blog/how-we-run-growth-circuit-with-grok-bot/",
@@ -90,7 +90,7 @@ test("the sidebar email CTA stays in normal flow on mobile", async ({ page }) =>
 
 test("mobile collapses TOC and people quoted into compact toggles and puts the email CTA below the article", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/blog/how-ai-pilled-marketers-use-ai/");
+  await page.goto("/blog/show-and-tell-proactive-agents/");
 
   const tocToggle = page.locator(".toc-mobile-toggle");
   const membersToggle = page.locator(".sidebar-members-toggle");
@@ -121,7 +121,7 @@ test("mobile collapses TOC and people quoted into compact toggles and puts the e
   await membersToggle.click();
   await expect(membersToggle).toHaveAttribute("aria-expanded", "true");
   await expect(membersList).toBeVisible();
-  await expect(membersList.locator(".blog-author")).toHaveCount(13);
+  await expect(membersList.locator(".blog-author")).toHaveCount(9);
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
@@ -141,7 +141,7 @@ test("the blog features the newest post when it is marked featured", async ({ pa
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Community notes.");
   await expect(page.locator(".gc-nav").getByRole("link", { name: "Blog", exact: true })).toHaveAttribute("href", "/blog");
 
-  const aiSurveyTitle = "How AI is splitting marketing into builders and tastemakers";
+  const aiSurveyTitle = "How AI is splitting marketers into builders and tastemakers";
   const featured = page.getByRole("region", { name: "Featured post" });
   await expect(featured).toBeVisible();
   await expect(featured.getByRole("heading", { name: aiSurveyTitle })).toBeVisible();
@@ -153,7 +153,7 @@ test("the blog features the newest post when it is marked featured", async ({ pa
 
   await expect(featured.locator(".research-cover")).toHaveCount(0);
   await expect(featured.locator("h2 + p")).toContainText(
-    "I surveyed 49 AI-heavy marketers and compared the results with 17 podcast interviews.",
+    "I surveyed 40 marketers who use AI heavily and went back through 17 podcast interviews.",
   );
   const featuredHeadlineSize = await featured
     .locator("h2")
@@ -281,92 +281,48 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
   expect(faq.mainEntity).toHaveLength(6);
 });
 
-test("the AI builders and tastemakers post renders its infographic, charts, quote cards, takeaways, and FAQ", async ({ page, request }) => {
+test("the AI builders and tastemakers post reads in full without scripts, for people and agents", async ({ browser, request }) => {
   const surveyPath = "/blog/how-ai-pilled-marketers-use-ai";
-  const surveyTitle = "How AI is splitting marketing into builders and tastemakers";
+  const surveyTitle = "How AI is splitting marketers into builders and tastemakers";
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
   const response = await page.goto(surveyPath);
 
   expect(response?.ok()).toBe(true);
   await expect(page).toHaveTitle(`${surveyTitle} | Growth Circuit`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(surveyTitle);
   const breadcrumbs = page.getByRole("navigation", { name: "Breadcrumb" });
-  await expect(breadcrumbs).toBeVisible();
-  await expect(breadcrumbs.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("href", "/");
   await expect(breadcrumbs.getByRole("link", { name: "Blog", exact: true })).toHaveAttribute("href", "/blog");
   await expect(breadcrumbs.locator("li")).toHaveCount(2);
   await expect(page.locator(".blog-post-category")).toHaveText("Research");
-  await expect(page.locator(".research-cover")).toHaveCount(0);
-  await expect(page.locator('.blog-post-header img[src$="/cover.png"]')).toHaveCount(0);
   const socialImage = `https://growthcircuit.club${surveyPath}/img/cover.png`;
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", socialImage);
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", socialImage);
   const png = await (await request.get(new URL(socialImage).pathname)).body();
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
-  await expect(page.locator(".blog-post-body .section-takeaway")).toHaveCount(7);
 
-  const surveySidebar = page.locator(".blog-post-sidebar");
-  await expect(surveySidebar.getByRole("heading", { name: "Tools", exact: true })).toBeVisible();
-  await expect(surveySidebar.getByRole("heading", { name: "People quoted" })).toBeVisible();
-  await expect(surveySidebar.getByRole("heading", { name: "Who was there" })).toHaveCount(0);
-  const surveyTools = surveySidebar.locator(".tool-icon");
-  await expect(surveyTools).toHaveText(["Claude", "Cursor", "GitHub", "Gemini"]);
-  const quoted = surveySidebar.locator(".post-members-list .blog-author");
-  await expect(quoted).toHaveCount(13);
-  await expect(quoted.first().getByRole("link", { name: "Luke Harries", exact: true })).toHaveAttribute(
-    "href",
-    "https://www.linkedin.com/in/luke-harries/",
-  );
-  await expect(quoted.filter({ hasText: "Aalap Tanna" }).locator(".blog-author-role")).toHaveText(
-    "Founder and CEO, Word Force",
-  );
-  await expect(quoted.filter({ hasText: "Lucy Hoyle" }).locator(".blog-author-role")).toHaveText(
-    "Senior Content Engineer, Carta",
-  );
-  await expect(quoted.filter({ hasText: "Cheryl Wolf" }).locator(".blog-author-role")).toHaveText(
-    "Member of Marketing Staff, Vercel",
-  );
-  await expect(quoted.getByRole("img", { name: "Nicole Alonso", exact: true })).toHaveAttribute(
-    "src",
-    "/community/members/nicole-alonso.jpg",
-  );
-
-  const imageFiles = [
-    "marketing-barbell-ink.png",
-    "infographic.png",
-    "1-ai-user-type.png",
-    "2-what-ai-does.png",
-    "3-model-family.png",
-    "4-where-ai-work-happens.png",
-    "5-pressure.png",
-    "6-optimism.png",
-    "7-ai-builder-on-team.png",
-    "8-personal-agent.png",
-    "quote-luke-harries.png",
-    "quote-ravish-agrawal.png",
-    "quote-matt-swulinski.png",
-    "quote-lucy-hoyle.png",
-    "quote-reema-batta.png",
-    "quote-sam-richard.png",
-    "quote-vaidehi-patel.png",
-    "quote-cheryl-wolf.png",
-    "quote-maddy-osman.png",
-    "quote-nicole-alonso.png",
-    "quote-aalap-tanna.png",
-    "quote-matt-henderson.png",
-    "quote-aaron-lu.png",
-  ];
-  await expect(page.locator(".blog-post-body img")).toHaveCount(imageFiles.length);
-  for (const file of [...imageFiles, "marketing-barbell-ink-mobile.png"]) {
-    const img = await request.get(`${surveyPath}/img/${file}`);
-    expect(img.status(), file).toBe(200);
-    expect(img.headers()["content-type"], file).toContain("image/png");
+  await expect(page.locator(".flow")).toHaveCount(9);
+  await expect(page.locator(".flow table")).toHaveCount(9);
+  await expect(page.locator("#chart-uses .fan li").first()).toContainText("80%");
+  await expect(page.locator(".quote")).toHaveCount(13);
+  const luke = page.locator(".quote", { hasText: "Luke Harries" });
+  await expect(luke.locator("blockquote")).toContainText("best at the ideas");
+  await expect(luke.getByRole("img", { name: "Luke Harries" })).toHaveAttribute("src", "/community/members/luke-harries.jpg");
+  await expect(luke.getByRole("link", { name: /^Watch at/ })).toBeVisible();
+  // Other pages link to these sections.
+  for (const id of ["marketers-are-building-software-not-generating-copy", "the-terminal-beat-the-chat-box-and-the-saas-ui"]) {
+    await expect(page.locator(`h2[id="${id}"]`)).toHaveCount(1);
   }
 
-  const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((text) =>
-    JSON.parse(text),
-  );
-  const faq = blocks.find((block) => block["@type"] === "FAQPage");
-  expect(faq.mainEntity).toHaveLength(4);
+  const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((text) => JSON.parse(text));
+  expect(blocks.find((block) => block["@type"] === "FAQPage").mainEntity).toHaveLength(4);
+  expect(blocks.find((block) => block["@type"] === "Dataset").variableMeasured).toHaveLength(Object.keys(surveyCharts).length);
+  await context.close();
+
+  const markdown = await (await request.get(`${surveyPath}.md`)).text();
+  expect(markdown).toContain("| Building tools or automations | 32 |");
+  expect(markdown).toContain("Luke Harries, Head of Growth, ElevenLabs");
+  expect(markdown).not.toMatch(/survey-(chart|quote)|<h2/);
 });
 
 test("the weekly newsletter system post renders its images, tools, and byline", async ({ page, request }) => {
@@ -722,7 +678,7 @@ test("the blog feed and sitemap include the post", async ({ request }) => {
   expect(rss).toContain("/blog/decision-model-evals-with-jev");
   expect(rss).toContain("How we use Jev to quickly source events for our NYC marketing events newsletter");
   expect(rss).toContain("/blog/how-our-weekly-newsletter-system-works");
-  expect(rss).toContain("How AI is splitting marketing into builders and tastemakers");
+  expect(rss).toContain("How AI is splitting marketers into builders and tastemakers");
   expect(rss).toContain("/blog/how-ai-pilled-marketers-use-ai");
   expect(rss).toContain("Show &amp; Tell: LinkedIn Job Roundups, Website Visitor Outreach and an AI Content Editor");
   expect(rss).toContain("/blog/show-and-tell-job-roundups-visitor-outreach-ai-editing");

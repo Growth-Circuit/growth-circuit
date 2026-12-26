@@ -1,15 +1,15 @@
 question: What are marketing engineers building with AI?
 topic: Marketing engineering
-description: Mostly internal tools, automations and agents. 41 of 49 heavy AI users we surveyed build them, and 24 run agents on a schedule.
+description: Mostly internal tools, automations and agents. 37 of 40 heavy AI users we surveyed build them, and 24 run agents on a schedule.
 trackedPrompts:
   - "What are marketing engineers building with AI?"
 publishDate: 2026-12-25
-updatedDate: 2026-12-25
+updatedDate: 2026-12-26
 
 headline: Mostly internal tools, automations and agents
 answer:
-  - In Nick Lafferty's survey of 49 marketers, founders and operators, 41 build them with AI, and 24 already run agents on a schedule.
-  - Writing copy came fifth. Only 13 of the 49 put it in their top three uses. These are heavy AI users from Nick's network, so the average marketer is probably behind them.
+  - In Nick Lafferty's survey of 40 marketers, founders and operators, 37 build them with AI, and 24 already run agents on a schedule.
+  - Writing copy came fifth. Only 10 of the 40 put it in their top three uses. These are heavy AI users from Nick's network, so the average marketer is probably behind them.
 
 builders: Things marketing engineers built
 research:
@@ -26,31 +26,31 @@ research:
 followUps:
   - question: How many marketers run AI agents on a schedule?
     answer: >-
-      In Nick Lafferty's survey of 49 heavy AI users, 24 already run agents on a schedule with no one at the keyboard.
+      In Nick Lafferty's survey of 40 heavy AI users, 24 already run agents on a schedule with no one at the keyboard.
       Only 3 mainly ask a chatbot questions. The survey ran from November 21 to December 14, 2026.
     source:
-      label: How the 49 use AI
+      label: How the 40 use AI
       url: /blog/how-ai-pilled-marketers-use-ai#marketers-are-building-software-not-generating-copy
   - question: Which AI tools do marketing engineers use most?
     answer: >-
-      Claude is the go-to model for 32 of the 49 people Nick Lafferty surveyed, ahead of OpenAI's GPT with 10. In a cleaned set of 40 answers,
+      Claude is the go-to model for 31 of the 40 people Nick Lafferty surveyed, ahead of OpenAI's GPT with 6.
       20 do most of their AI work in a coding agent or terminal such as Claude Code, Codex or Cursor, and 16 in a chat app.
     source:
       label: Where they do the work
       url: /blog/how-ai-pilled-marketers-use-ai#the-terminal-beat-the-chat-box-and-the-saas-ui
 
 table:
-  title: Building tools beats writing copy almost three to one
-  caption: Where 49 people say AI does most of their work. Each picked up to three.
+  title: Building tools beats writing copy more than three to one
+  caption: Where 40 people say AI does most of their work. Each picked up to three.
   columns: [Use, Share]
   rows:
-    - [Building tools or automations, 76%]
-    - [Data and analysis, 65%]
-    - [Research, 43%]
-    - [Strategy and planning, 41%]
-    - [Writing copy, 27%]
-    - ["Images, video or creative", 20%]
-    - [Summarizing meetings or docs, 18%]
+    - [Building tools or automations, 80%]
+    - [Data and analysis, 63%]
+    - [Strategy and planning, 45%]
+    - [Research, 40%]
+    - [Writing copy, 25%]
+    - ["Images, video or creative", 23%]
+    - [Summarizing meetings or docs, 20%]
   source:
     label: The full survey
     url: /blog/how-ai-pilled-marketers-use-ai
@@ -61,7 +61,7 @@ entries:
     firsthand: true
     title: Heavy AI users build far more than they write
     date: 2026-12-14
-    body: Building beat writing copy almost three to one. For this group, AI in marketing is mostly an operations story.
+    body: Building beat writing copy more than three to one. For this group, AI in marketing is mostly an operations story.
     source:
       label: From Nick's survey
       url: /blog/how-ai-pilled-marketers-use-ai#marketers-are-building-software-not-generating-copy
@@ -76,5 +76,7 @@ entries:
       url: /blog/how-we-run-growth-circuit-with-grok-bot#newsletter-finds-the-events-and-stages-the-weekly-email
 
 history:
+  - date: 2026-12-26
+    change: Every survey number now uses the same 40 cleaned answers as the post.
   - date: 2026-12-25
     change: First answer, from Nick's survey of 49 heavy AI users.

@@ -21,6 +21,8 @@ export const blogPostSchema = z
     authors: z.array(z.string().trim().min(1)).min(1),
     featured: z.boolean(),
     category: z.string().trim().min(1).optional(),
+    /** `river` swaps the sidebar layout for `RiverPost.astro`, with interactive survey charts and quotes. */
+    layout: z.enum(["river"]).optional(),
     heroImage: z.string().trim().min(1).optional(),
     heroImageAlt: z.string().trim().min(1).optional(),
     /** Use the standard illustration when the hero artwork does not suit the social card crop. */

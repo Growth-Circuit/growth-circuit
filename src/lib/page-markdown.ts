@@ -1,5 +1,6 @@
 import { communityCompanies, featuredMembers } from "@/data/featured-community";
 import { homepageFaq } from "@/data/homepage-faq";
+import { surveyMarkdown } from "@/lib/ai-survey";
 import { formatAuthorNames, formatBlogDate } from "@/lib/blog";
 import type { BlogPostData } from "@/lib/blog-schema";
 import { HOME_DESCRIPTION, HOME_LEDE, HOME_TITLE } from "@/lib/page-copy";
@@ -61,7 +62,7 @@ export function renderPostMarkdown(input: {
     "",
     `Page: ${SITE}${path}`,
     "",
-    cleanPostMarkdown(body, path),
+    cleanPostMarkdown(surveyMarkdown(body), path),
     "",
     ...(questions.length ? ["## Questions this post helps answer", "", ...questions.map((q) => `- [${q.title}](${SITE}${q.path})`), ""] : []),
     "## More from Growth Circuit",
