@@ -1,12 +1,12 @@
 ---
 import CitationBadge from "@/components/CitationBadge.astro";
 import QuestionEntries from "@/components/QuestionEntries.astro";
+import QuestionForm from "@/components/QuestionForm.astro";
 import QuestionLinks from "@/components/QuestionLinks.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { authors } from "@/data/authors";
 import { formatBlogDate } from "@/lib/blog";
-import { liveSources, type ForumBindings } from "@/lib/forum-research/feed";
-import { answerText, externalLink as external, questionPath, splitEnding, withLiveSources } from "@/lib/questions";
+import { liveContent, type ForumBindings } from "@/lib/forum-research/feed";
+import { answerText, externalLink as external, questionPath, splitEnding, withLiveContent } from "@/lib/questions";
 import { breadcrumbJsonLd, questionPageJsonLd } from "@/lib/seo";
 import { getCollection, getEntry } from "astro:content";
 import { env } from "cloudflare:workers";
@@ -19,12 +19,11 @@ if (!entry) return new Response("Not found", { status: 404 });
 Astro.response.headers.set("Cache-Control", "public, max-age=60");
 
 const { question, description, headline, answer, followUps, watching, table, entries, builders, builds, history, publishDate, pageUpdated } =
-  withLiveSources(entry.id, entry.data, await liveSources(env as unknown as ForumBindings));
+  withLiveContent(entry.id, entry.data, await liveContent(env as unknown as ForumBindings));
 const path = questionPath(entry.id);
 const others = (await getCollection("questions"))
   .filter((item) => item.id !== entry.id)
   .map((item) => ({ id: item.id, question: item.data.question }));
-const hosts = authors.filter((author) => author.linkedin);
 ---
 
 <BaseLayout
@@ -59,13 +58,11 @@ const hosts = authors.filter((author) => author.linkedin);
 
         <section aria-labelledby="conversation">
           <h2 id="conversation">The conversation</h2>
-          <p class="q-invite">
-            Got something to add? Tell {hosts.map((host, index) => (
-              <>{index > 0 && " or "}<a href={host.linkedin} target="_blank" rel="noopener noreferrer">{host.name.split(" ")[0]}</a></>
-            ))} on LinkedIn. <span class="keep-together">We can add it here.</span>
-          </p>
+          <p class="q-invite">Got something to add? <a href="#reply">Write a reply</a></p>
           <QuestionEntries entries={entries} />
         </section>
+
+        <QuestionForm slug={entry.id} />
 
         {followUps.map((item, index) => (
           <section class="q-follow-up" aria-labelledby={`follow-up-${index + 1}`}>
@@ -138,7 +135,7 @@ const hosts = authors.filter((author) => author.linkedin);
   .q-answer p { margin-top: 12px; font-size: clamp(18px, 1.6vw, 20px); }
   .q-answer .q-watching { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--pivot-line); font-size: 16px; }
 
-  .q-main > section + section { margin-top: 40px; }
+  .q-main > :global(* + *) { margin-top: 40px; }
   .q-main .q-invite { margin-top: 8px; font-size: 16px; }
   .q-follow-up h2 { text-wrap: balance; }
   .q-follow-up p { margin-top: 8px; font-size: 17px; }

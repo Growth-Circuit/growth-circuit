@@ -2,7 +2,7 @@ import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "astro/zod";
 import instructions from "../../../docs/grok-bot-forum-research.md?raw";
 import { blockSchema, claimSchema, sourceProblem, submissionSchema } from "./contract";
-import { forumResearch, liveSources, loadQuestions, publicFeed, type ForumBindings } from "./feed";
+import { forumResearch, liveContent, loadQuestions, publicFeed, type ForumBindings } from "./feed";
 import type { GraderEnv } from "./grade";
 import { checkSources } from "./review";
 
@@ -58,7 +58,7 @@ function buildServer(env: ForumMcpEnv) {
     inputSchema: z.object({ slug: z.string() }),
     annotations: readOnly,
   }, async ({ slug }) => {
-    const [questions, live, checks] = await Promise.all([loadQuestions(env), liveSources(env), forumResearch(env).checks()]);
+    const [questions, live, checks] = await Promise.all([loadQuestions(env), liveContent(env), forumResearch(env).checks()]);
     const question = publicFeed(questions, live).find((item) => item.slug === slug);
     if (!question) return reply({ error: `No question called "${slug}". Use list_questions.` }, true);
     return reply({ ...question, last_checked_at: checks[slug]?.last_checked_at ?? null });

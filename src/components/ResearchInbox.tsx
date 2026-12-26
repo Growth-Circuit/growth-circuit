@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { InboxData } from "@/lib/forum-research/admin";
-import type { Activity, ResearchRequest, SourceRow } from "@/lib/forum-research/contract";
+import type { Activity, ReplyRow, ResearchRequest, SourceRow } from "@/lib/forum-research/contract";
 import { CHECKS } from "@/lib/forum-research/grade";
 
 const EFFECTS = {
@@ -100,6 +100,14 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
     if (saved) window.scrollTo({ top: 0 });
   }
 
+  const decideReply = (reply: ReplyRow, state: "live" | "dropped" | "done") =>
+    send({ action: "reply", id: reply.id, state }, {
+      text: state === "done" ? "Cleared."
+        : state === "live" ? (reply.question_slug ? "Published. It can take a minute to show up." : "Kept.")
+          : reply.state === "live" ? "Taken down. It can take a minute to disappear." : "Dropped.",
+      undo: { body: { action: "reply", id: reply.id, state: reply.state }, text: reply.state === "pending" ? "Back in review." : reply.question_slug ? "Back on the site." : "Back on the list." },
+    });
+
   async function ask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -174,6 +182,27 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
   const effect = (source: SourceRow) => (
     <span className={source.question_slug && source.effect !== "challenges" && source.effect !== "changes" ? "ri-tag" : "ri-tag ri-tag--warn"}>{source.question_slug ? EFFECTS[source.effect] : "New question idea"}</span>
   );
+  const replyCard = (reply: ReplyRow) => {
+    const waiting = reply.state === "pending";
+    const page = reply.question_slug;
+    return (
+      <article className="ri-card" key={reply.id}>
+        <p className="ri-for"><span className={page ? "ri-tag" : "ri-tag ri-tag--warn"}>{page ? "Reply" : "New question"}</span>{page && <a href={`/q/${page}`}>{titles.get(page) ?? page}</a>}</p>
+        <h3><a href={reply.linkedin} target="_blank" rel="noopener noreferrer nofollow">{reply.name}</a></h3>
+        <p className="ri-meta">
+          {day(reply.created_at)} · {reply.person ? `In the CRM${reply.person.name && reply.person.name !== reply.name ? ` as ${reply.person.name}` : ""}${reply.person.role ? `: ${reply.person.role}` : ""}` : "Not in the CRM yet"}
+        </p>
+        <p className="ri-text">{reply.text}</p>
+        <div className="ri-actions">
+          {waiting && <button className="ri-button ri-button--main" type="button" disabled={busy} onClick={() => void decideReply(reply, "live")}>{page ? "Publish" : "Keep"}</button>}
+          {!waiting && !reply.person && <button className="ri-button ri-button--main" type="button" disabled={busy} onClick={() => void send({ action: "add_person", id: reply.id }, { text: "Added to the CRM." })}>Add to the CRM</button>}
+          <button className="ri-button" type="button" disabled={busy} onClick={() => void decideReply(reply, waiting || page ? "dropped" : "done")}>{waiting ? "Drop" : page ? "Take down" : "Clear"}</button>
+        </div>
+      </article>
+    );
+  };
+  const onPages = data.liveReplies.filter((reply) => reply.question_slug);
+  const asked = data.liveReplies.filter((reply) => !reply.question_slug);
   const published = data.kept.filter((source) => source.question_slug);
   const ideas = data.kept.filter((source) => !source.question_slug);
   const publishable = data.pending.filter((source) => source.question_slug);
@@ -201,6 +230,14 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
           </section>
         )}
 
+        {data.replies.length > 0 && (
+          <section aria-labelledby="ri-replies">
+            <h2 id="ri-replies">{data.replies.length === 1 ? "1 person wrote in" : `${data.replies.length} people wrote in`}</h2>
+            <p className="ri-empty">Anyone can type any LinkedIn link, so check it's really them. {data.replies.some((reply) => !reply.person) && "People we don't have yet get added to the CRM when you publish or keep what they sent."}</p>
+            {data.replies.map(replyCard)}
+          </section>
+        )}
+
         {data.auto.length > 0 && (
           <section aria-labelledby="ri-auto">
             <h2 id="ri-auto">{data.auto.length} live without review</h2>
@@ -217,7 +254,7 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
 
         <section aria-labelledby="ri-review">
           <div className="ri-top">
-            <h2 id="ri-review">{data.pending.length ? `${data.pending.length} to review` : "Nothing to review"}</h2>
+            <h2 id="ri-review">{data.pending.length ? `${data.pending.length} to review` : data.replies.length ? "No sources to review" : "Nothing to review"}</h2>
             {publishable.length > 1 && <button className="ri-button ri-button--main" type="button" disabled={busy} onClick={() => void publishAll(publishable)}>{publishable.length === data.pending.length ? "Publish all" : `Publish all ${publishable.length} sources`}</button>}
           </div>
           {!data.pending.length && <p className="ri-empty">Ask Grok Bot to look something up, and what it finds will show up here.</p>}
@@ -230,9 +267,10 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
           ))}
         </section>
 
-        {ideas.length > 0 && (
+        {ideas.length + asked.length > 0 && (
           <section aria-labelledby="ri-ideas">
             <h2 id="ri-ideas">Question ideas you kept</h2>
+            {asked.map(replyCard)}
             {ideas.map((source) => (
               <article className="ri-card" key={source.id}>
                 <p className="ri-for">{target(source)}</p>
@@ -245,9 +283,10 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
           </section>
         )}
 
-        {published.length > 0 && (
+        {published.length + onPages.length > 0 && (
           <section aria-labelledby="ri-live">
             <h2 id="ri-live">Reviewed and live</h2>
+            {onPages.map(replyCard)}
             {published.map((source) => (
               <article className="ri-card" key={source.id}>
                 <p className="ri-for">{effect(source)}{target(source)}</p>

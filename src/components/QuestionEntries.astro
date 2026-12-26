@@ -1,17 +1,39 @@
 ---
+import { communityMemberByLinkedIn, communityMemberHref } from "@/data/community-members";
 import { resolveAuthors } from "@/lib/blog";
 import { entryDate, externalLink, splitEnding, type PageEntry } from "@/lib/questions";
 
 type Props = { entries: PageEntry[]; builds?: boolean };
 const { entries, builds = false } = Astro.props;
-const tag = (item: PageEntry) => (item.found?.reviewed === false ? "Found by Grok Bot" : builds ? null : "News");
+type Sourced = Exclude<PageEntry, { kind: "reply" }>;
+const tag = (item: Sourced) => (item.found?.reviewed === false ? "Found by Grok Bot" : builds ? null : "News");
 // A link nobody has checked yet doesn't get our endorsement in search.
-const link = (item: PageEntry) =>
+const link = (item: Sourced) =>
   item.found?.reviewed === false ? { target: "_blank", rel: "noopener noreferrer nofollow" } : externalLink(item.source.url);
 ---
 
 <ol class="q-entries">
   {entries.map((item) => {
+    if (item.kind === "reply") {
+      const member = communityMemberByLinkedIn(item.linkedin);
+      const href = (member && communityMemberHref(member)) ?? item.linkedin;
+      const initials = item.name.split(" ").map((word) => [...word][0]);
+      return (
+        <li class="q-entry" id={item.id}>
+          {member?.photo
+            ? <img src={member.photo} alt="" width="44" height="44" loading="lazy" decoding="async" />
+            : <span class="q-initials" aria-hidden="true">{[initials[0], initials.length > 1 && initials.at(-1)].filter(Boolean).join("").toUpperCase()}</span>}
+          <div>
+            <div class="q-byline">
+              <h3><a href={href} {...(href.startsWith("/") ? {} : { target: "_blank", rel: "noopener noreferrer nofollow ugc" })}>{item.name}</a></h3>
+              {member?.company && <span>{member.company}</span>}
+              <time datetime={item.date}>{entryDate(item)}</time>
+            </div>
+            <p class="q-reply">{item.body}</p>
+          </div>
+        </li>
+      );
+    }
     const [author] = item.kind === "member" ? resolveAuthors([item.author]) : [];
     return (
       <li class:list={["q-entry", { "q-news": item.kind === "news" }]}>
@@ -37,6 +59,11 @@ const link = (item: PageEntry) =>
   .q-entries { margin: 20px 0 0; padding: 0; border-top: 2px solid var(--theme-ink); list-style: none; }
   .q-entry { display: flex; gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--pivot-line); }
   .q-entry img { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+  .q-initials { display: grid; flex: 0 0 44px; place-items: center; height: 44px; border-radius: 50%; background: var(--theme-sky); font-size: 15px; font-weight: 650; }
+  .q-byline h3 a { color: inherit; text-decoration: underline; text-decoration-color: rgba(23, 49, 58, 0.35); text-underline-offset: 3px; }
+  .q-byline h3 a:hover { text-decoration-color: currentColor; }
+  .q-reply { white-space: pre-line; }
+  .q-entry:target { scroll-margin-top: 100px; }
   .q-entry p { margin-top: 6px; font-size: 17px; }
   .q-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
   .q-byline h3 { flex-basis: 100%; margin: 0; font-size: 17px; line-height: 1.4; letter-spacing: 0; }

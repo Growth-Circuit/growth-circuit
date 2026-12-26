@@ -1,5 +1,5 @@
 import { formatBlogDate, resolveAuthors } from "@/lib/blog";
-import { urlKey, type FeedQuestion, type LiveSource } from "@/lib/forum-research/contract";
+import { urlKey, type FeedQuestion, type LiveContent, type LiveSource } from "@/lib/forum-research/contract";
 import type { Question } from "@/lib/question-schema";
 
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || "https://growthcircuit.club";
@@ -25,17 +25,21 @@ export function questionPath(slug: string) {
 }
 
 type Entry = Question["entries"][number];
-export type PageEntry = Entry & {
+type FoundEntry = Entry & {
   /** Sent in by Grok Bot. `reviewed` is false until a person checks it. */
   found?: { reviewed: boolean; undated: boolean };
 };
+/** Sent through the form on the page, and published by Nick or Lucy. */
+type ReplyEntry = { kind: "reply"; id: string; name: string; linkedin: string; date: string; body: string };
+export type PageEntry = FoundEntry | ReplyEntry;
 
 const clean = (value: string) => value.replace(/\s*\u2014\s*/g, ", ").trim();
 
-/** The question with live sources from the research inbox added. */
-export function withLiveSources(slug: string, data: Question, live: LiveSource[]) {
+/** The question with live sources and replies from the research inbox added. */
+export function withLiveContent(slug: string, data: Question, live: LiveContent) {
   const known = new Set(toFeedQuestion(slug, data).known_urls.map(urlKey));
-  const mine = live.filter((source) => source.question_slug === slug && !known.has(urlKey(source.url)));
+  const replies = live.replies.filter((reply) => reply.question_slug === slug);
+  const mine = live.sources.filter((source) => source.question_slug === slug && !known.has(urlKey(source.url)));
   const toEntry = (source: LiveSource): PageEntry => ({
     kind: "news",
     title: clean(source.title),
@@ -49,10 +53,11 @@ export function withLiveSources(slug: string, data: Question, live: LiveSource[]
   const isBuild = (source: LiveSource) => Boolean(data.builders) && source.effect === "builds";
   return {
     ...data,
-    entries: [...(data.entries as PageEntry[]), ...mine.filter((source) => !isBuild(source)).map(toEntry)].sort(newest),
+    entries: [...(data.entries as PageEntry[]), ...mine.filter((source) => !isBuild(source)).map(toEntry),
+      ...replies.map(({ id, name, linkedin, date, text }): ReplyEntry => ({ kind: "reply", id, name, linkedin, date, body: text }))].sort(newest),
     builds: mine.filter(isBuild).map(toEntry).sort(newest),
     /** When anything on the page last changed. `updatedDate` is only about the answer. */
-    pageUpdated: [data.updatedDate, ...mine.map((source) => source.added)].sort().at(-1)!,
+    pageUpdated: [data.updatedDate, ...[...mine, ...replies].map((item) => item.added)].sort().at(-1)!,
   };
 }
 /** The whole short answer as plain text, for structured data and agents. */
@@ -66,7 +71,7 @@ export function questionsCiting(page: string, questions: Array<{ id: string; dat
     .map(({ id, data }) => ({ id, question: data.question }));
 }
 
-export type PageQuestion = ReturnType<typeof withLiveSources>;
+export type PageQuestion = ReturnType<typeof withLiveContent>;
 
 export function toFeedQuestion(slug: string, data: Question): FeedQuestion {
   const absolute = (url: string) => new URL(url, siteUrl).toString();
@@ -94,7 +99,7 @@ export function toFeedQuestion(slug: string, data: Question): FeedQuestion {
   };
 }
 
-export const entryDate = (item: PageEntry) => `${item.found?.undated ? "Added " : ""}${formatBlogDate(item.date)}`;
+export const entryDate = (item: PageEntry) => `${item.kind !== "reply" && item.found?.undated ? "Added " : ""}${formatBlogDate(item.date)}`;
 
 /** Plain text copy of the page for agents, served at `/q/<slug>.md`. */
 export function renderQuestionMarkdown(slug: string, data: PageQuestion) {
@@ -118,6 +123,11 @@ export function renderQuestionMarkdown(slug: string, data: PageQuestion) {
     lines.push(`## ${title}`, "", caption, "", row(columns), row(columns.map(() => "---")), ...rows.map(row), "", `Source: ${link(source)}`, "");
   }
   const addEntry = (item: PageEntry) => {
+    if (item.kind === "reply") {
+      // Quoted, so nothing a visitor typed reads as part of our page.
+      lines.push(`### ${item.name} replied`, "", `${formatBlogDate(item.date)}. ${item.linkedin}`, "", ...item.body.split("\n").map((line) => `> ${line}`.trimEnd()), "");
+      return;
+    }
     if (item.kind === "member") {
       const [author] = resolveAuthors([item.author]);
       lines.push(`### ${item.title}`, "", `${author.name}, ${author.role}. ${formatBlogDate(item.date)}${item.firsthand ? ". First-hand." : ""}`, "", item.body);

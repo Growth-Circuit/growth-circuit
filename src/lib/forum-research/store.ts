@@ -6,8 +6,11 @@ import {
   urlKey,
   type Activity,
   type FeedQuestion,
+  type LiveReply,
   type LiveSource,
   type Ping,
+  type ReplyPerson,
+  type ReplyRow,
   type RequestAnswer,
   type RequestState,
   type ResearchRequest,
@@ -28,6 +31,8 @@ const RETRY_DELAYS = [60_000, 5 * 60_000, 30 * 60_000, 2 * HOUR, 6 * HOUR];
 const MAX_SOURCES_PER_DAY = 100;
 const MAX_IDEAS_PER_DAY = 2;
 const MAX_AUTO_PER_DAY = 5;
+/** Stops the form from filling the inbox with spam. */
+const MAX_WAITING_REPLIES = 100;
 /** How long an agent gets to pick a request up, and to finish it before it has to renew. */
 const START_WITHIN = 2 * HOUR;
 const CLAIM_LASTS = HOUR;
@@ -88,6 +93,11 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
       CREATE TABLE IF NOT EXISTS requests (
         event_id TEXT PRIMARY KEY, state TEXT NOT NULL DEFAULT 'open', worker TEXT, check_at INTEGER,
         tries INTEGER NOT NULL DEFAULT 1, answers TEXT NOT NULL DEFAULT '[]', updated_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS replies (
+        id TEXT PRIMARY KEY, slug TEXT NOT NULL, name TEXT NOT NULL, linkedin TEXT NOT NULL, text TEXT NOT NULL,
+        state TEXT NOT NULL DEFAULT 'pending', person TEXT, pinged INTEGER NOT NULL DEFAULT 0,
+        reviewed_by TEXT, reviewed_at INTEGER, created_at INTEGER NOT NULL
       );
     `);
   }
@@ -515,6 +525,75 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
     }));
   }
 
+  private replies(where: string, ...values: SqlStorageValue[]): ReplyRow[] {
+    return this.rows(`SELECT * FROM replies WHERE ${where}`, ...values).map((row) => ({
+      id: String(row.id),
+      question_slug: row.slug ? String(row.slug) : null,
+      name: String(row.name),
+      linkedin: String(row.linkedin),
+      text: String(row.text),
+      state: row.state as ReplyRow["state"],
+      person: row.person ? (JSON.parse(String(row.person)) as ReplyPerson) : null,
+      created_at: Number(row.created_at),
+      reviewed_at: row.reviewed_at === null ? null : Number(row.reviewed_at),
+    }));
+  }
+
+  /** Saves what a visitor sent. Nothing shows up on the site until a person publishes it. */
+  async addReply(input: Pick<ReplyRow, "question_slug" | "name" | "linkedin" | "text" | "person">): Promise<"added" | "duplicate" | "full"> {
+    const slug = input.question_slug ?? "";
+    const [same] = this.rows("SELECT id FROM replies WHERE slug = ? AND linkedin = ? AND text = ?", slug, input.linkedin, input.text);
+    if (same) return "duplicate";
+    const [waiting] = this.rows("SELECT COUNT(*) AS total FROM replies WHERE state = 'pending'");
+    if (Number(waiting.total) >= MAX_WAITING_REPLIES) return "full";
+    this.sql.exec(
+      "INSERT INTO replies (id, slug, name, linkedin, text, person, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      `reply_${crypto.randomUUID()}`, slug, input.name, input.linkedin, input.text, input.person && JSON.stringify(input.person), Date.now(),
+    );
+    return "added";
+  }
+
+  async reply(id: string): Promise<ReplyRow | null> {
+    return this.replies("id = ?", id)[0] ?? null;
+  }
+
+  /** Publishes, drops or puts back a reply. The first time one goes live, Grok Bot hears about it. */
+  async decideReply(id: string, state: ReplyRow["state"], reviewer: string, question?: FeedQuestion): Promise<ReplyRow | null> {
+    const [row] = this.rows("SELECT pinged, text FROM replies WHERE id = ?", id);
+    if (!row) return null;
+    const now = Date.now();
+    this.sql.exec(
+      "UPDATE replies SET state = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?",
+      state, state === "pending" ? null : reviewer, state === "pending" ? null : now, id,
+    );
+    if (state === "live" && question && row.pinged === 0) {
+      this.sql.exec("UPDATE replies SET pinged = 1 WHERE id = ?", id);
+      this.sql.exec("UPDATE questions SET last_activity_at = ? WHERE slug = ?", now, question.slug);
+      this.addPing("reply.created", now, { question, text: String(row.text) });
+      await this.wake();
+    }
+    return this.reply(id);
+  }
+
+  /** Links everything sent from this LinkedIn profile to its person in the CRM. */
+  async linkPerson(linkedin: string, person: ReplyPerson) {
+    this.sql.exec("UPDATE replies SET person = ? WHERE linkedin = ?", JSON.stringify(person), linkedin);
+  }
+
+  /** Replies on the question pages, newest first. */
+  async liveReplies(): Promise<LiveReply[]> {
+    const day = (value: number) => new Date(value).toISOString().slice(0, 10);
+    return this.replies("state = 'live' AND slug != '' ORDER BY created_at DESC LIMIT 500").map((reply) => ({
+      id: reply.id,
+      question_slug: reply.question_slug!,
+      name: reply.name,
+      linkedin: reply.linkedin,
+      text: reply.text,
+      date: day(reply.created_at),
+      added: day(reply.reviewed_at!),
+    }));
+  }
+
   async feedback(since: number) {
     return this.sources("s.state IN ('kept', 'dropped', 'done') AND s.reviewed_at >= ? ORDER BY s.reviewed_at DESC LIMIT 100", since).map((source) => ({
       url: source.url,
@@ -554,6 +633,8 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
     return {
       jev: { decided: graded.length, agreed: graded.filter((source) => (source.grade!.failed.length === 0) === (source.state === "kept")).length },
       webhookReady: this.configured(),
+      replies: this.replies("state = 'pending' ORDER BY created_at DESC LIMIT 100"),
+      liveReplies: this.replies("state = 'live' ORDER BY reviewed_at DESC LIMIT 50"),
       needsUs: this.readRequests("r.state IN ('blocked', 'stalled', 'failed') ORDER BY r.updated_at DESC LIMIT 50"),
       pending: this.sources("s.state = 'pending' ORDER BY s.created_at DESC LIMIT 100"),
       auto: this.sources("s.state = 'auto' ORDER BY s.created_at DESC LIMIT 100"),

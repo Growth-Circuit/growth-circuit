@@ -12,7 +12,8 @@ Headings, body copy, and button labels stay with the placement. Do not invent ne
 | Section wrapper (eyebrow, headline, body, archive link) | `src/components/NewsletterSignup.astro` |
 | Card wrapper for sidebars | `src/components/SidebarEmailCta.astro` |
 | Request validation and 422 messages | `src/pages/api/newsletter/index.ts` |
-| LinkedIn normalization, pending record, confirm handoff | `src/lib/newsletter.ts` |
+| LinkedIn normalization (shared with the question forms) | `src/lib/linkedin.ts` |
+| Pending record, confirm handoff | `src/lib/newsletter.ts` |
 | Notion write on confirm | `src/lib/notion-server.ts` (`upsertNewsletterPersonUnlocked`) |
 | People field parsing | `src/lib/notion-server.ts` (`parseCrmPerson`) and `src/lib/crm.ts` (`CrmPerson`) |
 | Loops contact mapping | `src/lib/loops-server.ts` (`buildLoopsContactUpdate`) |

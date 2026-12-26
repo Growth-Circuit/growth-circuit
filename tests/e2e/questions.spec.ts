@@ -65,3 +65,27 @@ test("question page has a text copy and is listed for crawlers", async ({ reques
   expect(sitemap).toContain(`<loc>https://growthcircuit.club${path}</loc>`);
   expect(sitemap).toMatch(/<loc>https:\/\/growthcircuit\.club\/q\/?<\/loc>/);
 });
+
+test("people can reply to a question or ask a new one", async ({ page }) => {
+  const sent: Array<Record<string, unknown>> = [];
+  await page.route("**/api/questions", async (route) => {
+    sent.push(route.request().postDataJSON());
+    await route.fulfill(sent.length === 1 ? { status: 422, json: { error: "Add your LinkedIn profile URL." } } : { json: { ok: true } });
+  });
+  for (const [url, id, slug] of [[path, "reply", path.split("/").at(-1)], ["/q", "ask", null]] as const) {
+    await page.goto(url);
+    const form = page.locator(`#${id}`);
+    await form.locator("textarea").fill("We ran 400 calls through it and it held up.");
+    await form.getByLabel("Your name").fill("Sam Lee");
+    await form.getByLabel("LinkedIn profile").fill("linkedin.com/in/samlee");
+    await form.getByRole("button").click();
+    if (id === "reply") {
+      await expect(form.getByRole("status")).toHaveText("Add your LinkedIn profile URL.");
+      await expect(form.getByLabel("Your name")).toHaveValue("Sam Lee");
+      await form.getByRole("button").click();
+    }
+    await expect(form.getByRole("status")).toContainText("Got it, thanks!");
+    await expect(form.locator("form")).toBeHidden();
+    expect(sent.at(-1)).toMatchObject({ slug, name: "Sam Lee", linkedin: "linkedin.com/in/samlee" });
+  }
+});

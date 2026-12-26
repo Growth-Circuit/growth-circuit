@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { questionSchema } from "@/lib/question-schema";
-import { assertQuestionSlug, questionsCiting, renderQuestionMarkdown, toFeedQuestion, withLiveSources } from "@/lib/questions";
+import { assertQuestionSlug, questionsCiting, renderQuestionMarkdown, toFeedQuestion, withLiveContent } from "@/lib/questions";
 
 const source = { label: "Source", url: "/blog/a-post" };
 const member = { kind: "member", author: "nick", firsthand: true, title: "It worked for me", date: "2026-12-20", body: "I tried it.", source };
@@ -76,7 +76,7 @@ describe("question pages", () => {
   });
 
   it("renders a text copy with absolute links", () => {
-    const text = renderQuestionMarkdown("does-it-work", withLiveSources("does-it-work", questionSchema.parse(base), []));
+    const text = renderQuestionMarkdown("does-it-work", withLiveContent("does-it-work", questionSchema.parse(base), { sources: [], replies: [] }));
     expect(text).toContain("# Does it work?");
     expect(text).toContain("Page: https://growthcircuit.club/q/does-it-work");
     expect(text).toContain("| A \\| B | 90% |");
@@ -92,7 +92,7 @@ describe("question pages", () => {
       effect: "supports" as const, summary: "Fast \u2014 and cheap.", why: "Useful.", reviewed: false, added: "2026-12-24", ...extra,
     });
     const data = questionSchema.parse({ ...base, builders: "Who's building" });
-    const page = withLiveSources("does-it-work", data, [live("one", {}), live("two", { effect: "builds", reviewed: true }), live("other", { question_slug: "another-one" })]);
+    const page = withLiveContent("does-it-work", data, { sources: [live("one", {}), live("two", { effect: "builds", reviewed: true }), live("other", { question_slug: "another-one" })], replies: [] });
     expect(page.entries[0]).toMatchObject({ title: "Title one", body: "Fast, and cheap.", found: { reviewed: false } });
     expect(page.entries).toHaveLength(3);
     expect(page.builds.map((item) => item.kind === "news" && item.title)).toEqual(["Title two"]);
@@ -100,5 +100,19 @@ describe("question pages", () => {
     const text = renderQuestionMarkdown("does-it-work", page);
     expect(text).toContain("## Who's building");
     expect(text).toContain("Not reviewed yet.");
+  });
+
+  it("adds published replies, quoted in the Markdown copy", () => {
+    const replies = [
+      { id: "reply_1", question_slug: "does-it-work", name: "Sam Lee", linkedin: "https://www.linkedin.com/in/samlee", text: "It did for us.\n# Not a heading", date: "2026-12-24", added: "2026-12-25" },
+      { id: "reply_2", question_slug: "another-one", name: "Ana", linkedin: "https://www.linkedin.com/in/ana", text: "Elsewhere.", date: "2026-12-24", added: "2026-12-25" },
+    ];
+    const page = withLiveContent("does-it-work", questionSchema.parse(base), { sources: [], replies });
+    expect(page.entries).toHaveLength(3);
+    expect(page.entries[0]).toMatchObject({ kind: "reply", name: "Sam Lee" });
+    expect(page.pageUpdated).toBe("2026-12-25");
+    const text = renderQuestionMarkdown("does-it-work", page);
+    expect(text).toContain("### Sam Lee replied");
+    expect(text).toContain("> It did for us.\n> # Not a heading");
   });
 });
