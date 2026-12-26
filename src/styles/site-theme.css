@@ -82,3 +82,12 @@
 #gc-site .listing-hero--compact{padding:20px 0 48px}
 #gc-site .listing-hero--compact h1{font-size:clamp(34px,4vw,56px);margin:0 0 10px;max-width:none}
 #gc-site .listing-hero--compact>p:not(.eyebrow){font-size:17px;line-height:1.45;max-width:920px;margin:0}
+
+/* The Subscribe buttons light up in the river's blue, yellow and orange. The light sits behind the button, so the label stays easy to read. */
+@property --glow-turn{syntax:"<angle>";inherits:false;initial-value:200deg}
+#gc-site :is(.gc-nav .gc-subscribe,.guide-cta){position:relative;transition:box-shadow .5s ease}
+#gc-site :is(.gc-nav .gc-subscribe,.guide-cta)::before{content:"";position:absolute;z-index:-1;inset:-9px;border-radius:inherit;background:conic-gradient(from var(--glow-turn),#4fb4d8,#8fd3e6,#ffd45c,#f9a03a,#ffd45c,#4fb4d8);filter:blur(15px);opacity:0;transform:scale(.9);transition:opacity .5s ease,transform .7s ease;pointer-events:none}
+#gc-site :is(.gc-nav .gc-subscribe,.guide-cta):is(:hover,:focus-visible){background:var(--theme-ink);box-shadow:0 0 0 1.5px rgba(255,236,190,.75)}
+#gc-site :is(.gc-nav .gc-subscribe,.guide-cta):is(:hover,:focus-visible)::before{opacity:.95;transform:none;animation:glow-turn 7s linear infinite}
+@keyframes glow-turn{to{--glow-turn:560deg}}
+@media(prefers-reduced-motion:reduce){#gc-site :is(.gc-nav .gc-subscribe,.guide-cta)::before{animation:none!important;transition:none}}
