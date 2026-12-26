@@ -88,7 +88,7 @@
 #gc-site :is(.gc-nav .gc-subscribe,.guide-cta){position:relative;transition:box-shadow 1.8s ease}
 #gc-site :is(.gc-nav .gc-subscribe,.guide-cta)::before,#gc-site :is(.gc-nav .gc-subscribe,.guide-cta)::after{content:"";position:absolute;z-index:-1;border-radius:999px;background:conic-gradient(from var(--glow-turn),#4fb4d8,#8fd3e6,#ffd45c,#f9a03a,#ffd45c,#4fb4d8);opacity:0;transform:scale(.8);transition:opacity 1.8s ease,transform 2.2s ease;animation:glow-turn 16s linear infinite paused;pointer-events:none}
 #gc-site :is(.gc-nav .gc-subscribe,.guide-cta)::before{inset:-12px;filter:blur(18px)}
-#gc-site :is(.gc-nav .gc-subscribe,.guide-cta)::after{inset:-38px -46px;filter:blur(42px)}
+#gc-site :is(.gc-nav .gc-subscribe,.guide-cta)::after{inset:-38px -16px;filter:blur(46px)}
 #gc-site :is(.gc-nav .gc-subscribe,.guide-cta):is(:hover,:focus-visible){background:var(--theme-ink);box-shadow:0 0 0 1px rgba(255,236,190,.4)}
 #gc-site :is(.gc-nav .gc-subscribe,.guide-cta):is(:hover,:focus-visible)::before,#gc-site :is(.gc-nav .gc-subscribe,.guide-cta):is(:hover,:focus-visible)::after{opacity:.75;transform:none;transition-duration:1.2s,1.8s;transition-timing-function:ease-in-out;animation-play-state:running}
 #gc-site :is(.gc-nav .gc-subscribe,.guide-cta):is(:hover,:focus-visible)::after{opacity:.5}
