@@ -8,11 +8,10 @@ const all = <T extends Element>(selector: string, parent: Element = root) => [..
 /** Starts and stops with no speed or jolt. */
 const ease = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
 
-/** Where a line of the river is at a height on the page, once it is drawn. Null on phones, where the charts sit too close to branch into. */
-let river: { edge: number; x: (offset: number, y: number) => number } | null = null;
-const joinRiver: Array<() => void> = [];
+/** How tall the bundle of strands is where it enters a chart. The river and the chart both use it, so they line up. */
+const bundleHeight = (id: string, height: number) => Math.min(2.6 * surveyCharts[id].answers.all!.people, height * 0.6);
 
-/** A slow fade in and out. Every part shares a start time, so the river and its branches glow together. */
+/** A slow fade in and out. Every part shares a start time, so the whole river glows together. */
 function pulse(element: Element) {
   const animation = element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 3600, iterations: Infinity, direction: "alternate", easing: "cubic-bezier(.45,0,.55,1)" });
   animation.startTime = 0;
@@ -48,32 +47,9 @@ function setUpChart(figure: HTMLElement) {
   let picked: number | null = null;
   let values = [...chart.answers.all!.counts];
   let frame = 0;
-  let people = chart.answers.all!.people;
-  let box = { width: 0, height: 0, left: 0, top: 0, rows: [] as Array<{ middle: number; height: number }> };
+  let box = { width: 0, height: 0, rows: [] as Array<{ middle: number; height: number }> };
 
-  svg.innerHTML = `<defs><linearGradient id="cool-${id}"><stop offset="0" stop-color="#9ccbda" stop-opacity=".55"/><stop offset="1" stop-color="#5aa5bd" stop-opacity=".9"/></linearGradient><linearGradient id="warm-${id}"><stop offset="0" stop-color="#bcd9dc" stop-opacity=".7"/><stop offset=".55" stop-color="#f8c57f"/><stop offset="1" stop-color="#f1a136"/></linearGradient><linearGradient id="branch-${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop offset=".15" stop-color="#6fb0c5" stop-opacity="0"/><stop offset=".62" stop-color="#7fbacc" stop-opacity=".6"/><stop offset="1" stop-color="#9ccbda" stop-opacity=".55"/></linearGradient><linearGradient id="branch-pulse-${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop offset=".2" stop-color="#6fb0c5" stop-opacity="0"/><stop offset=".65" stop-color="#6fb0c5" stop-opacity=".3"/><stop offset="1" stop-color="#9ccbda" stop-opacity="0"/></linearGradient></defs>`;
-  const fades = all(`#branch-${id}, #branch-pulse-${id}`, svg);
-  const addBranch = (width: number, opacity: number) => {
-    const path = document.createElementNS(svgNs, "path");
-    path.classList.add("branch");
-    path.style.stroke = `url(#branch-${id})`;
-    path.style.strokeWidth = String(width);
-    path.style.strokeOpacity = String(opacity);
-    svg.appendChild(path);
-    return path;
-  };
-  const join = (window as any).__join ?? "a";
-  root.dataset.join = join;
-  const opening = addBranch(3, 1);
-  opening.style.stroke = "#fff";
-  const branchBand = addBranch(0, 0);
-  const branchPulse = addBranch(0, 0);
-  branchBand.style.fill = `url(#branch-${id})`;
-  branchPulse.style.fill = `url(#branch-pulse-${id})`;
-  if (!still) pulse(branchPulse);
-  const strands = Array.from({ length: people }, () => addBranch(1.2, 1));
-  const port = document.createElementNS(svgNs, "rect");
-  port.classList.add("port");
+  svg.innerHTML = `<defs><linearGradient id="cool-${id}"><stop offset="0" stop-color="#9ccbda" stop-opacity=".55"/><stop offset="1" stop-color="#5aa5bd" stop-opacity=".9"/></linearGradient><linearGradient id="warm-${id}"><stop offset="0" stop-color="#bcd9dc" stop-opacity=".7"/><stop offset=".55" stop-color="#f8c57f"/><stop offset="1" stop-color="#f1a136"/></linearGradient></defs>`;
   const addPath = (index: number, opacity: number) => {
     const path = document.createElementNS(svgNs, "path");
     path.style.fill = `url(#${chart.highlight.includes(index) ? "warm" : "cool"}-${id})`;
@@ -87,12 +63,9 @@ function setUpChart(figure: HTMLElement) {
 
   const measure = () => {
     const svgBox = svg.getBoundingClientRect();
-    const origin = root.getBoundingClientRect();
     box = {
       width: svgBox.width,
       height: svgBox.height,
-      left: svgBox.left - origin.left,
-      top: svgBox.top - origin.top,
       rows: rows.map((row) => {
         const rowBox = row.getBoundingClientRect();
         return { middle: rowBox.top - svgBox.top + rowBox.height / 2, height: rowBox.height };
@@ -104,44 +77,10 @@ function setUpChart(figure: HTMLElement) {
     const [a, b, c, d] = [startTop, startBottom, endTop, endBottom].map((y) => y.toFixed(2));
     return `M0 ${a}C${far} ${a} ${near} ${c} ${right} ${c}L${right} ${d}C${near} ${d} ${far} ${b} 0 ${b}Z`;
   };
-  /** One strand per person leaves the right side of the river and runs into the chart. Outer strands land on top, so none cross. */
-  const branch = (top: number, bottom: number, total: number) => {
-    const from = -300;
-    for (const fade of fades) {
-      fade.setAttribute("y1", String(from));
-      fade.setAttribute("y2", String(top));
-    }
-    const strand = (along: number) => {
-      if (!river) return null;
-      const offset = river.edge * (1 - 0.85 * along);
-      const x = (y: number) => river!.x(offset, box.top + y) - box.left;
-      const end = top + (bottom - top) * along;
-      const [start, bend] = [x(from), x(from + 150)];
-      return [`${start.toFixed(1)} ${from}`, `${bend.toFixed(1)} ${(from + (end - from) * 0.7).toFixed(1)}`, `${(bend * 0.6).toFixed(1)} ${end.toFixed(1)}`, `0 ${end.toFixed(1)}`];
-    };
-    const line = (points: string[] | null) => (points ? `M${points[0]}C${points.slice(1).join(" ")}` : "");
-    strands.forEach((path, person) => {
-      path.setAttribute("d", person < people ? line(strand((person + 0.5) / people)) : "");
-      path.style.strokeOpacity = String(Math.min(1, Math.max(0, people - person)));
-    });
-    const [upper, lower] = [strand(0), strand(1)];
-    const band = upper && lower ? `${line(upper)}L${lower[3]}C${lower[2]} ${lower[1]} ${lower[0]}Z` : "";
-    branchBand.setAttribute("d", band);
-    // People could pick several answers on one chart, so it has more lines inside than out. A fuller band evens out the color.
-    branchBand.style.fillOpacity = String(0.28 + 0.45 * Math.max(0, 1 - people / total));
-    branchPulse.setAttribute("d", band);
-    opening.setAttribute("d", river && join !== "b" ? `M-.5 ${top - 1}V${bottom + 1}` : "");
-    if (join === "b") {
-      if (!port.isConnected) svg.appendChild(port);
-      const box = river ? { x: -7, y: top - 9, width: 14, height: bottom - top + 18, rx: 7 } : { width: 0, height: 0 };
-      for (const [name, value] of Object.entries(box)) port.setAttribute(name, String(value));
-    }
-  };
   const draw = () => {
     const total = values.reduce((sum, value) => sum + value, 0) || 1;
-    const startGap = Math.min(2.6, (box.height * 0.6) / total);
+    const startGap = bundleHeight(id, box.height) / total;
     let y = (box.height - startGap * total) / 2;
-    branch(y, y + startGap * total, total);
     values.forEach((value, index) => {
       const { middle, height } = box.rows[index];
       const endGap = Math.min(2.3, (height - 18) / Math.max(most[index], 1));
@@ -164,11 +103,9 @@ function setUpChart(figure: HTMLElement) {
   const glide = () => {
     cancelAnimationFrame(frame);
     const from = [...values];
-    const { counts: to, people: toPeople } = chart.answers[group]!;
-    const fromPeople = people;
+    const to = chart.answers[group]!.counts;
     if (still) {
       values = [...to];
-      people = toPeople;
       draw();
       return;
     }
@@ -177,7 +114,6 @@ function setUpChart(figure: HTMLElement) {
       started ||= now;
       const progress = Math.min(1, (now - started) / 850);
       values = from.map((value, index) => value + (to[index] - value) * ease(progress));
-      people = fromPeople + (toPeople - fromPeople) * ease(progress);
       draw();
       if (progress < 1) frame = requestAnimationFrame(step);
     };
@@ -224,7 +160,6 @@ function setUpChart(figure: HTMLElement) {
     draw();
   };
   new ResizeObserver(redraw).observe(svg);
-  joinRiver.push(redraw);
   write();
 }
 
@@ -290,6 +225,7 @@ function setUpGuide() {
 /**
  * The river is drawn once into the page, so it scrolls with the text and nothing runs per frame.
  * The glow stays put and its edges brighten and dim. Two layers of thin lines drift a few pixels over it. Everything pauses when off screen.
+ * On wide screens the river runs through each chart: the strand of everyone who answered leaves, plugs in, and comes back out below.
  */
 function setUpRiver() {
   const water = root.querySelector<HTMLElement>(".water")!;
@@ -313,6 +249,48 @@ function setUpRiver() {
     },
     { rootMargin: "300px 0px" },
   );
+
+  type Detour = { people: number; height: number; card: number; from: number; into: number; out: number; to: number };
+
+  /** Where strands leave the river, enter each chart, come out again and rejoin. */
+  const detours = (): Detour[] => {
+    const origin = root.getBoundingClientRect();
+    const found = all<HTMLElement>(".flow").map((figure) => {
+      const id = figure.dataset.chart!;
+      const card = figure.getBoundingClientRect();
+      const fan = figure.querySelector("svg")!.getBoundingClientRect();
+      const height = bundleHeight(id, fan.height);
+      const into = Math.round(fan.top + fan.height / 2 - origin.top);
+      const out = Math.round(card.bottom - origin.top - height / 2 - 30);
+      return { people: surveyCharts[id].answers.all!.people, height, card: card.left - origin.left, from: into - 300, into, out, to: out + 300 };
+    });
+    // Two charts close together share the space between them.
+    for (let i = 1; i < found.length; i++) {
+      if (found[i - 1].to + 20 > found[i].from) {
+        const middle = Math.round((found[i - 1].out + found[i].into) / 2);
+        found[i - 1].to = Math.min(found[i - 1].to, middle - 10);
+        found[i].from = Math.max(found[i].from, middle + 10);
+      }
+    }
+    return found;
+  };
+
+  /** The connectors where the strands enter and leave a card. */
+  const addPorts = (stops: Detour[]) => {
+    for (const port of all(".port")) port.remove();
+    const origin = root.getBoundingClientRect().top;
+    const figures = all<HTMLElement>(".flow");
+    const tops = figures.map((figure) => figure.getBoundingClientRect().top - origin);
+    stops.forEach(({ height, into, out }, index) => {
+      for (const middle of [into, out]) {
+        const port = document.createElement("span");
+        port.className = "port";
+        port.style.top = `${middle - tops[index] - height / 2 - 9}px`;
+        port.style.height = `${height + 18}px`;
+        figures[index].appendChild(port);
+      }
+    });
+  };
 
   /** Where the middle of the river is at each step down the page, how far apart its lines are, and how wide it splits. */
   const course = () => {
@@ -404,27 +382,89 @@ function setUpRiver() {
     for (const animation of drifts) animation.cancel();
     drifts = [];
     water.textContent = "";
+    const stops = phone ? [] : detours();
+    addPorts(stops);
 
+    /** The curves a strand takes into a chart and back. The outermost strand enters at the top and leaves at the bottom, so none cross. */
+    const curves = (stop: Detour, offset: number, top: number) => {
+      const along = (edge - offset + 0.5) / stop.people - 0.5;
+      const inside = stop.card + 14;
+      const at = (y: number, x: number) => `${x.toFixed(1)} ${(y - top).toFixed(1)}`;
+      const lean = (y: number) => (x(offset, y + 10) - x(offset, y - 10)) / 20;
+      const [start, end] = [x(offset, stop.from), x(offset, stop.to)];
+      const [enter, leave] = [stop.into + along * stop.height, stop.out - along * stop.height];
+      const [down, up] = [(enter - stop.from) * 0.72, (stop.to - leave) * 0.72];
+      const reach = (from: number) => stop.card - (stop.card - from) * 0.55;
+      return {
+        start: at(stop.from, start),
+        into: `C${at(stop.from + down, start + lean(stop.from) * down)} ${at(enter, reach(start))} ${at(enter, stop.card)}H${inside.toFixed(1)}`,
+        intoBack: `H${stop.card.toFixed(1)}C${at(enter, reach(start))} ${at(stop.from + down, start + lean(stop.from) * down)} ${at(stop.from, start)}`,
+        inside: at(enter, inside),
+        outside: at(leave, inside),
+        out: `H${stop.card.toFixed(1)}C${at(leave, reach(end))} ${at(stop.to - up, end - lean(stop.to) * up)} ${at(stop.to, end)}`,
+        outBack: `C${at(stop.to - up, end - lean(stop.to) * up)} ${at(leave, reach(end))} ${at(leave, stop.card)}H${inside.toFixed(1)}`,
+        end: at(stop.to, end),
+      };
+    };
+    const leaves = (stop: Detour, offset: number) => edge - offset < stop.people - 0.5;
+    /** The stretches a strand spends in the river between two heights, and the charts it visits on the way. */
+    const route = (offset: number, top: number, bottom: number) => {
+      const visits = stops.filter((stop) => stop.to > top && stop.from < bottom && leaves(stop, offset));
+      const ends = [top, ...visits.flatMap((stop) => [stop.from, stop.to]), bottom];
+      return { visits, runs: Array.from({ length: visits.length + 1 }, (_, i) => [ends[2 * i], ends[2 * i + 1]]) };
+    };
     // Lines run past each tile so the joins never show.
     const line = (offset: number, top: number, bottom: number) => {
-      let px = x(offset, top - 150);
-      let py = top - 150;
-      let path = `M${px.toFixed(1)} -150`;
-      for (let y = top - 120; y <= bottom + 150; y += 30) {
-        const nx = x(offset, y);
-        path += `Q${px.toFixed(1)} ${py - top} ${((px + nx) / 2).toFixed(1)} ${(py + y) / 2 - top}`;
-        px = nx;
-        py = y;
-      }
+      const { visits, runs } = route(offset, top - 150, bottom + 150);
+      let path = "";
+      runs.forEach(([from, to], index) => {
+        if (from < to) {
+          let px = x(offset, from);
+          let py = from;
+          if (!path) path = `M${px.toFixed(1)} ${from - top}`;
+          for (let y = (Math.floor(from / 30) + 1) * 30; y < to; y += 30) {
+            const nx = x(offset, y);
+            path += `Q${px.toFixed(1)} ${py - top} ${((px + nx) / 2).toFixed(1)} ${(py + y) / 2 - top}`;
+            px = nx;
+            py = y;
+          }
+          path += `Q${px.toFixed(1)} ${py - top} ${x(offset, to).toFixed(1)} ${to - top}`;
+        }
+        const stop = visits[index];
+        if (!stop) return;
+        const { start, into, outside, out } = curves(stop, offset, top);
+        path += `${path ? "" : `M${start}`}${into}M${outside}${out}`;
+      });
       return path;
     };
-    const side = (offset: number, top: number, bottom: number) => {
-      const points: string[] = [];
-      for (let y = top - 20; y <= bottom + 30; y += 10) points.push(`${x(offset, y).toFixed(1)} ${y - top}`);
-      return points;
+    /** The pale fill between two strands. It follows them into the charts. */
+    const fill = (left: number, right: number, top: number, bottom: number) => {
+      const side = (offset: number, from: number, to: number) => {
+        const points = [`${x(offset, from).toFixed(1)} ${from - top}`];
+        for (let y = (Math.floor(from / 10) + 1) * 10; y < to; y += 10) points.push(`${x(offset, y).toFixed(1)} ${y - top}`);
+        return [...points, `${x(offset, to).toFixed(1)} ${to - top}`];
+      };
+      let path = "";
+      const add = (from: number, to: number, a: number, b: number) => {
+        if (from < to && a < b) path += `M${side(a, from, to).join("L")}L${side(b, from, to).reverse().join("L")}Z`;
+      };
+      let y = top - 20;
+      for (const stop of stops.filter((stop) => stop.to > top - 20 && stop.from < bottom + 20)) {
+        add(y, stop.from, left, right);
+        const border = edge - stop.people + 0.5;
+        add(Math.max(y, stop.from), Math.min(stop.to, bottom + 20), left, Math.min(right, border));
+        const first = Math.max(left, border);
+        if (first < right) {
+          const [a, b] = [curves(stop, first, top), curves(stop, right, top)];
+          path += `M${b.start}${b.into}L${a.inside}${a.intoBack}ZM${b.outside}${b.out}L${a.end}${a.outBack}Z`;
+        }
+        y = stop.to;
+      }
+      add(y, bottom + 20, left, right);
+      return path;
     };
     const glow = (top: number, bottom: number) =>
-      [[-edge, -0.01], [0.01, edge]].map(([left, right]) => `<path d="M${side(left, top, bottom).join("L")}L${side(right, top, bottom).reverse().join("L")}Z" style="fill:rgba(150,205,222,.13)"/>`).join("") +
+      [[-edge, -0.01], [0.01, edge]].map(([left, right]) => `<path d="${fill(left, right, top, bottom)}" style="fill:rgba(150,205,222,.13)"/>`).join("") +
       [[-edge, "96,178,204,.05"], [edge, "246,186,104,.06"]]
         .map(([offset, color]) => [58, 42, 29, 18, 9].map((size) => `<path d="${line(Number(offset), top, bottom)}" stroke="rgba(${color})" stroke-width="${(size * (phone ? 0.34 : 1)).toFixed(1)}"/>`).join(""))
         .join("");
@@ -458,6 +498,7 @@ function setUpRiver() {
           left = Math.min(left, x(-edge, y));
           right = Math.max(right, x(edge, y));
         }
+        for (const stop of stops) if (stop.to > top && stop.from < top + size) right = Math.max(right, stop.card);
         left = Math.floor(left - (phone ? 14 : 40));
         right = Math.ceil(right + (phone ? 14 : 40));
         const tile = document.createElementNS(svgNs, "svg");
@@ -486,8 +527,6 @@ function setUpRiver() {
         nearby.observe(tile);
       }
     });
-    river = phone ? null : { edge, x };
-    for (const join of joinRiver) join();
     requestAnimationFrame(() => water.classList.add("in"));
   };
 

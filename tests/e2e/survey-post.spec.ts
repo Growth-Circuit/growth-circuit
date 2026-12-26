@@ -45,14 +45,14 @@ test("the contents follow along, and the charts connect to the river on a comput
   await guide.getByRole("link", { name: "Personal agents" }).click();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toHaveText("Personal agents");
-  await expect(page.locator("#chart-agent .branch").last()).toHaveAttribute("d", "");
+  await expect(page.locator(".port")).toHaveCount(0);
   await guide.getByRole("link", { name: "Subscribe free" }).click();
   await expect(page.locator("#subscribe")).toBeInViewport();
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.locator("#pressure-is-up-and-so-is-optimism").scrollIntoViewIfNeeded();
   await expect(guide.getByRole("link", { name: "AI builders on teams" })).toBeInViewport();
-  await expect(page.locator("#chart-agent .branch").last()).toHaveAttribute("d", /^M/);
+  await expect(page.locator("#chart-agent .port")).toHaveCount(2);
 });
 
 test("the river stays still for people who ask for less motion", async ({ page }) => {

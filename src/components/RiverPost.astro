@@ -173,7 +173,8 @@ const sections = [...story.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id
   #gc-site .river-post .split ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; margin: 4px 0 26px; padding: 0; list-style: none; }
   #gc-site .river-post .split strong { display: block; margin-bottom: 4px; font-size: 22px; font-weight: 750; }
 
-  #gc-site .river-post .flow { margin: 38px 0 46px; padding: 26px 28px 14px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(119, 183, 203, 0.38), 0 0 50px rgba(119, 183, 203, 0.3); }
+  #gc-site .river-post .flow { position: relative; margin: 38px 0 46px; padding: 26px 28px 14px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(119, 183, 203, 0.38), 0 0 50px rgba(119, 183, 203, 0.3); }
+  #gc-site .river-post .port { position: absolute; left: -7px; width: 14px; border: 1.5px solid var(--deep); border-radius: 7px; background: #fff; pointer-events: none; }
   #gc-site .river-post .note { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
   #gc-site .river-post .groups { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
   #gc-site .river-post .flow button { color: inherit; cursor: pointer; transition: background-color 0.35s, color 0.35s; }
@@ -186,12 +187,6 @@ const sections = [...story.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id
   #gc-site .river-post .fan path { opacity: var(--o, 1); transition: opacity 0.55s ease; }
   #gc-site .river-post .fan .picked path { opacity: 0.14; }
   #gc-site .river-post .fan .picked path.on { opacity: 1; }
-  #gc-site .river-post .fan .branch { fill: none; opacity: 1; }
-  #gc-site .river-post .port { fill: #fff; stroke: var(--deep); stroke-width: 1.5; }
-  @media (min-width: 901px) {
-    #gc-site .river-post[data-join="c"] .flow { position: relative; background: none; box-shadow: none; }
-    #gc-site .river-post[data-join="c"] .flow::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 1px solid #b5d6e1; border-radius: 14px; background: #fff; -webkit-mask: linear-gradient(90deg, transparent 0, #000 220px); mask: linear-gradient(90deg, transparent 0, #000 220px); }
-  }
   #gc-site .river-post .fan ul { margin: 0; padding: 0; list-style: none; }
   #gc-site .river-post .fan li { margin: 0; }
   #gc-site .river-post .fan button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 66px; padding: 6px 0 6px 12px; border: 0; border-radius: 8px; background: none; font-size: 17px; text-align: left; }

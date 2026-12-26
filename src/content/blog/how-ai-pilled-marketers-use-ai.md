@@ -249,4 +249,4 @@ Claude is the most-used model family for 78% of the 40 people surveyed. Half do 
 
 ### Why does a river run through this post?
 
-It has 40 strands, one for each person who took the survey. At the top it splits into builders and tastemakers. On a computer, strands peel off into each chart, one per person who answered, and split up by what they said. The wider the stream, the more people gave that answer.
+It has 40 strands, one for each person who took the survey. At the top it splits into builders and tastemakers. On a computer, everyone who answered a question has their strand leave the river, run into that chart, and come back out below it. Inside the chart, a wider stream means more people gave that answer.
