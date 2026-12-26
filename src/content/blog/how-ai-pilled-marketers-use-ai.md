@@ -75,8 +75,6 @@ On the podcast, Luke Harries told me readers now have an almost allergic reactio
 
 <survey-quote id="luke-harries"></survey-quote>
 
-One of my other guests, Sam Richard (CRO @ devtool company Ngrok) takes this a step further and says it's rude to send someone a clearly AI-written message.
-
 We're all learning the tells of AI-written content. The frontier models are getting better but unless you are [very sophisticated](https://every.to/also-true-for-humans/how-i-finally-got-ai-to-write-like-me?utm_cta_source=home_main_a_21), none of the frontier models write copy well out of the box. 
 
 The best ROI of AI for marketers is when AI agents do the work behind the copy, like scoring event lists, checking 50 old articles against your brand rules, or building an entire landing page that your dev team would never have time to get to.
