@@ -53,6 +53,19 @@ test("the contents follow along, and the charts connect to the river on a comput
   await page.locator("#pressure-is-up-and-so-is-optimism").scrollIntoViewIfNeeded();
   await expect(guide.getByRole("link", { name: "AI builders on teams" })).toBeInViewport();
   await expect(page.locator("#chart-agent .port")).toHaveCount(2);
+
+  // Opening a table grows the page. The river has to move with it in the same frame, and the connectors stay put on the card.
+  const places = () =>
+    page.locator("#chart-agent").evaluate((figure) => [...figure.querySelectorAll(".port")].map((port) => Math.round(port.getBoundingClientRect().top - figure.getBoundingClientRect().top)));
+  const before = await places();
+  const drawn = await page.evaluate(async () => {
+    document.querySelector<HTMLElement>("#chart-agent summary")!.click();
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const bottoms = [...document.querySelectorAll(".water svg")].map((tile) => tile.getBoundingClientRect().bottom);
+    return Math.abs(Math.max(...bottoms) - document.querySelector(".river-post")!.getBoundingClientRect().bottom);
+  });
+  expect(drawn).toBeLessThan(2);
+  expect(await places()).toEqual(before);
 });
 
 test("the river stays still for people who ask for less motion", async ({ page }) => {
