@@ -190,7 +190,7 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
         <p className="ri-for"><span className={page ? "ri-tag" : "ri-tag ri-tag--warn"}>{page ? "Reply" : "New question"}</span>{page && <a href={`/q/${page}`}>{titles.get(page) ?? page}</a>}</p>
         <h3><a href={reply.linkedin} target="_blank" rel="noopener noreferrer nofollow">{reply.name}</a></h3>
         <p className="ri-meta">
-          {day(reply.created_at)} · {reply.person ? `In the CRM${reply.person.name && reply.person.name !== reply.name ? ` as ${reply.person.name}` : ""}${reply.person.role ? `: ${reply.person.role}` : ""}` : "Not in the CRM yet"}
+          {day(reply.created_at)} · {reply.person ? `In the CRM${reply.person.name !== reply.name ? ` as ${reply.person.name}` : ""}${reply.person.role ? `: ${reply.person.role}` : ""}` : "Not in the CRM yet"}
         </p>
         <p className="ri-text">{reply.text}</p>
         <div className="ri-actions">

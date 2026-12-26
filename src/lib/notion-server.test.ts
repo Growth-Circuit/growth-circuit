@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createNotionSubmission,
-  addPersonByLinkedIn,
-  findPersonByLinkedIn,
   upsertNewsletterPersonUnlocked,
   getApprovedApplicationPersonId,
   getNotionPersonForSync,
@@ -260,7 +258,6 @@ describe("Notion CRM sync records", () => {
       }))
       .mockResolvedValueOnce(jsonResponse({ results: [] }))
       .mockResolvedValueOnce(jsonResponse({ results: [] }))
-      .mockResolvedValueOnce(jsonResponse({ results: [] }))
       .mockResolvedValueOnce(jsonResponse({
         id: "person-legacy",
         url: "https://notion.so/person-legacy",
@@ -274,9 +271,9 @@ describe("Notion CRM sync records", () => {
     await expect(getApprovedApplicationPersonId("application-legacy", notionEnv))
       .resolves.toBe("person-legacy");
 
-    expect(fetchMock).toHaveBeenCalledTimes(6);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
     expect(fetchMock.mock.calls[1][0]).toBe("https://api.notion.com/v1/data_sources/people-source/query");
-    expect(JSON.parse(fetchMock.mock.calls[4][1].body)).toMatchObject({
+    expect(JSON.parse(fetchMock.mock.calls[3][1].body)).toMatchObject({
       parent: { type: "data_source_id", data_source_id: "people-source" },
       properties: {
         Name: { title: [{ type: "text", text: { content: "Obie Odom" } }] },
@@ -285,7 +282,7 @@ describe("Notion CRM sync records", () => {
         "Consent status": { select: { name: "Not asked" } },
       },
     });
-    expect(JSON.parse(fetchMock.mock.calls[5][1].body)).toEqual({
+    expect(JSON.parse(fetchMock.mock.calls[4][1].body)).toEqual({
       properties: { Person: { relation: [{ id: "person-legacy" }] } },
     });
   });
@@ -759,64 +756,5 @@ describe("verified newsletter consent", () => {
     vi.stubGlobal("fetch", fetchMock);
     await expect(upsertNewsletterPersonUnlocked("reader@example.com", notionEnv)).rejects.toThrow("NEWSLETTER_CONSENT_WITHDRAWN");
     expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe("people who post on question pages", () => {
-  const profile = "https://www.linkedin.com/in/samlee";
-  const person = (id: string, url: string, name = "", email?: string) => ({
-    id, properties: { "LinkedIn profile": { url }, Name: { title: name ? [{ plain_text: name }] : [] }, ...(email && { Email: { email } }) },
-  });
-  const sent = (mock: ReturnType<typeof vi.fn>, call: number) => JSON.parse(mock.mock.calls[call][1].body);
-
-  it("matches the exact profile, however it was saved", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(jsonResponse({ results: [
-      person("other", "https://www.linkedin.com/in/samlee-2", "Someone Else"),
-      person("person-1", "https://linkedin.com/in/SamLee/", "Sam Lee"),
-    ] }));
-    vi.stubGlobal("fetch", fetchMock);
-    await expect(findPersonByLinkedIn(profile, notionEnv)).resolves.toMatchObject({ id: "person-1", fullName: "Sam Lee" });
-    expect(sent(fetchMock, 0).filter).toEqual({ property: "LinkedIn profile", url: { contains: "/in/samlee" } });
-  });
-
-  it("adds a new person for enrichment, with no email or consent", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(jsonResponse({ results: [] })).mockResolvedValueOnce(jsonResponse(person("person-1", profile, "Sam Lee")));
-    vi.stubGlobal("fetch", fetchMock);
-    await addPersonByLinkedIn("Sam Lee", profile, notionEnv);
-    const { properties } = sent(fetchMock, 1);
-    expect(properties).toMatchObject({
-      "LinkedIn profile": { url: profile },
-      "Enrichment status": { select: { name: "Pending" } },
-      "Consent status": { select: { name: "Not asked" } },
-      "Sync status": { select: { name: "Not eligible" } },
-    });
-    expect(properties).not.toHaveProperty("Email");
-    expect(properties).not.toHaveProperty("Communication preferences");
-  });
-
-  it("leaves a known person alone, and only fills in a missing name", async () => {
-    const known = vi.fn().mockResolvedValueOnce(jsonResponse({ results: [person("person-1", profile, "Samantha Lee")] }));
-    vi.stubGlobal("fetch", known);
-    await addPersonByLinkedIn("Sam Lee", profile, notionEnv);
-    expect(known).toHaveBeenCalledOnce();
-
-    const unnamed = vi.fn().mockResolvedValueOnce(jsonResponse({ results: [person("person-1", profile)] })).mockResolvedValueOnce(jsonResponse(person("person-1", profile, "Sam Lee")));
-    vi.stubGlobal("fetch", unnamed);
-    await addPersonByLinkedIn("Sam Lee", profile, notionEnv);
-    expect(unnamed.mock.calls[1][1].method).toBe("PATCH");
-    expect(Object.keys(sent(unnamed, 1).properties)).toEqual(["Name"]);
-  });
-
-  it("adds the email to that person when they subscribe later", async () => {
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(jsonResponse({ results: [] }))
-      .mockResolvedValueOnce(jsonResponse({ results: [person("taken", profile, "Sam Lee", "old@example.com"), person("person-1", profile, "Sam Lee")] }))
-      .mockResolvedValueOnce(jsonResponse(person("person-1", profile, "Sam Lee", "sam@example.com")));
-    vi.stubGlobal("fetch", fetchMock);
-    await upsertNewsletterPersonUnlocked("sam@example.com", notionEnv, profile);
-    expect(fetchMock.mock.calls[2][0]).toContain("/pages/person-1");
-    const { properties } = sent(fetchMock, 2);
-    expect(properties.Email).toEqual({ email: "sam@example.com" });
-    expect(properties).not.toHaveProperty("Name");
   });
 });

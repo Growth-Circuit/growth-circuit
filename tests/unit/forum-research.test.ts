@@ -573,7 +573,7 @@ describe("replies from question pages", () => {
     const { store } = createStore();
     await store.addReply(reply);
     await store.addReply({ ...reply, text: "A second thing we found out." });
-    await store.linkPerson(reply.linkedin, { id: "person-1", name: "Sam Lee", role: "Growth, Acme" });
+    await store.linkPerson(reply.linkedin, { id: 7, name: "Sam Lee", role: "Growth, Acme" });
     expect((await store.inbox()).replies.map((item) => item.person?.role)).toEqual(["Growth, Acme", "Growth, Acme"]);
   });
 

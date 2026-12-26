@@ -11,7 +11,6 @@ import {
   type CrmSyncStatus,
   type PersonLifecycle,
 } from "@/lib/crm";
-import { normalizeLinkedInProfile } from "@/lib/linkedin";
 import type { CommunicationPreference, SubmissionMetadata } from "@/lib/submission";
 
 export type NotionRuntimeEnv = {
@@ -584,68 +583,6 @@ async function findPersonByEmail(email: string, token: string, peopleDataSourceI
   return matches[0];
 }
 
-async function findPeopleByLinkedIn(profile: string, token: string, peopleDataSourceId: string) {
-  // Older rows have trailing slashes and mixed case, so match loosely here and exactly below.
-  const slug = profile.split("/in/")[1];
-  const response = await notionRequest<NotionQueryResponse>(
-    `https://api.notion.com/v1/data_sources/${peopleDataSourceId}/query`,
-    token,
-    { method: "POST", body: JSON.stringify({ filter: { property: "LinkedIn profile", url: { contains: `/in/${slug}` } }, page_size: 100 }) },
-  );
-  return (response.results || []).filter((page) =>
-    normalizeLinkedInProfile(readFlexibleProperty(page, "LinkedIn profile"))?.toLowerCase() === profile.toLowerCase());
-}
-
-/** Someone who posted on a question page has no email in the CRM yet. This finds them when they sign up later. */
-async function findPersonWithoutEmail(linkedin: string | undefined, token: string, peopleDataSourceId: string) {
-  const profile = normalizeLinkedInProfile(linkedin);
-  if (!profile) return undefined;
-  try {
-    return (await findPeopleByLinkedIn(profile, token, peopleDataSourceId)).find((page) => !page.properties?.Email?.email);
-  } catch {
-    return undefined;
-  }
-}
-
-export async function findPersonByLinkedIn(profile: string, env: NotionRuntimeEnv = runtimeEnv): Promise<CrmPerson | null> {
-  const token = getNotionToken(env);
-  const dataSourceId = getPeopleDataSourceId(env);
-  if (!token || !dataSourceId) throw new Error("NOTION_NOT_CONFIGURED");
-  const people = (await findPeopleByLinkedIn(profile, token, dataSourceId)).map(parseCrmPerson);
-  return people.find((person) => person.fullName) ?? people[0] ?? null;
-}
-
-/** Adds someone we only know by name and LinkedIn, and queues them for enrichment. They get no email and no consent. */
-export async function addPersonByLinkedIn(name: string, profile: string, env: NotionRuntimeEnv = runtimeEnv): Promise<CrmPerson> {
-  const token = getNotionToken(env);
-  const dataSourceId = getPeopleDataSourceId(env);
-  if (!token || !dataSourceId) throw new Error("NOTION_NOT_CONFIGURED");
-  const existing = await findPersonByLinkedIn(profile, env);
-  if (existing?.fullName) return existing;
-  const Name = { title: notionRichText(name) };
-  const page = await notionRequest<NotionPage>(
-    existing ? `https://api.notion.com/v1/pages/${existing.id}` : "https://api.notion.com/v1/pages",
-    token,
-    {
-      method: existing ? "PATCH" : "POST",
-      body: JSON.stringify(existing ? { properties: { Name } } : {
-        parent: { type: "data_source_id", data_source_id: dataSourceId },
-        properties: {
-          Name,
-          "LinkedIn profile": { url: profile },
-          "LinkedIn source": { select: { name: "Website form" } },
-          "Enrichment status": { select: { name: "Pending" } },
-          "Referral source": { rich_text: notionRichText("Question pages") },
-          Lifecycle: { select: { name: "Broader community" } },
-          "Consent status": { select: { name: "Not asked" } },
-          "Sync status": { select: { name: "Not eligible" } },
-        },
-      }),
-    },
-  );
-  return parseCrmPerson(page);
-}
-
 async function findApplicationBySubmissionId(
   submissionId: string,
   token: string,
@@ -680,14 +617,12 @@ async function upsertPerson(
   token: string,
   peopleDataSourceId: string,
 ) {
-  const known = await findPersonByEmail(submission.email, token, peopleDataSourceId);
-  const existing = known
-    ?? await findPersonWithoutEmail(submission.linkedInProfile, token, peopleDataSourceId);
+  const existing = await findPersonByEmail(submission.email, token, peopleDataSourceId);
   const currentLifecycle = getSelectName(existing || {}, "Lifecycle");
   const currentMarket = getSelectName(existing || {}, "Market");
   const properties = buildPersonProperties({
     ...submission,
-    isNew: !known?.id,
+    isNew: !existing?.id,
     currentLifecycle: isPersonLifecycle(currentLifecycle) ? currentLifecycle : undefined,
     currentMarket: isPersonMarket(currentMarket) ? currentMarket : undefined,
     currentPreferences: getMultiSelectNames(existing || {}, "Communication preferences"),
@@ -831,9 +766,7 @@ export async function upsertNewsletterPersonUnlocked(email: string, env: NotionR
   const token = getNotionToken(env);
   const dataSourceId = getPeopleDataSourceId(env);
   if (!token || !dataSourceId) throw new Error("NOTION_NOT_CONFIGURED");
-  const known = await findPersonByEmail(email, token, dataSourceId);
-  const existing = known
-    ?? await findPersonWithoutEmail(linkedin, token, dataSourceId);
+  const existing = await findPersonByEmail(email, token, dataSourceId);
   const existingStatus = getSelectName(existing || {}, "Consent status");
   if (existingStatus === "Withdrawn" || existingStatus === "Declined") {
     throw new Error("NEWSLETTER_CONSENT_WITHDRAWN");
@@ -846,8 +779,8 @@ export async function upsertNewsletterPersonUnlocked(email: string, env: NotionR
     "Consent at": { date: { start: new Date().toISOString() } },
     "Sync status": { select: { name: "Pending" } },
   };
-  if (!existing?.id) properties.Name = { title: [] };
-  if (!known?.id) {
+  if (!existing?.id) {
+    properties.Name = { title: [] };
     properties.Email = { email: normalizeEmailKey(email) };
     properties["Email key"] = { rich_text: notionRichText(normalizeEmailKey(email)) };
     properties.Lifecycle = { select: { name: "Broader community" } };

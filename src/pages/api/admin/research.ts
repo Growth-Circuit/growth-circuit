@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers";
 import { z } from "astro/zod";
 import { loadInbox, saveReplyPerson } from "@/lib/forum-research/admin";
 import { forumResearch, loadQuestions, type ForumBindings } from "@/lib/forum-research/feed";
-import type { NotionRuntimeEnv } from "@/lib/notion-server";
+import type { NickCrmBindings } from "@/lib/nick-crm";
 
 const actionSchema = z.discriminatedUnion("action", [
   z.object({
@@ -37,7 +37,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const parsed = actionSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail("That didn't look right. Refresh the page and try again.", 400);
 
-  const bindings = env as unknown as ForumBindings & NotionRuntimeEnv & { FORUM_RESEARCH_MCP_KEY?: string; JEV_API_KEY?: string };
+  const bindings = env as unknown as ForumBindings & NickCrmBindings & { FORUM_RESEARCH_MCP_KEY?: string; JEV_API_KEY?: string };
   const research = forumResearch(bindings);
   const input = parsed.data;
   if (input.action === "decide") {
@@ -56,7 +56,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   } else if (input.action === "add_person") {
     const reply = await research.reply(input.id);
     if (!reply) return fail("That reply is gone. Refresh the page.", 404);
-    if (!await saveReplyPerson(reply, bindings)) return fail("Notion didn't answer. Try again in a minute.", 502);
+    if (!await saveReplyPerson(reply, bindings)) return fail("The CRM didn't answer. Try again in a minute.", 502);
   } else if (input.action === "ask") {
     const question = (await loadQuestions(bindings)).find((item) => item.slug === input.slug);
     if (!question) return fail("That question isn't live yet.", 404);

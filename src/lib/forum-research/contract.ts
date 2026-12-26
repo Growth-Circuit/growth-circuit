@@ -201,8 +201,8 @@ export type LiveSource = Pick<SourceRow, "id" | "url" | "title" | "author" | "pu
   added: string;
 };
 
-/** The person in our CRM with the LinkedIn profile someone sent. */
-export type ReplyPerson = { id: string; name: string | null; role: string | null };
+/** The person in Nick's CRM with the LinkedIn profile someone sent. */
+export type ReplyPerson = { id: number; name: string; role: string | null };
 
 /** What a visitor sent through the form on a question page, or on `/q` when they asked something new. */
 export type ReplyRow = {

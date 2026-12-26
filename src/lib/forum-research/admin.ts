@@ -1,5 +1,4 @@
-import { addPersonByLinkedIn, type NotionRuntimeEnv } from "../notion-server";
-import { toReplyPerson } from "../question-replies";
+import { nickCrm, type NickCrmBindings } from "../nick-crm";
 import { forumResearch, loadQuestions, type ForumBindings } from "./feed";
 import type { ReplyRow } from "./contract";
 
@@ -15,11 +14,11 @@ export async function loadInbox(env: ForumBindings & { FORUM_RESEARCH_MCP_KEY?: 
   };
 }
 
-/** Ties a published reply to its person in the CRM, and adds them for enrichment if they're new. */
-export async function saveReplyPerson(reply: Pick<ReplyRow, "name" | "linkedin" | "person">, env: ForumBindings & NotionRuntimeEnv) {
-  if (reply.person?.name) return true;
+/** Ties a published reply to its person in the CRM, and adds them if they're new. */
+export async function saveReplyPerson(reply: Pick<ReplyRow, "name" | "linkedin" | "person">, env: ForumBindings & NickCrmBindings) {
+  if (reply.person) return true;
   try {
-    await forumResearch(env).linkPerson(reply.linkedin, toReplyPerson(await addPersonByLinkedIn(reply.name, reply.linkedin, env)));
+    await forumResearch(env).linkPerson(reply.linkedin, await nickCrm(env).add(reply.name, reply.linkedin));
     return true;
   } catch (error) {
     console.error(JSON.stringify({ event: "forum_reply_person_failed", error: error instanceof Error ? error.message : "unknown" }));

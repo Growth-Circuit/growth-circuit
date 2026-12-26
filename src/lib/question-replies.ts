@@ -1,5 +1,3 @@
-import type { CrmPerson } from "./crm";
-import type { ReplyPerson } from "./forum-research/contract";
 import { linkedInSignupError, normalizeLinkedInProfile } from "./linkedin";
 
 export const REPLY_LIMITS = { name: 80, minText: 20, text: 1500 } as const;
@@ -21,12 +19,4 @@ export function parseReply(body: Record<string, unknown>): ReplyInput | { error:
   const linkedin = normalizeLinkedInProfile(body.linkedin);
   if (!linkedin) return { error: linkedInSignupError(body.linkedin)! };
   return { slug, name, linkedin: linkedin.toLowerCase(), text };
-}
-
-export function toReplyPerson(person: CrmPerson): ReplyPerson {
-  return {
-    id: person.id,
-    name: person.fullName || null,
-    role: [person.jobTitle, person.company].filter(Boolean).join(", ") || null,
-  };
 }

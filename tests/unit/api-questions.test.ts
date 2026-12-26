@@ -5,7 +5,7 @@ import { POST } from "../../src/pages/api/questions";
 const addReply = vi.fn();
 const send = vi.fn();
 const rate = vi.fn();
-const notion = vi.fn();
+const find = vi.fn();
 const good = { slug: "free-vs-paid-models", name: "Sam Lee", linkedin: "linkedin.com/in/SamLee/", text: "We ran 400 calls through it and it held up." };
 
 function post(body: unknown, origin = "https://growthcircuit.club") {
@@ -19,31 +19,26 @@ beforeEach(() => {
   addReply.mockReset().mockResolvedValue("added");
   send.mockReset().mockResolvedValue(undefined);
   rate.mockReset().mockImplementation(async () => Response.json({ ok: true }));
-  notion.mockReset().mockImplementation(async () => Response.json({ results: [] }));
-  vi.stubGlobal("fetch", notion);
+  find.mockReset().mockResolvedValue(null);
   vi.spyOn(console, "error").mockImplementation(() => {});
   Object.assign(env, {
     ASSETS: { fetch: async () => Response.json({ questions: [{ slug: good.slug, title: "Do you need to pay?" }] }) },
     FORUM_RESEARCH: { idFromName: () => "forum", get: () => ({ addReply }) },
     CRM_PERSON_LOCK: { getByName: () => ({ fetch: rate }) },
     EMAIL: { send },
-    NOTION_API_TOKEN: "token",
-    NOTION_PEOPLE_DATA_SOURCE_ID: "people",
+    NICK_CRM: { find },
   });
 });
 
 describe("POST /api/questions", () => {
   it("saves a reply with a clean LinkedIn link, looks them up, and emails Nick", async () => {
-    notion.mockResolvedValue(Response.json({ results: [{ id: "person-1", properties: {
-      Name: { title: [{ plain_text: "Sam Lee" }] }, "LinkedIn profile": { url: "https://www.linkedin.com/in/samlee" },
-      "Job title": { rich_text: [{ plain_text: "Head of Growth" }] }, Company: { rich_text: [{ plain_text: "Acme" }] },
-    } }] }));
+    find.mockResolvedValue({ id: 7, name: "Sam Lee", role: "Head of Growth, Acme" });
     expect((await post(good)).status).toBe(200);
     expect(addReply).toHaveBeenCalledWith({
       question_slug: good.slug, name: "Sam Lee", linkedin: "https://www.linkedin.com/in/samlee", text: good.text,
-      person: { id: "person-1", name: "Sam Lee", role: "Head of Growth, Acme" },
+      person: { id: 7, name: "Sam Lee", role: "Head of Growth, Acme" },
     });
-    expect(notion).toHaveBeenCalledOnce();
+    expect(find).toHaveBeenCalledWith("https://www.linkedin.com/in/samlee");
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: "nick@growthcircuit.club", subject: "New reply from Sam Lee" }));
   });
 
@@ -52,8 +47,8 @@ describe("POST /api/questions", () => {
     expect(addReply).toHaveBeenCalledWith(expect.objectContaining({ question_slug: null, person: null }));
   });
 
-  it("still saves the reply when Notion or email is down", async () => {
-    notion.mockRejectedValue(new Error("down"));
+  it("still saves the reply when the CRM or email is down", async () => {
+    find.mockRejectedValue(new Error("down"));
     send.mockRejectedValue(new Error("down"));
     expect((await post(good)).status).toBe(200);
     expect(addReply).toHaveBeenCalledOnce();

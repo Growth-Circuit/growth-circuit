@@ -2,19 +2,18 @@ import type { APIRoute } from "astro";
 import { env as cloudflareEnv } from "cloudflare:workers";
 import { forumResearch, loadQuestions, type ForumBindings } from "@/lib/forum-research/feed";
 import { newsletterJson as json, smallJson } from "@/lib/newsletter";
-import { findPersonByLinkedIn } from "@/lib/notion-server";
-import { parseReply, toReplyPerson, type ReplyInput } from "@/lib/question-replies";
+import { nickCrm, type NickCrmBindings } from "@/lib/nick-crm";
+import { parseReply, type ReplyInput } from "@/lib/question-replies";
 
 export const prerender = false;
 
-const env = cloudflareEnv as unknown as Env & ForumBindings;
+const env = cloudflareEnv as unknown as Omit<Env, "NICK_CRM"> & ForumBindings & NickCrmBindings;
 /** Room for a full reply in any language. */
 const MAX_BODY = 8192;
 
 async function findPerson(linkedin: string) {
   try {
-    const person = await findPersonByLinkedIn(linkedin, env);
-    return person && toReplyPerson(person);
+    return await nickCrm(env).find(linkedin);
   } catch {
     // Not worth losing a reply over. We look again when it's published.
     return null;
