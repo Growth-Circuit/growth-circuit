@@ -153,7 +153,7 @@ test("the blog features the newest post when it is marked featured", async ({ pa
 
   await expect(featured.locator(".research-cover")).toHaveCount(0);
   await expect(featured.locator("h2 + p")).toContainText(
-    "I surveyed 40 marketers who use AI heavily and went back through 17 podcast interviews.",
+    "I asked 40 of the most AI-pilled marketers I know what they do all day.",
   );
   const featuredHeadlineSize = await featured
     .locator("h2")
