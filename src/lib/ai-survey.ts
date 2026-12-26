@@ -51,8 +51,8 @@ function quoteHtml(id: string) {
   const name = quote.href ? `<a href="${escapeHtml(quote.href)}">${quote.name}</a>` : quote.name;
   const source = quote.video ? `<a class="clip" href="${escapeHtml(quote.video.url)}">Watch at ${quote.video.time}</a>` : `<span class="source">From the survey</span>`;
   const dots = Array.from({ length: people }, (_, index) => (index < count ? '<i class="on"></i>' : "<i></i>")).join("");
-  const number = people === 40 ? `${Math.round((100 * count) / people)}%` : `${count} of ${people}`;
-  return `<figure class="quote"><blockquote><p>“${text}”</p></blockquote><figcaption><img src="${quote.photo}" alt="${quote.name}" width="56" height="56" loading="lazy" decoding="async"><span><strong>${name}</strong><span>${escapeHtml(quote.role)}</span></span>${source}</figcaption><div class="proof"><button type="button" aria-expanded="false"><b>${number}</b><span>${escapeHtml(label)}</span></button><div class="dots" aria-hidden="true"><div>${dots}</div></div></div></figure>`;
+  const number = people > 20 ? `${Math.round((100 * count) / people)}%` : `${count} of ${people}`;
+  return `<figure class="quote"><blockquote><p>“${text}”</p></blockquote><figcaption><img src="${quote.photo}" alt="${quote.name}" width="56" height="56" loading="lazy" decoding="async"><span><strong>${name}</strong><span>${escapeHtml(quote.role)}</span></span>${source}</figcaption><div class="proof"><button type="button" aria-expanded="false"><span><b>${number}</b> ${escapeHtml(label)}</span></button><div class="dots" aria-hidden="true"><div>${dots}</div></div></div></figure>`;
 }
 
 /** Swaps the survey tags in a rendered post for charts and quotes. Everything is in the HTML before any script runs. */

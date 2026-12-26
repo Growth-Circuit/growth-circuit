@@ -246,3 +246,7 @@ Claude is the most-used model family for 78% of the 40 people surveyed. Half do 
 ### Is AI reducing marketing headcount?
 
 17 of the 20 team leads and founders in this survey said they hired fewer people than planned or cut headcount because of AI. None hired more. It's a small group, so treat it as an early signal.
+
+### Why does a river run through this post?
+
+It has 40 strands, one for each person who took the survey. At the top it splits into builders and tastemakers. On a computer, everyone who answered a question has their strand leave the river, run into that chart, and come back out below it. Inside the chart, a wider stream means more people gave that answer.

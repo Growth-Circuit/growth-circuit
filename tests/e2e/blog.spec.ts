@@ -315,7 +315,7 @@ test("the AI builders and tastemakers post reads in full without scripts, for pe
   }
 
   const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((text) => JSON.parse(text));
-  expect(blocks.find((block) => block["@type"] === "FAQPage").mainEntity).toHaveLength(4);
+  expect(blocks.find((block) => block["@type"] === "FAQPage").mainEntity).toHaveLength(5);
   expect(blocks.find((block) => block["@type"] === "Dataset").variableMeasured).toHaveLength(Object.keys(surveyCharts).length);
   await context.close();
 

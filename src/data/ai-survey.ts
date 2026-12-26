@@ -216,36 +216,36 @@ export const surveyQuotes: Record<string, SurveyQuote> = {
   "luke-harries": {
     text: "Copywriting tools were actually *best at the ideas* for the copywriting rather than the final text. I rarely read AI copy where I'm like, 'This is great.'",
     video: { url: "https://www.youtube.com/watch?v=P-BuXyQZMi4&t=1987", time: "33:07" },
-    proof: { count: 10, people: 40, label: "use AI most for writing copy" },
+    proof: { count: 10, people: 40, label: "of people surveyed use AI most for writing copy" },
   },
   "matt-henderson": {
     text: "Building tooling, building skills, updating our website with AI. Things that I can do to help smooth some of the processes out or *eliminate some of the frustrations* that we have as a team that are just in our way.",
     video: { url: "https://www.youtube.com/watch?v=ZwfYEf_SqAk&t=807", time: "13:27" },
-    proof: { count: 32, people: 40, label: "use AI most for building tools" },
+    proof: { count: 32, people: 40, label: "of people surveyed use AI most for building tools" },
   },
   "aaron-lu": {
     text: "What I think the future holds for us is the ability to discern *when you actually need an agent* to do the work versus when you want to run a cron job or script.",
     video: { url: "https://www.youtube.com/watch?v=ZsGuZl-IwIs&t=803", time: "13:23" },
-    proof: { count: 24, people: 40, label: "run agents on a schedule" },
+    proof: { count: 24, people: 40, label: "of people surveyed run agents on a schedule" },
   },
   "ravish-agrawal": {
     text: "Every tool I use, I have actually *stopped using them in their UI.*",
     video: { url: "https://www.youtube.com/watch?v=XBTE3GyD7GU&t=307", time: "5:07" },
-    proof: { count: 20, people: 40, label: "work mostly in a coding agent or terminal" },
+    proof: { count: 20, people: 40, label: "of people surveyed work mostly in a coding agent or terminal" },
   },
   "matt-swulinski": {
     text: "*Claude Code in the terminal* is where all of this starts.",
     video: { url: "https://www.youtube.com/watch?v=T8o96yHj0WU&t=537", time: "8:57" },
-    proof: { count: 31, people: 40, label: "use Claude most often" },
+    proof: { count: 31, people: 40, label: "of people surveyed use Claude most often" },
   },
   "vaidehi-patel": {
     text: "Building something is the easy part to show off, but *getting people to use it on a random Tuesday* is the real challenge.",
-    proof: { count: 25, people: 34, label: "people on teams have an AI builder" },
+    proof: { count: 25, people: 34, label: "of people on teams have an AI builder" },
   },
   "lucy-hoyle": {
     text: "We'd been using a shared Google Drive, but then you have *version control issues.* If someone updates a skill, you've got to update it again.",
     video: { url: "https://www.youtube.com/watch?v=0ledpRF5LTI&t=855", time: "14:15" },
-    proof: { count: 16, people: 34, label: "people on teams keep prompts in a repo with version control" },
+    proof: { count: 16, people: 34, label: "of people on teams keep prompts in a repo with version control" },
   },
   "cheryl-wolf": {
     text: "*Headcount is no longer the constraint* on what a marketing team can run. Every program I used to be blocked on for lack of hands, like event ops, exec outreach, and follow-up, I unblocked by building for the operational layer.",
@@ -254,23 +254,23 @@ export const surveyQuotes: Record<string, SurveyQuote> = {
   "reema-batta": {
     text: "Fundamentally, marketing engineers are *systems thinkers* who can think end to end on how to solve multiple parallel problems at scale.",
     video: { url: "https://www.youtube.com/watch?v=tYCdY1fIeDY&t=420", time: "7:00" },
-    proof: { count: 17, people: 34, label: "people on teams say they're the AI builder" },
+    proof: { count: 17, people: 34, label: "of people on teams say they're the AI builder" },
   },
   "maddy-osman": {
     text: "As an editor, *I'm still the tastemaker* for our brand voice and positioning, but now I'm also translating the AI workflows I built for myself into ones other writers and marketers can adopt without friction.",
-    proof: { count: 32, people: 40, label: "use AI most for building tools" },
+    proof: { count: 32, people: 40, label: "of people surveyed use AI most for building tools" },
   },
   "sam-richard": {
     text: "*It's rude from a manners perspective* to just give someone very obviously AI-generated outputs without QA-ing them, double-checking them, and adding your own personal element to it.",
     video: { url: "https://www.youtube.com/watch?v=x11ggQ59DAE&t=1883", time: "31:23" },
-    proof: { count: 10, people: 40, label: "use AI most for writing copy" },
+    proof: { count: 10, people: 40, label: "of people surveyed use AI most for writing copy" },
   },
   "nicole-alonso": {
     text: "I no longer know my own capacity. The limiting factor used to be hours. Now, it's more about *cognitive bandwidth:* how many experiments, projects, and workflows I can manage at once.",
-    proof: { count: 30, people: 40, label: "feel much more pressure to use AI" },
+    proof: { count: 30, people: 40, label: "of people surveyed feel much more pressure to use AI" },
   },
   "aalap-tanna": {
     text: "A one-person company used to be limited by how much one person could do in a day. Now it is limited mostly by that person's *curiosity and judgment.*",
-    proof: { count: 24, people: 40, label: "are optimistic about their careers" },
+    proof: { count: 24, people: 40, label: "of people surveyed are optimistic about their careers" },
   },
 };
