@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const resultsUrl = "/blog/how-ai-pilled-marketers-use-ai/";
-const resultsTitle = "How AI is splitting marketing into builders and tastemakers";
+const resultsTitle = "How AI is splitting marketers into builders and tastemakers";
 
 test("the homepage links to the results even after dismissing the original survey", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("gc-ai-survey-banner", "dismissed"));

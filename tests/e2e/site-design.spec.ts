@@ -128,7 +128,7 @@ test('Luma embeds are allowed where the calendar renders', async ({ request }) =
 test('mobile article content and table of contents fit their column', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/blog');
-  await page.locator('a[href^="/blog/"]').first().click();
+  await page.getByRole('region', { name: 'All posts' }).locator('a[href^="/blog/"]').first().click();
   await page.evaluate(() => document.fonts.ready);
   await page.locator('.toc-mobile-toggle').click();
   for (const selector of ['.blog-post-body', '.blog-sidebar-content', '.toc-list', '.sidebar-email-cta']) {

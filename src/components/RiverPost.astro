@@ -1,0 +1,221 @@
+---
+import BlogAuthors from "@/components/BlogAuthors.astro";
+import QuestionLinks from "@/components/QuestionLinks.astro";
+import SidebarEmailCta from "@/components/SidebarEmailCta.astro";
+import type { Author } from "@/data/authors";
+import { surveyHtml } from "@/lib/ai-survey";
+import { blogPostPath, formatBlogDate } from "@/lib/blog";
+import type { CollectionEntry } from "astro:content";
+import type { ComponentProps } from "astro/types";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  people: Author[];
+  questions: ComponentProps<typeof QuestionLinks>["questions"];
+}
+
+const { post, people, questions } = Astro.props;
+const { title, description, publishDate, updatedDate, category } = post.data;
+const html = post.rendered?.html;
+if (!html) throw new Error(`Blog post "${post.id}" has no rendered HTML.`);
+const methodHeading = '<h2 id="disclosures-and-method">';
+if (!html.includes(methodHeading)) throw new Error(`The river layout needs a "Disclosures and method" heading in "${post.id}".`);
+const content = surveyHtml(html).replace(methodHeading, `<div class="pool" aria-hidden="true"></div>${methodHeading}`);
+---
+
+<article class="river-post">
+  <div class="water" aria-hidden="true"></div>
+  <header class="river-hero blog-post-header">
+    <div>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><a href="/blog">Blog</a></li>
+        </ol>
+      </nav>
+      <h1>{title}</h1>
+      <p class="dek">{description}</p>
+      <div class="byline">
+        <BlogAuthors authors={people} />
+        <button type="button" class="copy" data-markdown={`${blogPostPath(post.id)}.md`}>Copy for your agent</button>
+      </div>
+      <p class="dates">
+        <time datetime={publishDate}>{formatBlogDate(publishDate)}</time>
+        {category && <><span aria-hidden="true"> / </span><span class="blog-post-category">{category}</span></>}
+        <br />
+        Updated <time datetime={updatedDate}>{formatBlogDate(updatedDate)}</time>
+      </p>
+    </div>
+    <div class="fork" aria-hidden="true"><span>Builders</span><span>Tastemakers</span></div>
+  </header>
+  <div class="column">
+    <div class="copytext" set:html={content} />
+    {questions.length > 0 && <QuestionLinks heading="Questions this post helps answer" questions={questions} />}
+    <div class="signup"><SidebarEmailCta /></div>
+    <p class="blog-post-back"><a href="/blog">All posts →</a></p>
+  </div>
+</article>
+
+<script>
+  import "@/scripts/river-post";
+</script>
+
+<style is:global>
+  #gc-site .river-post {
+    --ink: #17313a;
+    --muted: #4d6570;
+    --sky: #dceef5;
+    --paper: #f7fcfd;
+    --sun: #f6a93b;
+    --deep: #77b7cb;
+    --teal: #287f91;
+    --line: #b8ced3;
+    position: relative;
+    color: var(--ink);
+    background: linear-gradient(var(--sky), var(--sky) 380px, var(--paper) 1050px) no-repeat var(--paper);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  #gc-site .river-post .water {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+  #gc-site .river-post .water.in { opacity: 1; }
+  #gc-site .river-post .water svg { position: absolute; display: block; max-width: none; overflow: hidden; }
+  #gc-site .river-post .water path { fill: none; }
+
+  #gc-site .river-post h1,
+  #gc-site .river-post h2,
+  #gc-site .river-post h3 { margin: 0; color: var(--ink); letter-spacing: -0.02em; text-wrap: balance; }
+  #gc-site .river-post h2 { margin-bottom: 22px; font-size: clamp(27px, 3.4vw, 40px); font-weight: 720; line-height: 1.1; }
+  #gc-site .river-post h3 { font-size: 21px; font-weight: 700; line-height: 1.25; }
+  #gc-site .river-post p { margin: 0 0 1.1em; text-wrap: pretty; }
+  #gc-site .river-post .copytext a { text-decoration: underline; text-decoration-color: var(--teal); text-underline-offset: 3px; }
+  #gc-site .river-post .copytext a:hover { text-decoration-thickness: 2px; }
+
+  #gc-site .river-post .river-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 40px;
+    width: min(100% - 64px, 1240px);
+    min-height: min(640px, calc(100vh - 100px));
+    margin: auto;
+    padding: 28px 0 60px;
+  }
+  #gc-site .river-post .crumbs ol { display: flex; margin: 0 0 20px; padding: 0; list-style: none; font-size: 14px; }
+  #gc-site .river-post .crumbs li + li::before { content: "/"; margin: 0 0.5em; color: var(--muted); }
+  #gc-site .river-post .crumbs a { font-weight: 650; text-decoration: underline; text-decoration-color: rgba(23, 49, 58, 0.35); text-underline-offset: 3px; }
+  #gc-site .river-post .crumbs a:hover { text-decoration-color: var(--ink); }
+  #gc-site .river-post h1 { font-size: clamp(34px, 5.2vw, 66px); font-weight: 750; line-height: 1.08; }
+  #gc-site .river-post .dek { max-width: 36em; margin: 22px 0 26px; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; }
+  #gc-site .river-post .byline { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+  #gc-site .river-post .byline :is(ul, p) { margin: 0; }
+  #gc-site .river-post .copy { min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 650; cursor: pointer; }
+  #gc-site .river-post .copy:hover { background: #355e49; }
+  #gc-site .river-post .dates { margin: 14px 0 0; font-size: 12px; font-weight: 600; line-height: 1.5; }
+  #gc-site .river-post .fork { align-self: end; display: flex; justify-content: space-between; padding-bottom: 40px; font-size: 22px; font-weight: 750; }
+  #gc-site .river-post .fork span { padding: 6px 14px; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 1px rgba(119, 183, 203, 0.4), 0 0 34px rgba(255, 255, 255, 0.95), 0 0 60px rgba(119, 183, 203, 0.45); }
+
+  #gc-site .river-post .column { position: relative; width: min(100% - 40px, 720px); margin-left: max(330px, calc(50vw - 260px)); padding-bottom: 80px; }
+  #gc-site .river-post .copytext > h2 { margin-top: 88px; }
+  #gc-site .river-post .copytext > #key-takeaways { margin: 0 0 12px; padding-top: 230px; font-size: 21px; }
+  #gc-site .river-post .copytext > ul,
+  #gc-site .river-post .copytext > ol { margin: 0 0 1.3em; padding-left: 1.2em; }
+  #gc-site .river-post .copytext > ul { list-style: disc; }
+  #gc-site .river-post .copytext > ol { list-style: decimal; }
+  #gc-site .river-post .copytext > :is(ul, ol) > li { margin-bottom: 0.6em; }
+  #gc-site .river-post #key-takeaways + ul { margin-bottom: 52px; padding: 0; list-style: none; }
+  #gc-site .river-post #key-takeaways + ul li { margin: 0; padding: 11px 0; border-top: 1px solid var(--line); }
+  #gc-site .river-post .split ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; margin: 4px 0 26px; padding: 0; list-style: none; }
+  #gc-site .river-post .split strong { display: block; margin-bottom: 4px; font-size: 22px; font-weight: 750; }
+
+  #gc-site .river-post .flow { margin: 38px 0 46px; padding: 26px 28px 14px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(119, 183, 203, 0.38), 0 0 50px rgba(119, 183, 203, 0.3); }
+  #gc-site .river-post .note { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+  #gc-site .river-post .groups { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
+  #gc-site .river-post .flow button { color: inherit; cursor: pointer; transition: background-color 0.35s, color 0.35s; }
+  #gc-site .river-post .groups button { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: 8px; background: #fff; font-size: 14px; font-weight: 650; }
+  #gc-site .river-post .groups button:hover { background: var(--sky); }
+  #gc-site .river-post .groups [aria-pressed="true"],
+  #gc-site .river-post .groups [aria-pressed="true"]:hover { background: var(--ink); color: #fff; }
+  #gc-site .river-post .fan { position: relative; margin: 14px 0 0 -28px; padding-left: min(34%, 210px); }
+  #gc-site .river-post .fan svg { position: absolute; top: 0; left: 0; width: min(34%, 210px); height: 100%; max-width: none; overflow: visible; }
+  #gc-site .river-post .fan path { opacity: var(--o, 1); transition: opacity 0.55s ease; }
+  #gc-site .river-post .fan .picked path { opacity: 0.14; }
+  #gc-site .river-post .fan .picked path.on { opacity: 1; }
+  #gc-site .river-post .fan ul { margin: 0; padding: 0; list-style: none; }
+  #gc-site .river-post .fan li { margin: 0; }
+  #gc-site .river-post .fan button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 66px; padding: 6px 0 6px 12px; border: 0; border-radius: 8px; background: none; font-size: 17px; text-align: left; }
+  #gc-site .river-post .fan button:hover { background: var(--sky); }
+  #gc-site .river-post .fan [aria-pressed="true"] { background: #fdebcf; }
+  #gc-site .river-post .fan b { flex: 0 0 104px; font-size: 28px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.3; white-space: nowrap; }
+  #gc-site .river-post .fan b.small { font-size: 20px; }
+  #gc-site .river-post .fan span { flex: 1; font-weight: 550; line-height: 1.3; }
+  #gc-site .river-post .say { min-height: 1.6em; margin: 14px 0 0; font-size: 15px; font-weight: 600; }
+  #gc-site .river-post .numbers { margin-top: 14px; font-size: 15px; }
+  #gc-site .river-post .numbers summary { width: fit-content; padding: 10px 0; font-weight: 650; text-decoration: underline; text-decoration-color: var(--teal); text-underline-offset: 3px; cursor: pointer; }
+  #gc-site .river-post .scroll { overflow-x: auto; }
+  #gc-site .river-post table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  #gc-site .river-post caption { padding-bottom: 8px; color: var(--muted); text-align: left; }
+  #gc-site .river-post :is(th, td) { padding: 8px 12px 8px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+  #gc-site .river-post thead th { min-width: 78px; font-weight: 650; line-height: 1.3; }
+  #gc-site .river-post tbody th { min-width: 140px; font-weight: 500; }
+
+  #gc-site .river-post .quote { margin: 30px 0 50px; }
+  #gc-site .river-post .quote blockquote { margin: 0; padding: 0; border: 0; }
+  #gc-site .river-post .quote blockquote p { margin-bottom: 20px; font-size: clamp(23px, 2.7vw, 32px); font-weight: 650; letter-spacing: -0.015em; line-height: 1.3; }
+  #gc-site .river-post mark { color: inherit; background: linear-gradient(#f9c67c, #f9c67c) no-repeat 0 92% / 100% 38%; transition: background-size 1.5s cubic-bezier(0.3, 0.1, 0.2, 1); }
+  #gc-site .river-post .quote.waiting mark { background-size: 0 38%; }
+  #gc-site .river-post .quote figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 15px; line-height: 1.35; }
+  #gc-site .river-post .quote figcaption img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+  #gc-site .river-post .quote figcaption > span:not(.source) { display: grid; flex: 1 1 180px; }
+  #gc-site .river-post .quote strong a { text-decoration-color: transparent; }
+  #gc-site .river-post .quote strong a:hover { text-decoration-color: var(--teal); }
+  #gc-site .river-post .clip { padding: 10px 0; font-weight: 650; }
+  #gc-site .river-post .source { color: var(--muted); }
+  #gc-site .river-post .proof { margin-top: 18px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(119, 183, 203, 0.4), 0 0 26px rgba(119, 183, 203, 0.18); transition: box-shadow 0.4s; }
+  #gc-site .river-post .proof:hover { box-shadow: 0 0 0 1px rgba(40, 127, 145, 0.55), 0 0 32px rgba(119, 183, 203, 0.4); }
+  #gc-site .river-post .proof button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 16px; border: 0; border-radius: 10px; background: none; color: inherit; font-size: 15px; line-height: 1.35; text-align: left; cursor: pointer; }
+  #gc-site .river-post .proof b { font-size: 24px; white-space: nowrap; }
+  /* The script sets the height. iPhones drew the dots over the number when this used grid rows inside the button. */
+  #gc-site .river-post .dots { height: 0; overflow: hidden; transition: height 0.6s ease; }
+  #gc-site .river-post .dots > div { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 16px 14px; }
+  #gc-site .river-post .dots i { width: 13px; height: 13px; border: 1px solid var(--deep); border-radius: 50%; background: var(--sky); }
+  #gc-site .river-post .dots .on { border-color: #c77a13; background: var(--sun); }
+
+  #gc-site .river-post .pool { height: 470px; }
+  #gc-site .river-post .copytext > #disclosures-and-method { margin-top: 0; font-size: 27px; }
+  #gc-site .river-post .copytext > #disclosures-and-method ~ :is(p, ul) { font-size: 16px; }
+  #gc-site .river-post .copytext > #faq { margin-top: 50px; font-size: 27px; }
+  #gc-site .river-post .copytext > h3 { margin: 22px 0 6px; font-size: 18px; }
+  #gc-site .river-post .question-links h2 { margin: 50px 0 0; font-size: 27px; }
+  #gc-site .river-post .signup { max-width: 420px; margin: 50px 0 32px; }
+  #gc-site .river-post .sidebar-email-cta { position: static; }
+
+  @media (max-width: 900px) {
+    #gc-site .river-post { font-size: 16.5px; }
+    #gc-site .river-post .river-hero { grid-template-columns: 1fr; gap: 0; width: calc(100% - 40px); min-height: 0; padding: 6px 0 0; }
+    #gc-site .river-post .fork { align-items: end; height: 230px; padding: 0 0 22px; font-size: 18px; }
+    #gc-site .river-post .column { width: auto; margin: 0 18px 0 46px; }
+    #gc-site .river-post .copytext > h2 { margin-top: 64px; }
+    #gc-site .river-post .copytext > #key-takeaways { padding-top: 130px; }
+    #gc-site .river-post .flow { margin-right: -4px; padding: 20px 16px 10px; }
+    #gc-site .river-post .fan { margin-left: -16px; padding-left: 84px; }
+    #gc-site .river-post .fan svg { width: 84px; }
+    #gc-site .river-post .fan button { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; min-height: 70px; padding-left: 8px; }
+    #gc-site .river-post .fan :is(b, span) { flex: none; }
+    #gc-site .river-post .fan b { font-size: 23px; }
+    #gc-site .river-post .fan span { font-size: 15px; }
+    #gc-site .river-post .pool { height: 400px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #gc-site .river-post * { transition: none !important; }
+  }
+</style>

@@ -292,6 +292,26 @@ export function blogPostingJsonLd(post: {
   };
 }
 
+/** The numbers behind a survey post, so a search engine can read them without the charts. */
+export function surveyDatasetJsonLd(survey: {
+  name: string;
+  description: string;
+  path: string;
+  dates: string;
+  measures: Array<{ name: string; value: string }>;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: survey.name,
+    description: survey.description,
+    url: canonical(survey.path),
+    temporalCoverage: survey.dates,
+    creator: { "@type": "Organization", name: "Growth Circuit", url: siteUrl },
+    variableMeasured: survey.measures.map((measure) => ({ "@type": "PropertyValue", ...measure })),
+  };
+}
+
 /**
  * A plain WebPage about a question. Google's QAPage type is for pages where
  * visitors can post answers, so switch to it once public replies open.

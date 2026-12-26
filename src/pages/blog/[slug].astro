@@ -1,6 +1,7 @@
 ---
 import BlogAuthors from "@/components/BlogAuthors.astro";
 import BlogSidebar from "@/components/BlogSidebar.astro";
+import RiverPost from "@/components/RiverPost.astro";
 import QuestionLinks from "@/components/QuestionLinks.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import {
@@ -11,9 +12,10 @@ import {
   formatResearchTitle,
   resolveAuthors,
 } from "@/lib/blog";
+import { surveyMeasures } from "@/lib/ai-survey";
 import { questionsCiting } from "@/lib/questions";
 import { ogImagePath } from "@/lib/og";
-import { blogPostingJsonLd, breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
+import { blogPostingJsonLd, breadcrumbJsonLd, faqPageJsonLd, surveyDatasetJsonLd } from "@/lib/seo";
 import { getCollection, render } from "astro:content";
 
 export const prerender = true;
@@ -50,6 +52,18 @@ const jsonLd: unknown[] = [
   }),
 ];
 if (faq.length) jsonLd.push(faqPageJsonLd(faq));
+const isRiver = post.data.layout === "river";
+if (isRiver) {
+  jsonLd.push(
+    surveyDatasetJsonLd({
+      name: "Growth Circuit marketer AI survey, 2026",
+      description: "How 40 marketers, founders and operators who use AI heavily work with it. A self-selected sample.",
+      path,
+      dates: "2026-11-21/2026-12-14",
+      measures: surveyMeasures(),
+    }),
+  );
+}
 ---
 
 <BaseLayout
@@ -66,7 +80,7 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
   articleModifiedTime={post.data.updatedDate}
   jsonLd={jsonLd}
 >
-  <article>
+  {isRiver ? <RiverPost post={post} people={people} questions={questions} /> : <article>
     <header class="shell listing-hero blog-post-header">
       <nav class="blog-breadcrumbs" aria-label="Breadcrumb">
         <ol>
@@ -116,7 +130,7 @@ if (faq.length) jsonLd.push(faqPageJsonLd(faq));
     </div>
     {questions.length > 0 && <div class="shell blog-post-questions"><QuestionLinks heading="Questions this post helps answer" questions={questions} /></div>}
     <p class="shell blog-post-back"><a href="/blog">All posts →</a></p>
-  </article>
+  </article>}
 </BaseLayout>
 
 <style>

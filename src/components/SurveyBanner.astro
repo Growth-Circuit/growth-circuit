@@ -1,7 +1,7 @@
 ---
 const storageKey = "gc-ai-survey-results-banner";
 const href = "/blog/how-ai-pilled-marketers-use-ai/";
-const title = "How AI is splitting marketing into builders and tastemakers";
+const title = "How AI is splitting marketers into builders and tastemakers";
 if (Astro.url.pathname.replace(/\/?$/, "/") === href) return null;
 ---
 
@@ -18,7 +18,7 @@ if (Astro.url.pathname.replace(/\/?$/, "/") === href) return null;
   <a class="survey-banner-link" href={href} aria-label={title}>
     <span class="survey-banner-copy">
       <span class="survey-banner-copy--wide">{title}</span>
-      <span class="survey-banner-copy--narrow">New study: how AI is splitting marketing <span aria-hidden="true">→</span></span>
+      <span class="survey-banner-copy--narrow">New study: how AI is splitting marketers <span aria-hidden="true">→</span></span>
     </span>
     <span class="survey-banner-cta">Read the study</span>
   </a>
