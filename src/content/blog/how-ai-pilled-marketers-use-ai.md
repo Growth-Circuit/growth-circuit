@@ -55,7 +55,7 @@ I see marketers splitting into two groups:
 
 </div>
 
-Imagine this as a barbell, with builders on the right and tastemakers on the lift. The repetitive work binding them together is in the middlem and it's shrinking. Manual campaign coordination, reporting, and repurposing content is formerly repetive work that AI is now better suited for.
+Imagine this as a barbell, with builders on the right and tastemakers on the left. The repetitive work binding them together is in the middle, and it's shrinking. Manual campaign coordination, reporting, and repurposing content is formerly repetitive work that AI is now better suited for.
 
 I wanted to see how AI has changed how the best marketers in my network operate. So I created a survey and sent it to the most AI-pilled marketers I know. Most of the responses to this survey are people sourced through my network, people I would objectively say are some of the best builders right now. I supplemented their responses with nearly 20 interviews from [The Marketing Engineer Podcast](https://marketingengineerpodcast.com/). [(Read my full survey methodology here)](#disclosures-and-method).
 
@@ -67,7 +67,7 @@ How advanced are marketers with AI? This was the first question I wanted to answ
 
 93% of marketers I surveyed are building tools, automations, or agents with AI. 
 
-Then I asked what they use AI for most, and let them pick up to three things. 32 people picked building tools or automations. 10 picked writing copy.
+Then I asked what they use AI for most, and let them pick up to three things. 80% picked building tools or automations. 25% picked writing copy.
 
 <survey-chart id="uses"></survey-chart>
 
@@ -75,21 +75,21 @@ On the podcast, Luke Harries told me readers now have an almost allergic reactio
 
 <survey-quote id="luke-harries"></survey-quote>
 
-One of my other guests, Sam Richardson (CRO @ devtool company Ngrok) takes this a step further and says it's rude to send someone a clearly AI-written message.
+One of my other guests, Sam Richard (CRO @ devtool company Ngrok) takes this a step further and says it's rude to send someone a clearly AI-written message.
 
 We're all learning the tells of AI-written content. The frontier models are getting better but unless you are [very sophisticated](https://every.to/also-true-for-humans/how-i-finally-got-ai-to-write-like-me?utm_cta_source=home_main_a_21), none of the frontier models write copy well out of the box. 
 
-The best ROI of AI for markters is when AI agents do the work behind the copy, like scoring event lists, checking 50 old articles against your brand rules, or building an entire landing page that your dev team would never have time to get to.
+The best ROI of AI for marketers is when AI agents do the work behind the copy, like scoring event lists, checking 50 old articles against your brand rules, or building an entire landing page that your dev team would never have time to get to.
 
-Matt Henderson, Head of Marketing at Sentry, told me roughly 40% of his time now goes into building.
+Matt Henderson, Director of Growth at Sentry, told me roughly 40% of his time now goes into building.
 
 <survey-quote id="matt-henderson"></survey-quote>
 
-But you also know when to still do things the human way. Aaron Lu, who was a Growth Engineer at Notion (he's now at SpaceX) when we recorded, says that call is the skill to learn.
+But you also know when to still do things the human way. Aaron Lu, who was AI Product Lead for growth marketing at Notion when we recorded (he's now at SpaceX), says that call is the skill to learn.
 
 <survey-quote id="aaron-lu"></survey-quote>
 
-## Marketers prefer the terminal over the chat box (and the SaaS UI)
+<h2 id="the-terminal-beat-the-chat-box-and-the-saas-ui">Marketers prefer the terminal over the chat box (and the SaaS UI)</h2>
 
 This is the most surprising finding in my survey. 
 
@@ -99,17 +99,17 @@ Half of marketers I surveyed do most of their AI work in a coding agent or termi
 
 And between the two groups, they both use AI differently. 
 
-All 20 terminal people said building tools is one of their top uses. 
+100% of terminal people said building tools is one of their top uses. 
 
-Only 8 of the 16 chat app people did.
+Only 50% of chat app people did.
 
-Almost nobody works inside the AI features that come with other software like Notion or Google Workspace. Two people mostly use AI built into tools like Notion or Google Workspace. One mostly uses a workflow builder like Clay, n8n, or Zapier.
+Almost nobody works inside the AI features that come with other software like Notion or Google Workspace. Only 5% mostly use AI built into those tools, and 3% mostly use a workflow builder like Clay, n8n, or Zapier.
 
 Ravish Agrawal runs growth marketing at Gamma, a product with 100 million users, as a team of one. He connects his tools to Claude and asks questions there, so his channel data and internal data sit in one place.
 
 <survey-quote id="ravish-agrawal"></survey-quote>
 
-Claude is the favorite model by far: 78% of marketers I survey use Claude most often compared to other frontier models. I don't think its necessarily that Claude is so much better than the others, it's that Claude had a huge increase in usage due to their early lead in coding model performance and that's what everyone learned, built skills in, and feels more attached to. There's a switching cost to changing models or harnesses too.
+Claude is the favorite model by far: 78% of marketers I surveyed use Claude most often compared to other frontier models. I don't think it's necessarily that Claude is so much better than the others, it's that Claude had a huge increase in usage due to their early lead in coding model performance and that's what everyone learned, built skills in, and feels more attached to. There's a switching cost to changing models or harnesses too.
 
 <survey-chart id="model"></survey-chart>
 
@@ -121,7 +121,7 @@ Plain files and code are easier to fix than a 40-step visual workflow. When a pr
 
 <h2 id="one-internal-builder-is-replacing-the-next-two-hires">Most teams already have an AI builder</h2>
 
-85% of marketers I surveyed work on a team. Half of those (17 people) say they're the team's primary AI systems builder, and another 8 say a teammate is.
+85% of marketers I surveyed work on a team. Half of those say they're the team's primary AI systems builder, and another 24% say a teammate is.
 
 <survey-chart id="builder"></survey-chart>
 
@@ -130,7 +130,7 @@ As much as I selfishly wanted to see the titles converge towards Marketing Engin
 * Marketing Engineer
 * Content Engineer
 * Head of Growth
-* Member of Marketing Staff, Marketing
+* Member of Marketing Staff
 
 Regardless of title, the job is relatively the same: building tools for marketing teams.
 
@@ -147,7 +147,7 @@ Lucy Hoyle, who runs Growth Circuit with me, hit the limits of shared folders on
 
 <survey-quote id="lucy-hoyle"></survey-quote>
 
-Bigger companies work this way too. [Andy McCutcheon](https://youtu.be/2XpMl9vIiJ0?t=1233), who was at Block (10,000 employees) when we recorded, described one GitHub repo where marketers and engineers both add skills. [Holly Chen](https://www.youtube.com/watch?v=u7CVzssstQw&t=1334) at Samsara (4,000 employees), where the team built 90 AI agents, keeps a shared repo of approved skills that ops and engineering push live.
+Bigger companies work this way too. [Andy McCutcheon](https://youtu.be/2XpMl9vIiJ0?t=1233), who was at Block (about 6,000 employees) when we recorded, described one GitHub repo where marketers and engineers both add skills. [Holly Chen](https://www.youtube.com/watch?v=u7CVzssstQw&t=1334) at Samsara (4,000 employees), where the team built 90 AI agents, keeps a shared repo of approved skills that ops and engineering push live.
 
 AI is also impacting hiring plans for marketing teams. I asked the 20 marketing team leads and founders what AI did to their headcount. 10 hired fewer people than planned, 7 cut headcount, and nobody hired more.
 
@@ -169,11 +169,11 @@ A personal agent is an assistant connected to your email, calendar, or messages.
 
 <survey-chart id="agent"></survey-chart>
 
-The biggest objection to marketers adopting personal agents is trust. 17% of them said they don't trust giving access to their accounts, either email, social, or financial. 
+The biggest objection to marketers adopting personal agents is trust. 58% of the marketers who don't use one said they don't trust giving it access to their accounts, either email, social, or financial. 
 
 ## Pressure is up, and so is optimism
 
-75% of all marketers I surveyed feel much more pressure to use AI now than they did a year ago. It's higher for marketers who primarily use the terminal people (95%). 50% of marketers who use AI in the chat app feel more pressure now compared to a year ago. 
+75% of all marketers I surveyed feel much more pressure to use AI now than they did a year ago. It's higher for marketers who primarily use the terminal (95%). 50% of marketers who use AI in the chat app feel much more pressure now compared to a year ago. 
 
 <survey-chart id="press"></survey-chart>
 
