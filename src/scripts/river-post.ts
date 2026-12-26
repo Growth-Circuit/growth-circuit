@@ -20,17 +20,18 @@ function pulse(element: Element) {
 
 function setUpCopyButton() {
   const button = root.querySelector<HTMLButtonElement>(".copy")!;
-  const label = button.textContent;
+  const text = button.querySelector("span")!;
+  const label = text.textContent;
   button.addEventListener("click", async () => {
     try {
       const response = await fetch(button.dataset.markdown!);
       if (!response.ok) throw new Error(`${response.status}`);
       await navigator.clipboard.writeText(await response.text());
-      button.textContent = "Copied as Markdown";
+      text.textContent = "Copied as Markdown";
     } catch {
-      button.textContent = "Couldn't copy";
+      text.textContent = "Couldn't copy";
     }
-    setTimeout(() => (button.textContent = label), 2500);
+    setTimeout(() => (text.textContent = label), 2500);
   });
 }
 
@@ -313,7 +314,7 @@ function setUpRiver() {
     // y, middle, gap between lines, split
     const points = [
       [0, middle + (phone ? 6 : 30), phone ? 1.8 : 3.4, 0],
-      [phone ? fork.top + 20 : fork.top - 330, middle + (phone ? 6 : 20), phone ? 1.8 : 3.2, 0],
+      [fork.top + (phone ? 20 : 40), middle + (phone ? 6 : 20), phone ? 1.8 : 3.2, 0],
       [fork.bottom - (phone ? 84 : 120), middle, phone ? 2 : 2.9, fork.width * 0.3],
       [fork.bottom - 10, middle, phone ? 2 : 2.9, fork.width * 0.31],
       [takeaways - (phone ? 46 : 20), gutter, gap, 0],
@@ -370,7 +371,7 @@ function setUpRiver() {
       const wave = Math.min(phone ? 3 : 13, gaps[i] * (phone ? 2.2 : 4));
       return middles[i] + offset * gaps[i] + (offset < 0 ? -1 : 1) * splits[i] + Math.sin(y * 0.0031 + offset * 0.16) * wave * 0.6 + Math.sin(y * 0.0014 - offset * 0.09) * wave * 0.7;
     };
-    return { width, height, phone, start: fork.top - (phone ? 4 : 430), forkTop: Math.round(fork.top), x };
+    return { width, height, phone, start: fork.top - (phone ? 4 : 0), forkTop: Math.round(fork.top), x };
   };
 
   const build = () => {
@@ -510,7 +511,7 @@ function setUpRiver() {
         const name = `river-fade-${index}-${top}`;
         const fades = top < start + 400;
         tile.innerHTML = fades
-          ? `<defs><linearGradient id="${name}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${start - top}" y2="${start - top + (phone ? 90 : 300)}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${name}-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${size}"><rect width="${width}" height="${size}" fill="url(#${name})"/></mask></defs><g mask="url(#${name}-mask)">${layer.draw(top, top + size)}</g>`
+          ? `<defs><linearGradient id="${name}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${start - top}" y2="${start - top + (phone ? 90 : 170)}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${name}-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${size}"><rect width="${width}" height="${size}" fill="url(#${name})"/></mask></defs><g mask="url(#${name}-mask)">${layer.draw(top, top + size)}</g>`
           : layer.draw(top, top + size);
         water.appendChild(tile);
         if (still || !(layer.sway || "pulses" in layer)) continue;

@@ -1,6 +1,6 @@
 ---
 title: "How AI is splitting marketers into builders and tastemakers"
-description: "I surveyed 40 marketers who use AI heavily and went back through 17 podcast interviews. Almost all of them build things with AI. Few use it much for writing."
+description: "I asked 40 of the most AI-pilled marketers I know what they do all day. Mostly, they build software."
 publishDate: 2026-12-14
 updatedDate: 2026-12-26
 authors: [nick]
