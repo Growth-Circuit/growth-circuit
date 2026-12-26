@@ -41,7 +41,7 @@ function chartHtml(id: string) {
   const rows = chart.labels
     .map((label, index) => `<tr><th scope="row">${escapeHtml(label)}</th>${groups.map((group) => `<td>${answersFor(chart, group).counts[index]}</td>`).join("")}</tr>`)
     .join("");
-  return `<figure class="flow" id="chart-${id}" data-chart="${id}"><h3>${escapeHtml(chart.title)}</h3><p class="note">${escapeHtml(chart.question)}</p><div class="groups" role="group" aria-label="Show answers from">${buttons}</div>${chart.note ? `<p class="note">${escapeHtml(chart.note)}</p>` : ""}<div class="fan"><svg aria-hidden="true"></svg><ul>${answers}</ul></div><p class="say" aria-live="polite">Tap an answer to follow its stream.</p><details class="numbers"><summary>See every number</summary><div class="scroll"><table><caption>${escapeHtml(tableCaption(chart))}</caption><thead><tr><th scope="col">Answer</th>${head}</tr></thead><tbody>${rows}</tbody></table></div></details></figure>`;
+  return `<figure class="flow" id="chart-${id}" data-chart="${id}"><h3>${escapeHtml(chart.title)}</h3><p class="note">${escapeHtml(chart.question)}</p><div class="groups" role="group" aria-label="Show answers from">${buttons}</div>${chart.note ? `<p class="note">${escapeHtml(chart.note)}</p>` : ""}<div class="fan"><svg aria-hidden="true"></svg><ul>${answers}</ul></div><p class="say" aria-live="polite"></p><details class="numbers"><summary>See every number</summary><div class="scroll"><table><caption>${escapeHtml(tableCaption(chart))}</caption><thead><tr><th scope="col">Answer</th>${head}</tr></thead><tbody>${rows}</tbody></table></div></details></figure>`;
 }
 
 function quoteHtml(id: string) {

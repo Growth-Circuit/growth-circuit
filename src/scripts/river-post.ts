@@ -41,7 +41,6 @@ function setUpChart(figure: HTMLElement) {
   const svg = figure.querySelector("svg")!;
   const rows = all<HTMLElement>(".fan li", figure);
   const say = figure.querySelector(".say")!;
-  const prompt = say.textContent;
   const most = rows.map((_, index) => Math.max(...Object.values(chart.answers).map((answers) => answers.counts[index])));
   let group: SurveyGroup = "all";
   let picked: number | null = null;
@@ -130,7 +129,7 @@ function setUpChart(figure: HTMLElement) {
     svg.classList.toggle("picked", picked !== null);
     for (const path of all<SVGPathElement>("path[data-answer]", svg)) path.classList.toggle("on", Number(path.dataset.answer) === picked);
     if (picked === null) {
-      say.textContent = prompt;
+      say.textContent = "";
       return;
     }
     const who = group === "all" ? "people" : surveyGroups[group].name.toLowerCase();
@@ -261,7 +260,8 @@ function setUpRiver() {
       const fan = figure.querySelector("svg")!.getBoundingClientRect();
       const height = bundleHeight(id, fan.height);
       const into = Math.round(fan.top + fan.height / 2 - origin.top);
-      const out = Math.round(card.bottom - origin.top - height / 2 - 30);
+      // Measured from the link to the table, so opening the table never moves the strands coming out.
+      const out = Math.round(figure.querySelector("summary")!.getBoundingClientRect().bottom - origin.top - height / 2 - 16);
       return { people: surveyCharts[id].answers.all!.people, height, card: card.left - origin.left, from: into - 300, into, out, to: out + 300 };
     });
     // Two charts close together share the space between them.
@@ -531,10 +531,14 @@ function setUpRiver() {
   };
 
   let wait: ReturnType<typeof setTimeout>;
+  let width = root.offsetWidth;
   document.fonts.ready.then(() => {
     build();
     new ResizeObserver(() => {
       clearTimeout(wait);
+      // Opening a table or a stat only changes the height, so redraw before the next frame. A window being dragged can wait.
+      if (root.offsetWidth === width) return build();
+      width = root.offsetWidth;
       wait = setTimeout(build, 160);
     }).observe(root);
   });
