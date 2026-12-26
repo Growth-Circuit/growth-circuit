@@ -117,10 +117,10 @@ const sections = [...story.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id
   #gc-site .river-post .water.in { opacity: 1; }
   #gc-site .river-post .water svg { position: absolute; display: block; max-width: none; overflow: hidden; }
   #gc-site .river-post .water path { fill: none; }
-  /* A pool of light under the mouse, only while it is on the river. */
-  #gc-site .river-post .water .light { opacity: 0; transition: opacity 0.6s ease; -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 95%); mask-image: radial-gradient(closest-side, #000 25%, transparent 95%); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-  #gc-site .river-post .water .light.on { opacity: 1; transition-duration: 0.2s; }
-  #gc-site .river-post .light .halo { filter: blur(9px); }
+  /* A soft light that drifts after the mouse while it is on the river. */
+  #gc-site .river-post .water .bloom { position: absolute; top: -480px; left: -480px; width: 960px; height: 960px; opacity: 0; mask: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.4) 14%, rgba(0, 0, 0, 0.26) 30%, rgba(0, 0, 0, 0.14) 48%, rgba(0, 0, 0, 0.055) 67%, rgba(0, 0, 0, 0.014) 85%, transparent) no-repeat; }
+  #gc-site .river-post .water .light { opacity: 0; mask: radial-gradient(closest-side, #000, rgba(0, 0, 0, 0.8) 20%, rgba(0, 0, 0, 0.5) 42%, rgba(0, 0, 0, 0.2) 64%, rgba(0, 0, 0, 0.05) 82%, transparent 95%) no-repeat; }
+  #gc-site .river-post .light .halo { filter: blur(16px); }
 
   #gc-site .river-post h1,
   #gc-site .river-post h2,

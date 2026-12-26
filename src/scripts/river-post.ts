@@ -225,7 +225,7 @@ function setUpGuide() {
 /**
  * The river is drawn once into the page, so it scrolls with the text and nothing runs per frame.
  * The glow stays put and its edges brighten and dim. Two layers of thin lines drift a few pixels over it. Everything pauses when off screen.
- * With a mouse, the strands under the pointer light up. Only that small patch is redrawn, and only while the pointer moves.
+ * With a mouse, a soft light drifts along the strands after the pointer. Only that patch is redrawn, and only until it settles.
  * On wide screens the river runs through each chart: the strand of everyone who answered leaves, plugs in, and comes back out below.
  */
 function setUpRiver() {
@@ -260,76 +260,121 @@ function setUpRiver() {
     { duration: seconds * 1000, iterations: Infinity, direction: "alternate", easing: "cubic-bezier(.45,0,.55,1)", delay: -offset * seconds * 1000 },
   ];
 
-  // The light that follows the mouse: a soft halo and bright copies of the strands, for one patch of the river.
-  const patch = 380;
+  // The light that drifts after the mouse: a wide bloom that thins out as it spreads, a soft halo along the strands, and brighter copies of the strands.
+  const patch = 600;
+  const bloom = document.createElement("div");
+  bloom.className = "bloom";
   const light = document.createElementNS(svgNs, "svg");
   light.setAttribute("class", "light");
   light.setAttribute("width", String(patch));
   light.setAttribute("height", String(patch));
-  light.innerHTML = `<g class="halo"></g><g></g><g></g>`;
-  const [halo, ...lit] = [...light.children] as SVGGElement[];
+  light.innerHTML = `<defs><clipPath id="river-mouth"><rect width="${patch}" height="${patch}"/></clipPath></defs><g clip-path="url(#river-mouth)"><g class="halo"></g><g></g><g></g></g><g visibility="hidden"></g>`;
+  const [, strandsGroup, feelers] = [...light.children] as SVGElement[];
+  const [halo, ...lit] = [...strandsGroup.children] as SVGGElement[];
+  const mouthRect = light.querySelector("clipPath rect")!;
   /** Blue on the left bank, yellow in the middle, orange on the right. */
   const tint = (offset: number) => {
-    const at = ((offset + edge) / (2 * edge)) * 2;
-    const [from, to] = at < 1 ? [[38, 160, 208], [255, 200, 60]] : [[255, 200, 60], [246, 132, 34]];
-    return `rgb(${from.map((value, i) => Math.round(value + (to[i] - value) * (at % 1 || (at === 2 ? 1 : 0)))).join()})`;
+    const at = Math.max(0, Math.min(1, (offset + edge) / (2 * edge))) * 2;
+    const [from, to] = at < 1 ? [[52, 168, 214], [255, 206, 84]] : [[255, 206, 84], [247, 146, 56]];
+    return `rgb(${from.map((value, i) => Math.round(value + (to[i] - value) * (at < 1 ? at : at - 1))).join()})`;
   };
-  const strand = (parent: SVGGElement, offset: number, width: number) => {
+  const strand = (parent: SVGElement, offset: number, width: number) => {
     const path = document.createElementNS(svgNs, "path");
     path.setAttribute("stroke", tint(offset));
     path.setAttribute("stroke-width", String(width));
-    return parent.appendChild(path);
+    parent.appendChild(path);
+    return { offset, path };
   };
-  const glowing = Array.from({ length: lines }, (_, i) => ({ offset: i - edge, wide: strand(halo, i - edge, 16), thin: strand(lit[i % 2], i - edge, 2) }));
+  const offsets = Array.from({ length: lines }, (_, i) => i - edge);
+  const thin = offsets.map((offset, i) => strand(lit[i % 2], offset, 1.8));
+  const wide = offsets.filter((_, i) => i % 4 === 1).map((offset) => strand(halo, offset, 34));
+  // Never seen. They tell whether the mouse is on the river, and on which strands.
+  const feel = offsets.filter((_, i) => i % 2).map((offset) => strand(feelers, offset, 22));
   let mouse: { x: number; y: number } | null = null;
-  let spot = { x: 0, y: 0, offset: 0 };
+  const spot = { x: 0, y: 0, offset: 0 };
+  const goal = { x: 0, y: 0, offset: 0 };
+  // The brightness follows a second value that follows the mouse, so it starts and ends without a jolt.
+  let rising = 0;
+  let glow = 0;
   let frame = 0;
-  /** Redraws the patch under the mouse, easing toward it, and stops once it catches up. */
-  const shine = () => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      if (!draw || !mouse) return light.classList.remove("on");
-      const origin = root.getBoundingClientRect();
-      const goal = { x: mouse.x - origin.left, y: mouse.y - origin.top };
-      const fresh = !light.classList.contains("on") || Math.hypot(goal.x - spot.x, goal.y - spot.y) > patch / 3;
-      const pace = fresh || still ? 1 : 0.3;
-      spot.x += (goal.x - spot.x) * pace;
-      spot.y += (goal.y - spot.y) * pace;
-      // Whole pixels, or the edge of the patch shows as a hairline.
-      const left = Math.round(spot.x - patch / 2);
-      const top = Math.round(spot.y - patch / 2);
-      light.setAttribute("viewBox", `${left} 0 ${patch} ${patch}`);
-      light.style.transform = `translate(${left}px, ${top}px)`;
-      light.style.clipPath = `inset(${Math.max(0, Math.round(mouth - top))}px 0 0)`;
-      const point = new DOMPoint(goal.x, goal.y - top);
-      const touched: number[] = [];
-      for (const { offset, wide, thin } of glowing) {
-        const path = draw(offset, top, top + patch);
-        wide.setAttribute("d", path);
-        thin.setAttribute("d", path);
-        if (wide.isPointInStroke(point)) touched.push(offset);
-      }
-      light.classList.toggle("on", touched.length > 0);
-      if (touched.length) {
-        const under = touched.reduce((sum, offset) => sum + offset, 0) / touched.length;
-        spot.offset += (under - spot.offset) * pace;
-        for (const { offset, wide, thin } of glowing) {
-          const near = Math.exp(-(((offset - spot.offset) / 9) ** 2));
-          wide.setAttribute("opacity", (0.03 + 0.2 * near).toFixed(3));
-          thin.setAttribute("opacity", (0.2 + 0.8 * near).toFixed(3));
-        }
-        if (Math.hypot(goal.x - spot.x, goal.y - spot.y) > 0.5 || Math.abs(under - spot.offset) > 0.2) shine();
-      }
+  let last = 0;
+
+  /** The average strand under the mouse, or null when it is off the river. */
+  const underMouse = (x: number, y: number) => {
+    const point = new DOMPoint(x, 20);
+    const touched = feel.filter(({ offset, path }) => {
+      path.setAttribute("d", draw!(offset, y - 20, y + 20));
+      return path.isPointInStroke(point);
     });
+    return touched.length ? touched.reduce((sum, { offset }) => sum + offset, 0) / touched.length : null;
+  };
+
+  const shine = (now: number) => {
+    frame = 0;
+    if (!draw) return;
+    const passed = Math.min(50, now - last);
+    last = now;
+    const toward = (time: number) => 1 - Math.exp(-passed / time);
+    const origin = root.getBoundingClientRect();
+    const at = mouse && { x: mouse.x - origin.left, y: mouse.y - origin.top };
+    const under = at && underMouse(at.x, at.y);
+    let target = 0;
+    if (at && under !== null) {
+      Object.assign(goal, at, { offset: under });
+      if (glow < 0.02) Object.assign(spot, goal);
+      // Too far to drift there: fade out here first, then come up at the new place.
+      target = Math.hypot(goal.x - spot.x, goal.y - spot.y) < 340 ? 1 : 0;
+    }
+    const pace = target ? 420 : under === null ? 620 : 260;
+    rising += (target - rising) * toward(pace);
+    glow += (rising - glow) * toward(pace);
+    if (target) {
+      const drift = still ? 1 : toward(320);
+      spot.x += (goal.x - spot.x) * drift;
+      spot.y += (goal.y - spot.y) * drift;
+      spot.offset += (goal.offset - spot.offset) * toward(480);
+    }
+    if (!target && glow < 0.004) {
+      rising = glow = 0;
+      light.style.opacity = bloom.style.opacity = "0";
+      if (under === null) return;
+    }
+
+    // Whole pixels, or the edge of the patch shows as a hairline.
+    const left = Math.round(spot.x - patch / 2);
+    const top = Math.round(spot.y - patch / 2);
+    light.setAttribute("viewBox", `${left} 0 ${patch} ${patch}`);
+    light.style.transform = `translate(${left}px, ${top}px)`;
+    light.style.opacity = bloom.style.opacity = glow.toFixed(3);
+    bloom.style.transform = `translate(${spot.x.toFixed(1)}px, ${spot.y.toFixed(1)}px)`;
+    bloom.style.backgroundColor = tint(spot.offset);
+    mouthRect.setAttribute("x", String(left));
+    mouthRect.setAttribute("y", String(Math.max(0, Math.round(mouth - top))));
+    const near = (offset: number) => Math.exp(-(((offset - spot.offset) / 13) ** 2));
+    for (const { offset, path } of wide) {
+      path.setAttribute("d", draw(offset, top, top + patch));
+      path.setAttribute("opacity", (0.05 + 0.3 * near(offset)).toFixed(3));
+    }
+    for (const { offset, path } of thin) {
+      path.setAttribute("d", draw(offset, top, top + patch));
+      path.setAttribute("opacity", (0.12 + 0.63 * near(offset)).toFixed(3));
+    }
+    const settled = target === 1 && glow > 0.995 && Math.hypot(goal.x - spot.x, goal.y - spot.y) < 0.5 && Math.abs(goal.offset - spot.offset) < 0.1;
+    if (!settled) frame = requestAnimationFrame(shine);
+  };
+  const wake = () => {
+    if (!draw || frame) return;
+    last = performance.now();
+    frame = requestAnimationFrame(shine);
   };
   addEventListener("pointermove", (event) => {
     mouse = event.pointerType === "mouse" ? { x: event.clientX, y: event.clientY } : null;
-    if (draw) shine();
+    wake();
   }, { passive: true });
-  addEventListener("scroll", () => mouse && draw && shine(), { passive: true });
+  addEventListener("scroll", () => mouse && wake(), { passive: true });
   document.documentElement.addEventListener("pointerleave", () => {
     mouse = null;
-    shine();
+    wake();
   });
 
   type Detour = { people: number; height: number; card: number; from: number; into: number; out: number; to: number };
@@ -623,6 +668,7 @@ function setUpRiver() {
     if (!phone) {
       draw = line;
       mouth = source ?? start + 60;
+      water.appendChild(bloom);
       water.appendChild(light);
       for (const animation of sways) animation.cancel();
       sways = still ? [] : layers.filter((layer) => layer.sway).map((layer, odd) => {
@@ -630,7 +676,7 @@ function setUpRiver() {
         animation.startTime = 0;
         return animation;
       });
-      shine();
+      if (mouse) wake();
     }
     requestAnimationFrame(() => water.classList.add("in"));
   };
