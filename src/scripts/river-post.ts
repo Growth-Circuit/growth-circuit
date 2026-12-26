@@ -8,6 +8,17 @@ const all = <T extends Element>(selector: string, parent: Element = root) => [..
 /** Starts and stops with no speed or jolt. */
 const ease = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
 
+/** Where a line of the river is at a height on the page, once it is drawn. Null on phones, where the charts sit too close to branch into. */
+let river: { edge: number; x: (offset: number, y: number) => number } | null = null;
+const joinRiver: Array<() => void> = [];
+
+/** A slow fade in and out. Every part shares a start time, so the river and its branches glow together. */
+function pulse(element: Element) {
+  const animation = element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 3600, iterations: Infinity, direction: "alternate", easing: "cubic-bezier(.45,0,.55,1)" });
+  animation.startTime = 0;
+  return animation;
+}
+
 function setUpCopyButton() {
   const button = root.querySelector<HTMLButtonElement>(".copy")!;
   const label = button.textContent;
@@ -37,9 +48,24 @@ function setUpChart(figure: HTMLElement) {
   let picked: number | null = null;
   let values = [...chart.answers.all!.counts];
   let frame = 0;
-  let box = { width: 0, height: 0, rows: [] as Array<{ middle: number; height: number }> };
+  let people = chart.answers.all!.people;
+  let box = { width: 0, height: 0, left: 0, top: 0, rows: [] as Array<{ middle: number; height: number }> };
 
-  svg.innerHTML = `<defs><linearGradient id="cool-${id}"><stop offset="0" stop-color="#9ccbda" stop-opacity=".55"/><stop offset="1" stop-color="#5aa5bd" stop-opacity=".9"/></linearGradient><linearGradient id="warm-${id}"><stop offset="0" stop-color="#bcd9dc" stop-opacity=".7"/><stop offset=".55" stop-color="#f8c57f"/><stop offset="1" stop-color="#f1a136"/></linearGradient></defs>`;
+  svg.innerHTML = `<defs><linearGradient id="cool-${id}"><stop offset="0" stop-color="#9ccbda" stop-opacity=".55"/><stop offset="1" stop-color="#5aa5bd" stop-opacity=".9"/></linearGradient><linearGradient id="warm-${id}"><stop offset="0" stop-color="#bcd9dc" stop-opacity=".7"/><stop offset=".55" stop-color="#f8c57f"/><stop offset="1" stop-color="#f1a136"/></linearGradient><linearGradient id="branch-${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop offset="0" stop-color="#56a0b8" stop-opacity="0"/><stop offset=".45" stop-color="#6aabc0" stop-opacity=".6"/><stop offset="1" stop-color="#a5cfdb" stop-opacity=".85"/></linearGradient></defs>`;
+  const fade = svg.querySelector(`#branch-${id}`)!;
+  const addBranch = (width: number, opacity: number) => {
+    const path = document.createElementNS(svgNs, "path");
+    path.classList.add("branch");
+    path.style.stroke = `url(#branch-${id})`;
+    path.style.strokeWidth = String(width);
+    path.style.strokeOpacity = String(opacity);
+    svg.appendChild(path);
+    return path;
+  };
+  const branchGlows = [54, 26].map((width) => addBranch(width, 0.16));
+  const branchPulse = addBranch(40, 0.3);
+  if (!still) pulse(branchPulse);
+  const strands = Array.from({ length: people }, () => addBranch(1.2, 1));
   const addPath = (index: number, opacity: number) => {
     const path = document.createElementNS(svgNs, "path");
     path.style.fill = `url(#${chart.highlight.includes(index) ? "warm" : "cool"}-${id})`;
@@ -53,9 +79,12 @@ function setUpChart(figure: HTMLElement) {
 
   const measure = () => {
     const svgBox = svg.getBoundingClientRect();
+    const origin = root.getBoundingClientRect();
     box = {
       width: svgBox.width,
       height: svgBox.height,
+      left: svgBox.left - origin.left,
+      top: svgBox.top - origin.top,
       rows: rows.map((row) => {
         const rowBox = row.getBoundingClientRect();
         return { middle: rowBox.top - svgBox.top + rowBox.height / 2, height: rowBox.height };
@@ -67,10 +96,30 @@ function setUpChart(figure: HTMLElement) {
     const [a, b, c, d] = [startTop, startBottom, endTop, endBottom].map((y) => y.toFixed(2));
     return `M0 ${a}C${far} ${a} ${near} ${c} ${right} ${c}L${right} ${d}C${near} ${d} ${far} ${b} 0 ${b}Z`;
   };
+  /** One strand per person leaves the right side of the river and runs into the chart. Outer strands land on top, so none cross. */
+  const branch = (top: number, bottom: number) => {
+    const from = -300;
+    fade.setAttribute("y1", String(from));
+    fade.setAttribute("y2", String(bottom));
+    const strand = (along: number) => {
+      if (!river) return "";
+      const offset = river.edge * (1 - 1.15 * along);
+      const x = (y: number) => river!.x(offset, box.top + y) - box.left;
+      const end = top + (bottom - top) * along;
+      const [start, bend] = [x(from), x(from + 150)];
+      return `M${start.toFixed(1)} ${from}C${bend.toFixed(1)} ${(from + (end - from) * 0.68).toFixed(1)} ${(bend * 0.62).toFixed(1)} ${end.toFixed(1)} 0 ${end.toFixed(1)}`;
+    };
+    strands.forEach((path, person) => {
+      path.setAttribute("d", person < people ? strand((person + 0.5) / people) : "");
+      path.style.strokeOpacity = String(Math.min(1, Math.max(0, people - person)));
+    });
+    for (const path of [...branchGlows, branchPulse]) path.setAttribute("d", strand(0.5));
+  };
   const draw = () => {
     const total = values.reduce((sum, value) => sum + value, 0) || 1;
     const startGap = Math.min(2.6, (box.height * 0.6) / total);
     let y = (box.height - startGap * total) / 2;
+    branch(y, y + startGap * total);
     values.forEach((value, index) => {
       const { middle, height } = box.rows[index];
       const endGap = Math.min(2.3, (height - 18) / Math.max(most[index], 1));
@@ -93,9 +142,11 @@ function setUpChart(figure: HTMLElement) {
   const glide = () => {
     cancelAnimationFrame(frame);
     const from = [...values];
-    const to = chart.answers[group]!.counts;
+    const { counts: to, people: toPeople } = chart.answers[group]!;
+    const fromPeople = people;
     if (still) {
       values = [...to];
+      people = toPeople;
       draw();
       return;
     }
@@ -104,6 +155,7 @@ function setUpChart(figure: HTMLElement) {
       started ||= now;
       const progress = Math.min(1, (now - started) / 850);
       values = from.map((value, index) => value + (to[index] - value) * ease(progress));
+      people = fromPeople + (toPeople - fromPeople) * ease(progress);
       draw();
       if (progress < 1) frame = requestAnimationFrame(step);
     };
@@ -145,10 +197,12 @@ function setUpChart(figure: HTMLElement) {
       glide();
     });
   }
-  new ResizeObserver(() => {
+  const redraw = () => {
     measure();
     draw();
-  }).observe(svg);
+  };
+  new ResizeObserver(redraw).observe(svg);
+  joinRiver.push(redraw);
   write();
 }
 
@@ -180,9 +234,40 @@ function setUpQuotes() {
   }
 }
 
+/** Marks the section being read, and opens the list from the bar on small screens. */
+function setUpGuide() {
+  const guide = root.querySelector<HTMLElement>(".guide")!;
+  const toggle = guide.querySelector<HTMLButtonElement>(".guide-toggle")!;
+  const links = all<HTMLAnchorElement>("li a", guide);
+  const headings = links.map((link) => document.getElementById(link.hash.slice(1))!);
+  const open = (value: boolean) => toggle.setAttribute("aria-expanded", String(value));
+  const mark = () => {
+    const passed = headings.filter((heading) => heading.getBoundingClientRect().bottom < innerHeight * 0.4).length;
+    const current = Math.max(0, passed - 1);
+    links.forEach((link, index) => (index === current ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current")));
+    toggle.firstElementChild!.textContent = links[current].textContent;
+  };
+  // The tall top margin counts every heading already passed, so a jump down the page is noticed too.
+  const crossing = new IntersectionObserver(mark, { rootMargin: "99999px 0px -60% 0px" });
+  for (const heading of headings) crossing.observe(heading);
+  mark();
+  toggle.addEventListener("click", () => open(toggle.getAttribute("aria-expanded") !== "true"));
+  guide.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("a")) open(false);
+  });
+  document.addEventListener("click", (event) => {
+    if (!guide.contains(event.target as Node)) open(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || toggle.getAttribute("aria-expanded") !== "true") return;
+    open(false);
+    toggle.focus();
+  });
+}
+
 /**
  * The river is drawn once into the page, so it scrolls with the text and nothing runs per frame.
- * The glow stays put. Two layers of thin lines drift a few pixels over it, and pause when off screen.
+ * The glow stays put and its edges brighten and dim. Two layers of thin lines drift a few pixels over it. Everything pauses when off screen.
  */
 function setUpRiver() {
   const water = root.querySelector<HTMLElement>(".water")!;
@@ -321,6 +406,10 @@ function setUpRiver() {
       [[-edge, "96,178,204,.05"], [edge, "246,186,104,.06"]]
         .map(([offset, color]) => [58, 42, 29, 18, 9].map((size) => `<path d="${line(Number(offset), top, bottom)}" stroke="rgba(${color})" stroke-width="${(size * (phone ? 0.34 : 1)).toFixed(1)}"/>`).join(""))
         .join("");
+    const edges = (top: number, bottom: number) =>
+      [[-edge, "72,166,196,.11"], [edge, "246,170,74,.11"]]
+        .map(([offset, color]) => [44, 30, 18, 8].map((size) => `<path d="${line(Number(offset), top, bottom)}" stroke="rgba(${color})" stroke-width="${(size * (phone ? 0.34 : 1)).toFixed(1)}"/>`).join(""))
+        .join("");
     const strands = (odd: number) => (top: number, bottom: number) => {
       let paths = "";
       for (let i = odd; i < lines; i += 2) {
@@ -333,6 +422,7 @@ function setUpRiver() {
     const scale = phone ? 0.3 : 1;
     const layers = [
       { draw: glow, sway: 0, seconds: 0, offset: 0 },
+      ...(still ? [] : [{ draw: edges, sway: 0, seconds: 0, offset: 0, pulses: true }]),
       { draw: strands(0), sway: 4 * scale, seconds: 17, offset: 0 },
       { draw: strands(1), sway: -5 * scale, seconds: 22, offset: 0.35 },
     ];
@@ -360,8 +450,8 @@ function setUpRiver() {
           ? `<defs><linearGradient id="${name}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${start - top}" y2="${start - top + (phone ? 90 : 300)}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${name}-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${size}"><rect width="${width}" height="${size}" fill="url(#${name})"/></mask></defs><g mask="url(#${name}-mask)">${layer.draw(top, top + size)}</g>`
           : layer.draw(top, top + size);
         water.appendChild(tile);
-        if (still || !layer.sway) continue;
-        const animation = tile.animate([{ transform: `translateX(${-layer.sway}px)` }, { transform: `translateX(${layer.sway}px)` }], {
+        if (still || !(layer.sway || "pulses" in layer)) continue;
+        const animation = "pulses" in layer ? pulse(tile) : tile.animate([{ transform: `translateX(${-layer.sway}px)` }, { transform: `translateX(${layer.sway}px)` }], {
           duration: layer.seconds * 1000,
           iterations: Infinity,
           direction: "alternate",
@@ -374,6 +464,8 @@ function setUpRiver() {
         nearby.observe(tile);
       }
     });
+    river = phone ? null : { edge, x };
+    for (const join of joinRiver) join();
     requestAnimationFrame(() => water.classList.add("in"));
   };
 
@@ -390,4 +482,5 @@ function setUpRiver() {
 setUpCopyButton();
 all<HTMLElement>(".flow").forEach(setUpChart);
 setUpQuotes();
+setUpGuide();
 setUpRiver();

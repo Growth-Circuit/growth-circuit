@@ -36,6 +36,25 @@ test("the survey charts and quotes respond, and nothing overlaps on a phone", as
   expect(errors).toEqual([]);
 });
 
+test("the contents follow along, and the charts connect to the river on a computer", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/blog/how-ai-pilled-marketers-use-ai");
+  const guide = page.getByRole("navigation", { name: "In this post" });
+  const toggle = guide.locator(".guide-toggle");
+  await toggle.click();
+  await guide.getByRole("link", { name: "Personal agents" }).click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toHaveText("Personal agents");
+  await expect(page.locator("#chart-agent .branch").last()).toHaveAttribute("d", "");
+  await guide.getByRole("link", { name: "Subscribe free" }).click();
+  await expect(page.locator("#subscribe")).toBeInViewport();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator("#pressure-is-up-and-so-is-optimism").scrollIntoViewIfNeeded();
+  await expect(guide.getByRole("link", { name: "AI builders on teams" })).toBeInViewport();
+  await expect(page.locator("#chart-agent .branch").last()).toHaveAttribute("d", /^M/);
+});
+
 test("the river stays still for people who ask for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/blog/how-ai-pilled-marketers-use-ai");
