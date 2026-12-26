@@ -27,7 +27,7 @@ export function chartGroups(chart: SurveyChart) {
 }
 
 function tableCaption(chart: SurveyChart) {
-  return `${chart.question} Counts of people${chart.pickSeveral ? ", who could pick up to three" : ""}.`;
+  return `${chart.question} Counts of people.`;
 }
 
 function chartHtml(id: string) {
@@ -60,10 +60,14 @@ export function surveyHtml(html: string) {
   return html.replace(chartTag, (_, id) => chartHtml(id)).replace(quoteTag, (_, id) => quoteHtml(id));
 }
 
+/** Tables get quoted on their own, so their columns can't rely on the page to explain "terminal people". */
+const tableGroups: Partial<Record<SurveyGroup, string>> = { term: "Mostly work in a terminal", chat: "Mostly work in a chat app" };
+
 /** The same charts and quotes as Markdown tables and blockquotes, for the `.md` copy of the post. */
 export function surveyMarkdown(body: string) {
   return body
     .replace(/^<h2 id="[^"]*">(.*?)<\/h2>$/gm, "## $1")
+    .replace(/<div class="split">[\s\S]*?<\/div>/g, (block) => block.replace(/^- \*\*(.+?)\*\*/gm, "- **$1:**"))
     .replace(chartTag, (_, id) => {
       const chart = chartById(id);
       const groups = chartGroups(chart);
@@ -73,9 +77,12 @@ export function surveyMarkdown(body: string) {
         "",
         tableCaption(chart),
         "",
-        row(["Answer", ...groups.map((group) => `${surveyGroups[group].name} (${answersFor(chart, group).people})`)]),
+        row(["Answer", ...groups.map((group) => `${tableGroups[group] ?? surveyGroups[group].name} (${answersFor(chart, group).people})`)]),
         row(["---", ...groups.map(() => "---")]),
-        ...chart.labels.map((label, index) => row([label, ...groups.map((group) => answersFor(chart, group).counts[index])])),
+        ...chart.labels.map((label, index) => row([label, ...groups.map((group) => {
+          const count = answersFor(chart, group).counts[index];
+          return group === "all" && !chart.showCounts ? `${count} (${answerLabel(chart, group, index)})` : count;
+        })])),
       ].join("\n");
     })
     .replace(quoteTag, (_, id) => {

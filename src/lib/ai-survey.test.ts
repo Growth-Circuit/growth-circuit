@@ -23,6 +23,14 @@ describe("survey post", () => {
     expect(surveyMarkdown(body)).not.toMatch(/<h2|\*[a-z ]+\*,/);
   });
 
+  it("explains itself to a reader who only sees the Markdown", () => {
+    const text = surveyMarkdown(body);
+    expect(text).toContain("- **Builders:** Make the tools");
+    expect(text).toContain("| Run agents on a schedule | 24 (60%) | 16 |");
+    expect(text).toContain("Mostly work in a terminal (20)");
+    expect(text).not.toMatch(/Terminal people/);
+  });
+
   it("stops the build on an unknown chart or quote", () => {
     expect(() => surveyHtml('<survey-chart id="nope"></survey-chart>')).toThrow("nope");
     expect(() => surveyMarkdown('<survey-quote id="nope"></survey-quote>')).toThrow("nope");

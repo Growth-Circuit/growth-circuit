@@ -320,7 +320,7 @@ test("the AI builders and tastemakers post reads in full without scripts, for pe
   await context.close();
 
   const markdown = await (await request.get(`${surveyPath}.md`)).text();
-  expect(markdown).toContain("| Building tools or automations | 32 |");
+  expect(markdown).toContain("| Building tools or automations | 32 (80%) |");
   expect(markdown).toContain("Luke Harries, Head of Growth, ElevenLabs");
   expect(markdown).not.toMatch(/survey-(chart|quote)|<h2/);
 });
