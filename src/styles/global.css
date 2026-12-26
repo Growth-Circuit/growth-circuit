@@ -4042,23 +4042,23 @@ a.blog-author-name:hover {
   text-decoration-color: var(--pivot-navy);
 }
 
+/* The negative margin keeps the bigger tap area from making the line taller. */
 .blog-author-linkedin {
   display: inline-flex;
   flex-shrink: 0;
-  align-items: center;
-  color: var(--pivot-navy);
-  opacity: 0.72;
-  transition: opacity 160ms ease;
+  margin: -8px 0;
+  padding: 8px;
+  color: #0a66c2;
 }
 
 .blog-author-linkedin:hover {
-  opacity: 1;
+  color: #004182;
 }
 
 .blog-author-linkedin svg {
   display: block;
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  height: 20px;
 }
 
 .blog-author-role {
