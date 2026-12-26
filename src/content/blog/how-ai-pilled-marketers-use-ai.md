@@ -55,9 +55,9 @@ I see marketers splitting into two groups:
 
 </div>
 
-Imagine this as a barbell, with builders on the right and tastemakers on the left. The repetitive work binding them together is in the middle, and it's shrinking. Manual campaign coordination, reporting, and repurposing content is formerly repetitive work that AI is now better suited for.
+Imagine this as a barbell, with builders on the right and tastemakers on the left. The repetitive work binding them together is in the middle, and it's shrinking. Manual campaign coordination, reporting, and repurposing content are repetitive jobs that AI now does better.
 
-I wanted to see how AI has changed how the best marketers in my network operate. So I created a survey and sent it to the most AI-pilled marketers I know. Most of the responses to this survey are people sourced through my network, people I would objectively say are some of the best builders right now. I supplemented their responses with nearly 20 interviews from [The Marketing Engineer Podcast](https://marketingengineerpodcast.com/). [(Read my full survey methodology here)](#disclosures-and-method).
+I wanted to see how AI has changed how the best marketers in my network operate. So I created a survey and sent it to the most AI-pilled marketers I know. Most of the responses to this survey are people sourced through my network, people I would objectively say are some of the best builders right now. I supplemented their responses with 17 interviews from [The Marketing Engineer Podcast](https://marketingengineerpodcast.com/). [(Read my full survey methodology here)](#disclosures-and-method).
 
 <h2 id="marketers-are-building-software-not-generating-copy">Marketers use AI to build more than they use it to write</h2>
 
