@@ -293,6 +293,16 @@ function setUpRiver() {
     });
   };
 
+  /** The header's Subscribe button, when there is clear space beside the title for the river to pour out of it. */
+  const subscribeButton = (origin: DOMRect) => {
+    const button = document.querySelector(".gc-subscribe")?.getBoundingClientRect();
+    if (!button?.width || button.bottom > origin.top) return null;
+    const title = document.createRange();
+    title.selectNodeContents(root.querySelector("h1")!);
+    const x = button.left + button.width / 2 - origin.left;
+    return title.getBoundingClientRect().right - origin.left < x - 70 ? { x, y: Math.round(button.top + button.height / 2 - origin.top) } : null;
+  };
+
   /** Where the middle of the river is at each step down the page, how far apart its lines are, and how wide it splits. */
   const course = () => {
     const origin = root.getBoundingClientRect();
@@ -314,10 +324,12 @@ function setUpRiver() {
     const takeaways = place("#key-takeaways").top + parseFloat(getComputedStyle(opening).paddingTop);
     const advice = place("#what-to-do-if-you-run-a-marketing-team").top;
     const pool = place(".pool");
+    const source = phone ? null : subscribeButton(origin);
     // y, middle, gap between lines, split
     const points = [
-      [0, middle + (phone ? 6 : 30), phone ? 1.8 : 3.4, 0],
-      [fork.top + (phone ? 20 : 40), middle + (phone ? 6 : 20), phone ? 1.8 : 3.2, 0],
+      ...(source
+        ? [[source.y, source.x, 2.2, 0], [source.y + 90, source.x, 2.2, 0], [fork.top + 10, source.x, 2.8, 0]]
+        : [[0, middle + (phone ? 6 : 30), phone ? 1.8 : 3.4, 0], [fork.top + (phone ? 20 : 40), middle + (phone ? 6 : 20), phone ? 1.8 : 3.2, 0]]),
       [fork.bottom - (phone ? 84 : 120), middle, phone ? 2 : 2.9, phone ? split : fork.width * 0.3],
       [fork.bottom + (phone ? -10 : 24), middle, phone ? 2 : 2.9, split],
       [takeaways - (phone ? 46 : 20), gutter, gap, 0],
@@ -374,12 +386,12 @@ function setUpRiver() {
       const wave = Math.min(phone ? 3 : 13, gaps[i] * (phone ? 2.2 : 4));
       return middles[i] + offset * gaps[i] + (offset < 0 ? -1 : 1) * splits[i] + Math.sin(y * 0.0031 + offset * 0.16) * wave * 0.6 + Math.sin(y * 0.0014 - offset * 0.09) * wave * 0.7;
     };
-    return { width, height, phone, start: fork.top - (phone ? 4 : 0), forkTop: Math.round(fork.top), x };
+    return { width, height, phone, start: fork.top - (phone ? 4 : 0), forkTop: Math.round(fork.top), source: source?.y, x };
   };
 
   const build = () => {
-    const { width, height, phone, start, forkTop, x } = course();
-    const key = [width, height, forkTop].join();
+    const { width, height, phone, start, forkTop, source, x } = course();
+    const key = [width, height, forkTop, source].join();
     if (key === drawn) return;
     drawn = key;
     nearby.disconnect();
@@ -494,8 +506,8 @@ function setUpRiver() {
     ];
 
     layers.forEach((layer, index) => {
-      for (let top = 0; top < height; top += tileHeight) {
-        const size = Math.min(tileHeight, height - top);
+      for (let top = source ?? 0, size; top < height; top += size) {
+        size = Math.min(top < 0 ? -top : tileHeight, height - top);
         let left = Infinity;
         let right = -Infinity;
         for (let y = top - 60; y <= top + size + 60; y += 20) {
@@ -512,7 +524,7 @@ function setUpRiver() {
         tile.style.top = `${top}px`;
         tile.style.left = `${left}px`;
         const name = `river-fade-${index}-${top}`;
-        const fades = top < start + 400;
+        const fades = source === undefined && top < start + 400;
         tile.innerHTML = fades
           ? `<defs><linearGradient id="${name}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${start - top}" y2="${start - top + (phone ? 90 : 170)}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${name}-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${size}"><rect width="${width}" height="${size}" fill="url(#${name})"/></mask></defs><g mask="url(#${name}-mask)">${layer.draw(top, top + size)}</g>`
           : layer.draw(top, top + size);

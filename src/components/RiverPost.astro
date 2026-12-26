@@ -86,6 +86,9 @@ const sections = [...story.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id
 </script>
 
 <style is:global>
+  /* The river starts behind the header's Subscribe button, so the sky behind the header belongs to the post. */
+  #gc-site main:has(> .river-post) { overflow: clip visible; }
+  #gc-site .gc-header:has(~ main > .river-post) { background: none; }
   #gc-site .river-post {
     --ink: #17313a;
     --muted: #4d6570;
@@ -96,6 +99,7 @@ const sections = [...story.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id
     --teal: #287f91;
     --line: #b8ced3;
     position: relative;
+    box-shadow: 0 -100px var(--sky);
     color: var(--ink);
     background: linear-gradient(var(--sky), var(--sky) 380px, var(--paper) 1050px) no-repeat var(--paper);
     font-size: 17px;
@@ -105,7 +109,7 @@ const sections = [...story.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id
   #gc-site .river-post .water {
     position: absolute;
     inset: 0;
-    overflow: hidden;
+    overflow: clip visible;
     pointer-events: none;
     opacity: 0;
     transition: opacity 1.4s ease;
