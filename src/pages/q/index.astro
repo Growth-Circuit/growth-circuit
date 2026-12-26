@@ -1,9 +1,10 @@
 ---
+import QuestionForm from "@/components/QuestionForm.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { formatBlogDate } from "@/lib/blog";
-import { liveSources, type ForumBindings } from "@/lib/forum-research/feed";
+import { liveContent, type ForumBindings } from "@/lib/forum-research/feed";
 import { QUESTIONS_DESCRIPTION } from "@/lib/page-copy";
-import { questionPath, withLiveSources } from "@/lib/questions";
+import { questionPath, withLiveContent } from "@/lib/questions";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { getCollection } from "astro:content";
 import { env } from "cloudflare:workers";
@@ -12,9 +13,9 @@ import { env } from "cloudflare:workers";
 export const prerender = false;
 Astro.response.headers.set("Cache-Control", "public, max-age=60");
 
-const live = await liveSources(env as unknown as ForumBindings);
+const live = await liveContent(env as unknown as ForumBindings);
 const questions = (await getCollection("questions"))
-  .map((entry) => ({ id: entry.id, ...withLiveSources(entry.id, entry.data, live) }))
+  .map((entry) => ({ id: entry.id, ...withLiveContent(entry.id, entry.data, live) }))
   .sort((a, b) => b.pageUpdated.localeCompare(a.pageUpdated) || a.question.localeCompare(b.question));
 ---
 
@@ -42,10 +43,13 @@ const questions = (await getCollection("questions"))
         </li>
       ))}
     </ol>
+    <QuestionForm />
   </section>
 </BaseLayout>
 
 <style>
   :global(#gc-site) .q-index { padding-top: 48px; }
   :global(#gc-site) .q-index ol { border-top: 0; }
+  :global(#gc-site) .q-index { padding-bottom: 72px; }
+  .q-index :global(.q-form) { max-width: 820px; margin-top: 48px; }
 </style>

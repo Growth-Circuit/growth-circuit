@@ -379,7 +379,7 @@ describe("publishing without review", () => {
   it("adds live sources to the public feed without our settings", async () => {
     const { store } = createStore();
     await store.submit(submission({ sources: [good("https://example.com/a", { published_at: "2026-12-22" }), good("https://example.com/known")] }), [], true, { "https://example.com/a": pass, "https://example.com/known": pass });
-    const [feed] = publicFeed([{ ...question, auto_publish: true }], await store.live());
+    const [feed] = publicFeed([{ ...question, auto_publish: true }], { sources: await store.live(), replies: [] });
     expect(feed).not.toHaveProperty("auto_publish");
     expect(feed.entries.map((item) => item.source_url)).toEqual(["https://example.com/a", "https://growthcircuit.club/blog/a"]);
   });
@@ -519,5 +519,67 @@ describe("publishing everything in review", () => {
     await store.unpublishAll(pending.map(({ id }) => id));
     expect(await store.live()).toEqual([]);
     expect((await store.inbox()).pending.map((item) => item.url).sort()).toEqual(["https://example.com/a", "https://example.com/idea"]);
+  });
+});
+
+describe("replies from question pages", () => {
+  const reply = { question_slug: question.slug, name: "Sam Lee", linkedin: "https://www.linkedin.com/in/samlee", text: "We ran 400 calls through it and it held up.", person: null };
+
+  it("keeps a reply off the site until someone publishes it", async () => {
+    const { store } = createStore();
+    expect(await store.addReply(reply)).toBe("added");
+    expect(await store.addReply(reply)).toBe("duplicate");
+    expect(await store.liveReplies()).toEqual([]);
+    const [waiting] = (await store.inbox()).replies;
+    expect(waiting).toMatchObject({ name: "Sam Lee", state: "pending", person: null });
+
+    await store.decideReply(waiting.id, "live", "nick", question);
+    expect(await store.liveReplies()).toEqual([{ id: waiting.id, question_slug: question.slug, name: "Sam Lee", linkedin: reply.linkedin, text: reply.text, date: "2026-12-24", added: "2026-12-24" }]);
+    const [feed] = publicFeed([question], { sources: [], replies: await store.liveReplies() });
+    expect(feed.entries[0]).toMatchObject({ kind: "member", author: "Sam Lee", source_url: `${question.url}#${waiting.id}` });
+
+    await store.decideReply(waiting.id, "dropped", "nick", question);
+    expect(await store.liveReplies()).toEqual([]);
+  });
+
+  it("tells Grok Bot once, even after an undo", async () => {
+    const { store } = createStore();
+    await store.addReply(reply);
+    const { id } = (await store.inbox()).replies[0];
+    await store.alarm();
+    expect(fetchMock).not.toHaveBeenCalled();
+    await store.decideReply(id, "live", "nick", question);
+    await store.decideReply(id, "pending", "nick", question);
+    await store.decideReply(id, "live", "nick", question);
+    await store.alarm();
+    expect(sentBodies()).toHaveLength(1);
+    expect(sentBodies()[0]).toMatchObject({ event: "reply.created", post: { text: reply.text }, question: { slug: question.slug } });
+    // Their LinkedIn stays with us.
+    expect(JSON.stringify(sentBodies()[0])).not.toContain("linkedin.com");
+  });
+
+  it("keeps a new question on the list without putting it on a page", async () => {
+    const { store } = createStore();
+    await store.addReply({ ...reply, question_slug: null });
+    const { id } = (await store.inbox()).replies[0];
+    await store.decideReply(id, "live", "nick");
+    expect(await store.liveReplies()).toEqual([]);
+    expect((await store.inbox()).liveReplies).toMatchObject([{ id, question_slug: null }]);
+    await store.decideReply(id, "done", "nick");
+    expect((await store.inbox()).liveReplies).toEqual([]);
+  });
+
+  it("links everything from one LinkedIn profile to the same person", async () => {
+    const { store } = createStore();
+    await store.addReply(reply);
+    await store.addReply({ ...reply, text: "A second thing we found out." });
+    await store.linkPerson(reply.linkedin, { id: 7, name: "Sam Lee", role: "Growth, Acme" });
+    expect((await store.inbox()).replies.map((item) => item.person?.role)).toEqual(["Growth, Acme", "Growth, Acme"]);
+  });
+
+  it("stops taking replies when 100 are waiting", async () => {
+    const { store } = createStore();
+    for (let index = 0; index < 100; index += 1) await store.addReply({ ...reply, text: `Reply number ${index}` });
+    expect(await store.addReply(reply)).toBe("full");
   });
 });

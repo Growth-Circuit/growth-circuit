@@ -10,10 +10,10 @@ if (!Astro.locals.researchAdmin) return new Response("Not found", { status: 404 
 const inbox = await loadInbox(env as unknown as ForumBindings);
 ---
 
-<BaseLayout title="Research inbox" description="Review what Grok Bot found." path="/admin/research" bodyClass="sky-page pivot-page" noindex>
+<BaseLayout title="Research inbox" description="Review replies and what Grok Bot found." path="/admin/research" bodyClass="sky-page pivot-page" noindex>
   <header class="shell listing-hero listing-hero--compact">
     <h1>Research inbox</h1>
-    <p>Grok Bot finds sources for our questions. Jev grades them, and you have the final say.</p>
+    <p>Replies from the question pages, and sources Grok Bot found. You have the final say.</p>
   </header>
   <ResearchInbox client:load csrfToken={Astro.locals.csrfToken} initial={inbox} />
 </BaseLayout>
@@ -36,6 +36,7 @@ const inbox = await loadInbox(env as unknown as ForumBindings);
   .ri-card p { margin-top: 10px; font-size: 16px; }
   .ri-card .ri-meta, .ri-activity .ri-meta { margin-top: 4px; color: var(--sky-muted); font-size: 14px; }
   .ri-card blockquote { margin: 14px 0 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--theme-sun); font-size: 16px; line-height: 1.55; }
+  .ri-text { white-space: pre-line; }
   .ri-for { font-size: 14px !important; margin: 0 !important; }
   .ri-tag { display: inline-block; margin-right: 8px; padding: 3px 11px; border-radius: 999px; background: #d6e5d2; font-size: 13px; font-weight: 650; }
   .ri-tag--warn { background: #fbdca9; }

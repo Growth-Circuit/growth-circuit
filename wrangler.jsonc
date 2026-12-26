@@ -31,6 +31,10 @@
       "allowed_sender_addresses": ["auth@growthcircuit.club"]
     }
   ],
+  // Nick's CRM. Only matches and adds people by LinkedIn. Deploy the CRM first if it needs a new method.
+  "services": [
+    { "binding": "NICK_CRM", "service": "rolodex", "entrypoint": "GrowthCircuit" }
+  ],
   // Encrypted server binding required at deploy time: SUPABASE_SERVICE_ROLE_KEY
   // Forum research stays off until these secrets are set: FORUM_RESEARCH_WEBHOOK_URL, FORUM_RESEARCH_WEBHOOK_KEY, FORUM_RESEARCH_MCP_KEY
   "routes": [

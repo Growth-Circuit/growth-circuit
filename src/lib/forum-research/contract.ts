@@ -200,3 +200,33 @@ export type LiveSource = Pick<SourceRow, "id" | "url" | "title" | "author" | "pu
   /** YYYY-MM-DD */
   added: string;
 };
+
+/** The person in Nick's CRM with the LinkedIn profile someone sent. */
+export type ReplyPerson = { id: number; name: string; role: string | null };
+
+/** What a visitor sent through the form on a question page, or on `/q` when they asked something new. */
+export type ReplyRow = {
+  id: string;
+  /** Null when it's a new question. */
+  question_slug: string | null;
+  name: string;
+  linkedin: string;
+  text: string;
+  /** `live` is on the page, or kept when it's a new question. `done` clears a kept question off the list. */
+  state: "pending" | "live" | "dropped" | "done";
+  /** Null when they aren't in the CRM, or we couldn't check. */
+  person: ReplyPerson | null;
+  created_at: number;
+  reviewed_at: number | null;
+};
+
+/** A reply shown on its question page. */
+export type LiveReply = Pick<ReplyRow, "id" | "name" | "linkedin" | "text"> & {
+  question_slug: string;
+  /** YYYY-MM-DD, when they wrote it. */
+  date: string;
+  /** YYYY-MM-DD, when it went live. */
+  added: string;
+};
+
+export type LiveContent = { sources: LiveSource[]; replies: LiveReply[] };

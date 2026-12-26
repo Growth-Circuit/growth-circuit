@@ -1,5 +1,6 @@
 import { blogAttendees } from "./blog-attendees";
 import { featuredMembers } from "./featured-community";
+import { normalizeLinkedInProfile } from "../lib/linkedin";
 
 /**
  * Attendees named in blog posts, rendered via `PostMembers.astro` the same
@@ -100,6 +101,12 @@ export const communityMembers = [...registry.values()];
 
 export function communityMemberById(id: string) {
   return registry.get(id) ?? null;
+}
+
+const byLinkedIn = new Map(communityMembers.map((member) => [normalizeLinkedInProfile(member.linkedin)?.toLowerCase(), member]));
+
+export function communityMemberByLinkedIn(profile: string) {
+  return byLinkedIn.get(profile.toLowerCase()) ?? null;
 }
 
 export function unknownCommunityMemberIds(ids: string[]) {
