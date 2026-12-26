@@ -295,11 +295,12 @@ function setUpRiver() {
       const pace = fresh || still ? 1 : 0.3;
       spot.x += (goal.x - spot.x) * pace;
       spot.y += (goal.y - spot.y) * pace;
-      const left = spot.x - patch / 2;
-      const top = spot.y - patch / 2;
-      light.setAttribute("viewBox", `${left.toFixed(1)} 0 ${patch} ${patch}`);
-      light.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
-      light.style.clipPath = `inset(${Math.max(0, mouth - top).toFixed(1)}px 0 0)`;
+      // Whole pixels, or the edge of the patch shows as a hairline.
+      const left = Math.round(spot.x - patch / 2);
+      const top = Math.round(spot.y - patch / 2);
+      light.setAttribute("viewBox", `${left} 0 ${patch} ${patch}`);
+      light.style.transform = `translate(${left}px, ${top}px)`;
+      light.style.clipPath = `inset(${Math.max(0, Math.round(mouth - top))}px 0 0)`;
       const point = new DOMPoint(goal.x, goal.y - top);
       const touched: number[] = [];
       for (const { offset, wide, thin } of glowing) {
