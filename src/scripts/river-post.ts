@@ -51,8 +51,8 @@ function setUpChart(figure: HTMLElement) {
   let people = chart.answers.all!.people;
   let box = { width: 0, height: 0, left: 0, top: 0, rows: [] as Array<{ middle: number; height: number }> };
 
-  svg.innerHTML = `<defs><linearGradient id="cool-${id}"><stop offset="0" stop-color="#9ccbda" stop-opacity=".55"/><stop offset="1" stop-color="#5aa5bd" stop-opacity=".9"/></linearGradient><linearGradient id="warm-${id}"><stop offset="0" stop-color="#bcd9dc" stop-opacity=".7"/><stop offset=".55" stop-color="#f8c57f"/><stop offset="1" stop-color="#f1a136"/></linearGradient><linearGradient id="branch-${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop offset="0" stop-color="#56a0b8" stop-opacity="0"/><stop offset=".45" stop-color="#6aabc0" stop-opacity=".6"/><stop offset="1" stop-color="#a5cfdb" stop-opacity=".85"/></linearGradient></defs>`;
-  const fade = svg.querySelector(`#branch-${id}`)!;
+  svg.innerHTML = `<defs><linearGradient id="cool-${id}"><stop offset="0" stop-color="#9ccbda" stop-opacity=".55"/><stop offset="1" stop-color="#5aa5bd" stop-opacity=".9"/></linearGradient><linearGradient id="warm-${id}"><stop offset="0" stop-color="#bcd9dc" stop-opacity=".7"/><stop offset=".55" stop-color="#f8c57f"/><stop offset="1" stop-color="#f1a136"/></linearGradient><linearGradient id="branch-${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop offset=".15" stop-color="#6fb0c5" stop-opacity="0"/><stop offset=".62" stop-color="#7fbacc" stop-opacity=".6"/><stop offset="1" stop-color="#9ccbda" stop-opacity=".55"/></linearGradient><linearGradient id="branch-pulse-${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop offset=".2" stop-color="#6fb0c5" stop-opacity="0"/><stop offset=".65" stop-color="#6fb0c5" stop-opacity=".3"/><stop offset="1" stop-color="#9ccbda" stop-opacity="0"/></linearGradient></defs>`;
+  const fades = all(`#branch-${id}, #branch-pulse-${id}`, svg);
   const addBranch = (width: number, opacity: number) => {
     const path = document.createElementNS(svgNs, "path");
     path.classList.add("branch");
@@ -62,10 +62,18 @@ function setUpChart(figure: HTMLElement) {
     svg.appendChild(path);
     return path;
   };
-  const branchGlows = [54, 26].map((width) => addBranch(width, 0.16));
-  const branchPulse = addBranch(40, 0.3);
+  const join = (window as any).__join ?? "a";
+  root.dataset.join = join;
+  const opening = addBranch(3, 1);
+  opening.style.stroke = "#fff";
+  const branchBand = addBranch(0, 0);
+  const branchPulse = addBranch(0, 0);
+  branchBand.style.fill = `url(#branch-${id})`;
+  branchPulse.style.fill = `url(#branch-pulse-${id})`;
   if (!still) pulse(branchPulse);
   const strands = Array.from({ length: people }, () => addBranch(1.2, 1));
+  const port = document.createElementNS(svgNs, "rect");
+  port.classList.add("port");
   const addPath = (index: number, opacity: number) => {
     const path = document.createElementNS(svgNs, "path");
     path.style.fill = `url(#${chart.highlight.includes(index) ? "warm" : "cool"}-${id})`;
@@ -97,29 +105,43 @@ function setUpChart(figure: HTMLElement) {
     return `M0 ${a}C${far} ${a} ${near} ${c} ${right} ${c}L${right} ${d}C${near} ${d} ${far} ${b} 0 ${b}Z`;
   };
   /** One strand per person leaves the right side of the river and runs into the chart. Outer strands land on top, so none cross. */
-  const branch = (top: number, bottom: number) => {
+  const branch = (top: number, bottom: number, total: number) => {
     const from = -300;
-    fade.setAttribute("y1", String(from));
-    fade.setAttribute("y2", String(bottom));
+    for (const fade of fades) {
+      fade.setAttribute("y1", String(from));
+      fade.setAttribute("y2", String(top));
+    }
     const strand = (along: number) => {
-      if (!river) return "";
-      const offset = river.edge * (1 - 1.15 * along);
+      if (!river) return null;
+      const offset = river.edge * (1 - 0.85 * along);
       const x = (y: number) => river!.x(offset, box.top + y) - box.left;
       const end = top + (bottom - top) * along;
       const [start, bend] = [x(from), x(from + 150)];
-      return `M${start.toFixed(1)} ${from}C${bend.toFixed(1)} ${(from + (end - from) * 0.68).toFixed(1)} ${(bend * 0.62).toFixed(1)} ${end.toFixed(1)} 0 ${end.toFixed(1)}`;
+      return [`${start.toFixed(1)} ${from}`, `${bend.toFixed(1)} ${(from + (end - from) * 0.7).toFixed(1)}`, `${(bend * 0.6).toFixed(1)} ${end.toFixed(1)}`, `0 ${end.toFixed(1)}`];
     };
+    const line = (points: string[] | null) => (points ? `M${points[0]}C${points.slice(1).join(" ")}` : "");
     strands.forEach((path, person) => {
-      path.setAttribute("d", person < people ? strand((person + 0.5) / people) : "");
+      path.setAttribute("d", person < people ? line(strand((person + 0.5) / people)) : "");
       path.style.strokeOpacity = String(Math.min(1, Math.max(0, people - person)));
     });
-    for (const path of [...branchGlows, branchPulse]) path.setAttribute("d", strand(0.5));
+    const [upper, lower] = [strand(0), strand(1)];
+    const band = upper && lower ? `${line(upper)}L${lower[3]}C${lower[2]} ${lower[1]} ${lower[0]}Z` : "";
+    branchBand.setAttribute("d", band);
+    // People could pick several answers on one chart, so it has more lines inside than out. A fuller band evens out the color.
+    branchBand.style.fillOpacity = String(0.28 + 0.45 * Math.max(0, 1 - people / total));
+    branchPulse.setAttribute("d", band);
+    opening.setAttribute("d", river && join !== "b" ? `M-.5 ${top - 1}V${bottom + 1}` : "");
+    if (join === "b") {
+      if (!port.isConnected) svg.appendChild(port);
+      const box = river ? { x: -7, y: top - 9, width: 14, height: bottom - top + 18, rx: 7 } : { width: 0, height: 0 };
+      for (const [name, value] of Object.entries(box)) port.setAttribute(name, String(value));
+    }
   };
   const draw = () => {
     const total = values.reduce((sum, value) => sum + value, 0) || 1;
     const startGap = Math.min(2.6, (box.height * 0.6) / total);
     let y = (box.height - startGap * total) / 2;
-    branch(y, y + startGap * total);
+    branch(y, y + startGap * total, total);
     values.forEach((value, index) => {
       const { middle, height } = box.rows[index];
       const endGap = Math.min(2.3, (height - 18) / Math.max(most[index], 1));
