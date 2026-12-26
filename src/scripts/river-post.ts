@@ -306,7 +306,10 @@ function setUpRiver() {
     const fork = place(".fork");
     const gutter = phone ? 20 : Math.max(110, place(".column").left * 0.47);
     const gap = phone ? 0.55 : 2.9;
-    const middle = fork.left + fork.width * (phone ? 0.5 : 0.54);
+    const [builders, tastemakers] = [place(".fork span"), place(".fork span + span")].map((label) => label.left + label.width / 2);
+    // On phones each stream runs through the middle of its label.
+    const middle = phone ? (builders + tastemakers) / 2 : fork.left + fork.width * 0.54;
+    const split = phone ? (tastemakers - builders) / 2 - 8 : fork.width * 0.31;
     const opening = root.querySelector("#key-takeaways")!;
     const takeaways = place("#key-takeaways").top + parseFloat(getComputedStyle(opening).paddingTop);
     const advice = place("#what-to-do-if-you-run-a-marketing-team").top;
@@ -315,8 +318,8 @@ function setUpRiver() {
     const points = [
       [0, middle + (phone ? 6 : 30), phone ? 1.8 : 3.4, 0],
       [fork.top + (phone ? 20 : 40), middle + (phone ? 6 : 20), phone ? 1.8 : 3.2, 0],
-      [fork.bottom - (phone ? 84 : 120), middle, phone ? 2 : 2.9, fork.width * 0.3],
-      [fork.bottom - 10, middle, phone ? 2 : 2.9, fork.width * 0.31],
+      [fork.bottom - (phone ? 84 : 120), middle, phone ? 2 : 2.9, phone ? split : fork.width * 0.3],
+      [fork.bottom + (phone ? -10 : 24), middle, phone ? 2 : 2.9, split],
       [takeaways - (phone ? 46 : 20), gutter, gap, 0],
     ];
     if (!phone) {
