@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   fetchLiveJobsDataset,
   formatLiveJobSalary,
@@ -129,7 +129,7 @@ describe("live-jobs loader", () => {
   });
 
   it("returns null gracefully when the upstream feed fails or returns invalid data", async () => {
-    const failed = await fetchLiveJobsDataset(async () => new Response("nope", { status: 503 }));
+    const failed = await fetchLiveJobsDataset(async () => new Response("nope", { status: 503 }), 0);
     expect(failed).toBeNull();
 
     const invalid = await fetchLiveJobsDataset(async () => Response.json({ schema_version: 99 }));
@@ -137,5 +137,14 @@ describe("live-jobs loader", () => {
 
     const ok = await fetchLiveJobsDataset(async () => Response.json(samplePayload));
     expect(ok?.jobs).toHaveLength(3);
+  });
+
+  it("tries again when a request fails", async () => {
+    const flaky = vi.fn<typeof fetch>()
+      .mockRejectedValueOnce(new Error("timeout"))
+      .mockResolvedValueOnce(new Response("nope", { status: 503 }))
+      .mockResolvedValueOnce(Response.json(samplePayload));
+    expect((await fetchLiveJobsDataset(flaky, 0))?.jobs).toHaveLength(3);
+    expect(flaky).toHaveBeenCalledTimes(3);
   });
 });

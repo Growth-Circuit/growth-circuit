@@ -219,24 +219,28 @@ export function liveJobsItemListJsonLd(dataset: LiveJobsDataset) {
 
 let cachedPromise: Promise<LiveJobsDataset | null> | undefined;
 
-export async function fetchLiveJobsDataset(fetchImpl: typeof fetch = fetch): Promise<LiveJobsDataset | null> {
+export async function fetchLiveJobsDataset(fetchImpl: typeof fetch = fetch, retryDelayMs = 2000): Promise<LiveJobsDataset | null> {
   if (fetchImpl === fetch && cachedPromise) return cachedPromise;
 
+  // One failed request would publish the archived newsletter list instead, so try three times.
   const run = async (): Promise<LiveJobsDataset | null> => {
-    try {
-      const response = await fetchImpl(LIVE_JOBS_FEED_URL, {
-        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-        headers: {
-          Accept: "application/json",
-          "User-Agent": "GrowthCircuit/1.0 (+https://growthcircuit.club)",
-        },
-      });
-      if (!response.ok) return null;
-      const json = (await response.json()) as unknown;
-      return parseLiveJobsDataset(json);
-    } catch {
-      return null;
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      if (attempt > 1) await new Promise((resolve) => setTimeout(resolve, retryDelayMs * (attempt - 1)));
+      try {
+        const response = await fetchImpl(LIVE_JOBS_FEED_URL, {
+          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+          headers: {
+            Accept: "application/json",
+            "User-Agent": "GrowthCircuit/1.0 (+https://growthcircuit.club)",
+          },
+        });
+        if (response.ok) return parseLiveJobsDataset((await response.json()) as unknown);
+        console.warn(`[jobs] list request failed with ${response.status} (try ${attempt} of 3)`);
+      } catch (error) {
+        console.warn(`[jobs] list request failed: ${error instanceof Error ? error.name : "unknown"} (try ${attempt} of 3)`);
+      }
     }
+    return null;
   };
 
   const promise = run();
