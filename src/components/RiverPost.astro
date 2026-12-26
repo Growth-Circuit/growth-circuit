@@ -170,8 +170,12 @@ const sections = [...story.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id
   #gc-site .river-post .copytext > :is(ul, ol) > li { margin-bottom: 0.6em; }
   #gc-site .river-post #key-takeaways + ul { margin-bottom: 52px; padding: 0; list-style: none; }
   #gc-site .river-post #key-takeaways + ul li { margin: 0; padding: 11px 0; border-top: 1px solid var(--line); }
-  #gc-site .river-post .split ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; margin: 4px 0 26px; padding: 0; list-style: none; }
-  #gc-site .river-post .split strong { display: block; margin-bottom: 4px; font-size: 22px; font-weight: 750; }
+  /* A two-column table. The colors match the river: blue for builders, amber for tastemakers. */
+  #gc-site .river-post .split ul { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; margin: 8px 0 30px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; list-style: none; }
+  #gc-site .river-post .split li { margin: 0; padding: 0 20px 18px; }
+  #gc-site .river-post .split li + li { border-left: 1px solid var(--line); }
+  #gc-site .river-post .split strong { display: block; margin: 0 -20px 14px; padding: 11px 20px; border-bottom: 1px solid var(--line); background: var(--sky); font-size: 18px; font-weight: 750; }
+  #gc-site .river-post .split li + li strong { background: #fdebcf; }
 
   #gc-site .river-post .flow { position: relative; margin: 38px 0 46px; padding: 26px 28px 14px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(119, 183, 203, 0.38), 0 0 50px rgba(119, 183, 203, 0.3); }
   #gc-site .river-post .port { position: absolute; left: -7px; width: 14px; border: 1.5px solid var(--deep); border-radius: 7px; background: #fff; pointer-events: none; }
@@ -272,6 +276,13 @@ const sections = [...story.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id
     #gc-site .river-post .source { margin-left: 68px; }
     #gc-site .river-post .say:empty { display: none; }
     #gc-site .river-post .pool { height: 400px; }
+  }
+
+  @media (max-width: 600px) {
+    #gc-site .river-post .split ul { grid-template-columns: 1fr; }
+    #gc-site .river-post .split li { padding: 0 16px 14px; }
+    #gc-site .river-post .split li + li { border-top: 1px solid var(--line); border-left: 0; }
+    #gc-site .river-post .split strong { margin: 0 -16px 12px; padding: 9px 16px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
