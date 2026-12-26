@@ -128,6 +128,19 @@ describe("live-jobs loader", () => {
     expect(jsonLd.itemListElement[1].item.jobLocationType).toBe("TELECOMMUTE");
   });
 
+  it("pairs each city with its own country", () => {
+    const [job] = parseLiveJobsDataset(samplePayload)!.jobs;
+    const item = (extra: object) => liveJobsItemListJsonLd({ ...parseLiveJobsDataset(samplePayload)!, jobs: [{ ...job, ...extra }] }).itemListElement[0].item;
+    const addresses = (extra: object) => item(extra).jobLocation?.map(({ address }) => [address.addressLocality, address.addressCountry]);
+    const both = { cities: ["New York", "London"], country: ["GB", "US"] };
+    expect(addresses({ ...both, places: [{ city: "New York", country: "US" }, { city: "London", country: "GB" }] })).toEqual([["New York", "US"], ["London", "GB"]]);
+    expect(addresses(both)).toEqual([["New York", undefined], ["London", undefined]]);
+
+    const remote = item({ remote: true, workplace: "remote", places: [{ city: "San Mateo", country: "US" }, { city: null, country: "US" }, { city: null, country: "CA" }] });
+    expect(remote.jobLocation).toHaveLength(1);
+    expect(remote.applicantLocationRequirements?.map(({ name }) => name)).toEqual(["US", "CA"]);
+  });
+
   it("returns null gracefully when the upstream feed fails or returns invalid data", async () => {
     const failed = await fetchLiveJobsDataset(async () => new Response("nope", { status: 503 }), 0);
     expect(failed).toBeNull();

@@ -43,6 +43,7 @@ export const liveJobSchema = z.object({
   is_nyc: z.boolean().default(false),
   cities: z.array(z.string().trim()).default([]),
   country: z.union([z.string().trim(), z.array(z.string().trim())]).nullable().optional(),
+  places: z.array(z.object({ city: z.string().trim().nullable(), country: z.string().trim().nullable() })).optional(),
 });
 
 export const liveJobsDatasetSchema = z.object({
@@ -159,6 +160,14 @@ function schemaEmploymentType(value: string | null | undefined): string {
   }
 }
 
+/** Each city with its own country. Lists without `places` only name a country when the job has just one. */
+function jobPlaces(job: LiveJob) {
+  if (job.places) return job.places;
+  const countries = normalizeCountries(job.country);
+  const country = countries.length === 1 ? countries[0] : null;
+  return job.cities.length ? job.cities.map((city) => ({ city, country })) : countries.map((only) => ({ city: null, country: only }));
+}
+
 export function liveJobsItemListJsonLd(dataset: LiveJobsDataset) {
   return {
     "@context": "https://schema.org",
@@ -166,20 +175,18 @@ export function liveJobsItemListJsonLd(dataset: LiveJobsDataset) {
     name: "Growth Circuit Marketing & GTM Engineer Jobs",
     numberOfItems: dataset.jobs.length,
     itemListElement: dataset.jobs.map((job, index) => {
-      const countries = normalizeCountries(job.country);
-      const primaryCountry = countries[0];
-      const primaryCity = job.cities[0];
-      const jobLocation =
-        primaryCity || primaryCountry
-          ? {
-              "@type": "Place",
-              address: {
-                "@type": "PostalAddress",
-                ...(primaryCity ? { addressLocality: primaryCity } : {}),
-                ...(primaryCountry ? { addressCountry: primaryCountry } : {}),
-              },
-            }
-          : undefined;
+      const remote = job.remote || job.workplace === "remote";
+      const places = jobPlaces(job);
+      // A remote job's countries say where you can live, not where the office is.
+      const jobLocation = places.filter((place) => place.city || !remote).map(({ city, country }) => ({
+        "@type": "Place",
+        address: {
+          "@type": "PostalAddress",
+          ...(city ? { addressLocality: city } : {}),
+          ...(country ? { addressCountry: country } : {}),
+        },
+      }));
+      const remoteCountries = remote ? [...new Set(places.filter((place) => !place.city).map((place) => place.country))] : [];
 
       const baseSalary =
         job.salary && (job.salary.min || job.salary.max)
@@ -208,8 +215,9 @@ export function liveJobsItemListJsonLd(dataset: LiveJobsDataset) {
           datePosted: job.posted_at || job.first_seen,
           employmentType: schemaEmploymentType(job.employment_type),
           url: job.apply_url,
-          ...(job.remote || job.workplace === "remote" ? { jobLocationType: "TELECOMMUTE" } : {}),
-          ...(jobLocation ? { jobLocation } : {}),
+          ...(remote ? { jobLocationType: "TELECOMMUTE" } : {}),
+          ...(jobLocation.length ? { jobLocation } : {}),
+          ...(remoteCountries.length ? { applicantLocationRequirements: remoteCountries.map((name) => ({ "@type": "Country", name })) } : {}),
           ...(baseSalary ? { baseSalary } : {}),
         },
       };
