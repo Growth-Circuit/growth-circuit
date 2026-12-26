@@ -21,6 +21,7 @@ const inbox = await loadInbox(env as unknown as ForumBindings);
 <style is:global>
   .ri { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px 56px; align-items: start; padding-block: 64px 72px; }
   .ri h2 { margin: 0; font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; }
+  .ri-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
   .ri p { margin: 0; line-height: 1.55; }
   .ri a { color: inherit; font-weight: 650; text-decoration: underline; text-decoration-color: rgba(23, 49, 58, 0.35); text-underline-offset: 3px; }
   .ri a:hover { text-decoration-color: currentColor; }

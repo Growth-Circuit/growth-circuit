@@ -11,6 +11,11 @@ const actionSchema = z.discriminatedUnion("action", [
     state: z.enum(["pending", "auto", "kept", "dropped", "done"]),
     reason: z.string().trim().max(500).optional(),
   }),
+  z.object({
+    action: z.literal("publish_all"),
+    items: z.array(z.object({ id: z.string().max(80), reason: z.string().trim().max(500).optional() })).min(1).max(100),
+  }),
+  z.object({ action: z.literal("unpublish_all"), ids: z.array(z.string().max(80)).min(1).max(100) }),
   z.object({ action: z.literal("ask"), slug: z.string().max(120), request: z.string().trim().min(1).max(1000) }),
   z.object({ action: z.literal("retry"), id: z.string().max(80) }),
   z.object({ action: z.literal("auto"), slug: z.string().max(120), on: z.boolean() }),
@@ -34,6 +39,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const input = parsed.data;
   if (input.action === "decide") {
     if (!await research.decide(input.id, input.state, input.reason || null, admin)) return fail("That source is gone. Refresh the page.", 404);
+  } else if (input.action === "publish_all") {
+    await research.publishAll(input.items, admin);
+  } else if (input.action === "unpublish_all") {
+    await research.unpublishAll(input.ids);
   } else if (input.action === "ask") {
     const question = (await loadQuestions(bindings)).find((item) => item.slug === input.slug);
     if (!question) return fail("That question isn't live yet.", 404);
