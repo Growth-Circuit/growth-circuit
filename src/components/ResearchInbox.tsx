@@ -47,7 +47,7 @@ function delivery(item: Activity) {
   return "Sent to Grok Bot";
 }
 
-type Undo = { id: string; state: SourceRow["state"]; text: string };
+type Undo = { body: Record<string, unknown>; text: string };
 
 export default function ResearchInbox({ csrfToken, initial }: { csrfToken: string; initial: InboxData }) {
   const [data, setData] = useState(initial);
@@ -87,8 +87,18 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
       text: !source.question_slug ? (state === "kept" ? "Kept." : "Dropped.")
         : state === "kept" ? (source.state === "auto" ? "Marked as reviewed." : "Published. It can take a minute to show up.")
           : source.state === "pending" ? "Dropped." : "Taken down. It can take a minute to disappear.",
-      undo: { id: source.id, state: source.state, text: source.state === "pending" ? "Back in review." : "Back on the site." },
+      undo: { body: { action: "decide", id: source.id, state: source.state }, text: source.state === "pending" ? "Back in review." : "Back on the site." },
     });
+
+  async function publishAll(sources: SourceRow[]) {
+    const items = sources.map(({ id }) => ({ id, reason: reasons[id] }));
+    const saved = await send({ action: "publish_all", items }, {
+      text: `Published ${items.length}. They can take a minute to show up.`,
+      undo: { body: { action: "unpublish_all", ids: items.map(({ id }) => id) }, text: "All back in review." },
+    });
+    // The message and its Undo sit at the top of the page.
+    if (saved) window.scrollTo({ top: 0 });
+  }
 
   async function ask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -166,6 +176,7 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
   );
   const published = data.kept.filter((source) => source.question_slug);
   const ideas = data.kept.filter((source) => !source.question_slug);
+  const publishable = data.pending.filter((source) => source.question_slug);
   const missing = [!data.webhookReady && "FORUM_RESEARCH_WEBHOOK_URL and FORUM_RESEARCH_WEBHOOK_KEY", !data.connectorReady && "FORUM_RESEARCH_MCP_KEY", !data.graderReady && "JEV_API_KEY"].filter(Boolean);
 
   return (
@@ -177,7 +188,7 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
         {notice && (
           <p className="ri-notice">
             {notice.text}
-            {notice.undo && <button className="ri-link" type="button" disabled={busy} onClick={() => void send({ action: "decide", id: notice.undo!.id, state: notice.undo!.state }, { text: notice.undo!.text })}>Undo</button>}
+            {notice.undo && <button className="ri-link" type="button" disabled={busy} onClick={() => void send(notice.undo!.body, { text: notice.undo!.text })}>Undo</button>}
           </p>
         )}
       </div>
@@ -205,7 +216,10 @@ export default function ResearchInbox({ csrfToken, initial }: { csrfToken: strin
         )}
 
         <section aria-labelledby="ri-review">
-          <h2 id="ri-review">{data.pending.length ? `${data.pending.length} to review` : "Nothing to review"}</h2>
+          <div className="ri-top">
+            <h2 id="ri-review">{data.pending.length ? `${data.pending.length} to review` : "Nothing to review"}</h2>
+            {publishable.length > 1 && <button className="ri-button ri-button--main" type="button" disabled={busy} onClick={() => void publishAll(publishable)}>{publishable.length === data.pending.length ? "Publish all" : `Publish all ${publishable.length} sources`}</button>}
+          </div>
           {!data.pending.length && <p className="ri-empty">Ask Grok Bot to look something up, and what it finds will show up here.</p>}
           {data.pending.map((source) => (
             <article className="ri-card" key={source.id}>

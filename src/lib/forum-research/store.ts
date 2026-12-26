@@ -563,6 +563,23 @@ export class ForumResearch extends DurableObject<ForumResearchEnv> {
     };
   }
 
+  /** Publishes sources still waiting for review. Question ideas have no page to go on, so they stay. */
+  async publishAll(items: Array<{ id: string; reason?: string }>, reviewer: string) {
+    for (const { id, reason } of items) {
+      this.sql.exec(
+        "UPDATE sources SET state = 'kept', reason = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ? AND state = 'pending' AND slug != ''",
+        reason || null, reviewer, Date.now(), id,
+      );
+    }
+  }
+
+  /** Undoes `publishAll`. Anything dropped since then stays dropped. */
+  async unpublishAll(ids: string[]) {
+    for (const id of ids) {
+      this.sql.exec("UPDATE sources SET state = 'pending', reason = NULL, reviewed_by = NULL, reviewed_at = NULL WHERE id = ? AND state = 'kept'", id);
+    }
+  }
+
   /** `pending` and `auto` undo a decision. `done` clears a kept question idea off the list. */
   async decide(id: string, state: SourceRow["state"], reason: string | null, reviewer: string) {
     const [row] = this.rows("SELECT id FROM sources WHERE id = ?", id);

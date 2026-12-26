@@ -500,3 +500,24 @@ describe("requests", () => {
     expect(await store.unfinished()).toMatchObject([{ state: "claimed", claimed_until: new Date(NOW + HOUR).toISOString() }]);
   });
 });
+
+describe("publishing everything in review", () => {
+  it("publishes waiting sources at once, leaves question ideas, and can be undone", async () => {
+    const { store } = createStore();
+    await store.submit(submission({ sources: [source("https://example.com/a"), source("https://example.com/b"), source("https://example.com/c")] }), []);
+    await store.submit(submission({ question_slug: null, suggested_question: "What next?", sources: [source("https://example.com/idea")] }), []);
+    const { pending } = await store.inbox();
+    const byUrl = (end: string) => pending.find((item) => item.url.endsWith(end))!.id;
+    await store.decide(byUrl("/c"), "dropped", "Old news", "nick");
+
+    await store.publishAll(pending.map(({ id }) => ({ id, reason: id === byUrl("/a") ? "Good test" : undefined })), "nick");
+    expect((await store.live()).map((item) => item.url).sort()).toEqual(["https://example.com/a", "https://example.com/b"]);
+    expect((await store.inbox()).pending.map((item) => item.url)).toEqual(["https://example.com/idea"]);
+    expect((await store.inbox()).kept.find((item) => item.url.endsWith("/a"))?.reason).toBe("Good test");
+
+    await store.decide(byUrl("/b"), "dropped", null, "lucy");
+    await store.unpublishAll(pending.map(({ id }) => id));
+    expect(await store.live()).toEqual([]);
+    expect((await store.inbox()).pending.map((item) => item.url).sort()).toEqual(["https://example.com/a", "https://example.com/idea"]);
+  });
+});
