@@ -20,17 +20,18 @@ function pulse(element: Element) {
 
 function setUpCopyButton() {
   const button = root.querySelector<HTMLButtonElement>(".copy")!;
-  const label = button.textContent;
+  const text = button.querySelector("span")!;
+  const label = text.textContent;
   button.addEventListener("click", async () => {
     try {
       const response = await fetch(button.dataset.markdown!);
       if (!response.ok) throw new Error(`${response.status}`);
       await navigator.clipboard.writeText(await response.text());
-      button.textContent = "Copied as Markdown";
+      text.textContent = "Copied as Markdown";
     } catch {
-      button.textContent = "Couldn't copy";
+      text.textContent = "Couldn't copy";
     }
-    setTimeout(() => (button.textContent = label), 2500);
+    setTimeout(() => (text.textContent = label), 2500);
   });
 }
 
