@@ -2,26 +2,37 @@
 title: "AI marketing workshops and demo nights in NYC"
 description: "How NYC AI marketing workshops, demo nights, GTM hackathons, and Show & Tell calls compare, what to attend with a growth team, and how to co-host one."
 publishDate: 2026-12-22
-updatedDate: 2026-12-22
+updatedDate: 2026-12-29
 authors: [nick]
 featured: false
 category: NYC events
 tools: [luma, claude]
 ---
 
-New York has no shortage of AI events, and most of them are panels where four people talk about the future of marketing without opening a single tab. The useful ones look completely different: small workshops where you build a workflow on your laptop, builder demo nights with 5-minute live walkthroughs, and GTM (go-to-market) hackathons where teams ship an agent in one sitting.
+New York has no shortage of AI events, and most of them are panels where four people talk about the future of marketing without opening a single tab. The useful ones look different: 
+* small workshops where you build a workflow on your laptop
+* builder demo nights with 5-minute live walkthroughs
+* and GTM hackathons where teams ship an agent in one sitting
 
-Because specific NYC event dates turn over every week, check [/this-week](/this-week) for dated workshops and demo nights happening right now, [/events](/events) for upcoming Growth Circuit gatherings, [/show-and-tell](/show-and-tell) for our online demo calls, or subscribe to the weekly [/newsletter](/newsletter) for about 12 vetted picks in your inbox. Below is how the four main NYC formats compare based on 13 archived newsletter issues from September through December 2026, how to pick an event worth taking a small growth team to, and which NYC communities co-host hands-on workshops.
+Because specific NYC event dates turn over every week, I built a [/this-week](/this-week) page to show dated workshops and demo nights happening this week(obviously) in NYC, [/events](/events) for upcoming Growth Circuit gatherings, [/show-and-tell](/show-and-tell) for our online demo calls, or subscribe to the weekly [/newsletter](/newsletter) for about 12 high-quality, hand-selected events in your inbox. 
+
+Your time is valuable and we should all spend less time finding events and more time going to the right ones. 
+
+Below is how the four main NYC formats compare based on 13 archived newsletter issues from September through December 2026, how to pick an event worth taking a small growth team to, and which NYC communities co-host hands-on workshops.
 
 ## Where to find NYC AI marketing workshops and demo nights happening this month
 
 For dated AI marketing workshops and demo nights happening in New York this week or this month, start with [Growth Circuit's this-week roundup](/this-week), our [events page](/events), and the [Growth Circuit Luma calendar](https://luma.com/growth-circuit).
 
-Static monthly event lists go stale quickly in NYC. Some hands-on workshops cap attendance as low as 15 seats (like the Nov 5 Claude for Marketers session in the Financial District) and hit waitlist within days of posting on Luma. Every Friday we crawl 2,380 Luma calendars plus Partiful and local watch lists, filter out about 96% of the noise, and publish roughly 6 events for the current week and 6 coming up over the next few weeks in our [newsletter](/newsletter) (with every issue since September 21, 2026 archived publicly). If you want to see how we pick what makes the cut, read [our guide to NYC AI and marketing event calendars](/blog/nyc-ai-marketing-event-calendars).
+Static monthly event lists go stale fast in NYC. Some hands-on workshops cap attendance as low as 15 seats (like the Nov 5 Claude for Marketers session in the Financial District) and hit waitlist within days of posting on Luma.
+
+So every Friday we crawl 2,380 Luma calendars, plus Partiful and local watch lists, and filter out about 96% of the noise. What's left goes in our [newsletter](/newsletter): about 6 events for the current week and 6 more coming up over the next few weeks. I archive every issue since September 21 on the website.
+
+Want to see how we pick what makes the cut? Read [our guide to NYC AI and marketing event calendars](/blog/nyc-ai-marketing-event-calendars).
 
 ## How NYC AI marketing event formats compare
 
-NYC AI marketing events fall into four main formats, live builder demo nights, hands-on AI workshops, GTM hackathons, and online Show & Tell calls, and each format trades preparation time for what you actually walk away with.
+NYC AI marketing events fall into four main formats, live builder demo nights, hands-on AI workshops, GTM hackathons, and online Show & Tell calls, and each format trades preparation time for what you walk away with.
 
 | Format | Typical length | What you walk away with | Typical cost and access | Real examples from our NYC archive |
 | --- | --- | --- | --- | --- |
@@ -32,7 +43,7 @@ NYC AI marketing events fall into four main formats, live builder demo nights, h
 
 ### Live builder demo nights and lightning talks
 
-Demo nights are the fastest way to see what NYC growth teams are actually building with AI right now. Instead of 45-minute slide decks, presenters get 5 to 10 minutes to show a live workflow and explain what broke along the way.
+Demo nights are the fastest way to see what NYC growth teams are building with AI right now. Instead of 45-minute slide decks, presenters get 5 to 10 minutes to show a live workflow and explain what broke along the way.
 
 Across our fall and winter 2026 newsletter archives, the recurring standouts included:
 
@@ -48,7 +59,7 @@ Hands-on workshops work best when you already know the specific tool or workflow
 
 Real workshops that ran across our archive included:
 
-- **Claude for Marketers: A Hands-On Workshop** in the Financial District (free/approval). This ran multiple times in late 2026 (Nov 5 with 15 spots, Nov 19, and Dec 10) and repeatedly sold out or hit waitlist.
+- **Claude for Marketers: A Hands-On Workshop** in the Financial District (free/approval). This ran multiple times in late 2026 (Nov 5 with 15 spots, Nov 19, and Dec 10) and often sold out or hit waitlist.
 - **HeyGen Workshop: New York** in Chelsea (Dec 14, free), where attendees built their own AI video twin.
 - **Build a GTM Automation with Micro** in NoMad (Sat Dec 12, 9:30am to 1pm, free/approval).
 - **Build Your Content System: AI + Personal Brand Workshop** (Oct 26) and **build your AI Head of Content** (Nov 4, Chelsea), hosted with Wispr Flow and Stanley.
@@ -71,16 +82,16 @@ Use this quick filter when picking one event for a small growth team:
 
 - **Bring the whole team to a builder demo night** (like Marketing Engineer Meetup NYC, Deepline GTM + AI Lightning Talks, or Profound + iPullRank Open Mic Night) when your team spans different functions. Because multiple practitioners demo different workflows in one evening, your content lead, paid marketer, and lifecycle owner can each walk out with one concrete idea to test.
 - **Book a hands-on workshop** (like Claude for Marketers, Build a GTM Automation with Micro, or HeyGen Workshop) when you want the team to ship one specific skill together. Check the room cap early: 15-person workshops rarely have room for a full team on short notice, so register as soon as the Luma link drops or split the team across two sessions.
-- **Send a few hands-on builders to a GTM hackathon** (like Cold Call: The GTM Hackathon or Ad Studio Hackathon) when you have a concrete internal problem to prototype in one sitting. Full-day hackathons (9am to 6pm) are great for people who want to build for hours straight and awkward for teammates who just want to watch.
+- **Send a few hands-on builders to a GTM hackathon** (like Cold Call: The GTM Hackathon or Ad Studio Hackathon) when you have a concrete internal problem to prototype in one sitting. Full-day hackathons (9am to 6pm) are great for people who want to build for hours straight and awkward for teammates who want to watch.
 - **Skip vendor panels and open mixers as team outings.** High-level trend panels rarely leave a team with anything repeatable, and pitch-heavy sales trainings get cut from our weekly list for the same reason.
 
 One habit that makes team outings pay off: ask each person to bring back one workflow they saw and spend 15 minutes at your next team standup picking a single small version to ship that week.
 
 ## How to co-host a hands-on AI marketing workshop or demo night in NYC
 
-Local NYC communities that actively host or co-host hands-on AI marketing workshops and builder demo nights include Growth Circuit, Profound's Marketing Engineer Meetup, Deepline, Founders House, AI Marketers Guild, and Digital Marketers NYC.
+Local NYC communities that host or co-host hands-on AI marketing workshops and builder demo nights include Growth Circuit, Profound's Marketing Engineer Meetup, Deepline, Founders House, AI Marketers Guild, and Digital Marketers NYC.
 
-If you want to run a hands-on AI workshop for marketers in New York and need a local partner with an engaged room, here is who actually runs these formats:
+If you want to run a hands-on AI workshop for marketers in New York and need a local partner with an engaged room, here is who runs these formats:
 
 - **Growth Circuit:** Lucy Hoyle and I run Growth Circuit in NYC for marketing engineers, growth operators, and GTM engineers, mostly at B2B product companies. We host public in-person events in Brooklyn and Manhattan (39 registered for our Sep 13 Launch Party, 40 RSVPs sold out for our Oct 11 House Party, about 20 for our Nov 15 Friendsgiving), run online [Show & Tell](/show-and-tell) sessions, and reach around 560 NYC-focused marketers through our weekly [newsletter](/newsletter). If you want to co-host a hands-on workshop or demo night with us, reply to any newsletter issue or check [/events](/events).
 - **Profound (Union Square):** Hosts and co-hosts technical marketing meetups in Manhattan, including the Marketing Engineer Meetup NYC and open mic demo nights with partners like iPullRank.
@@ -88,7 +99,7 @@ If you want to run a hands-on AI workshop for marketers in New York and need a l
 - **Founders House (Flatiron):** Runs the recurring Workshop Wednesday series covering practical topics like AI search visibility and GTM.
 - **AI Marketers Guild and Serial Marketers:** Co-host recurring Midtown gatherings like First Wednesday for a broader mix of NYC marketing and AI leaders.
 - **Digital Marketers NYC:** Hosts focused tactical sessions on paid acquisition and AI search channels.
-- **Tool and brand co-hosts:** Companies like Ramp, Wispr Flow, HeyGen, Hightouch, and ElevenLabs regularly co-host hands-on NYC workshops or demo nights when there is a real practitioner audience in the room.
+- **Tool and brand co-hosts:** Companies like Ramp, Wispr Flow, HeyGen, Hightouch, and ElevenLabs co-host hands-on NYC workshops or demo nights when there is a real practitioner audience in the room.
 
 Three details separate the NYC workshops that fill up with real operators from the ones that feel like empty vendor events:
 
