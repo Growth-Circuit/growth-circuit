@@ -1,8 +1,30 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { parseFrontmatter } from "@astrojs/internal-helpers/frontmatter";
 import { surveyCharts } from "../../src/data/ai-survey";
 
 const postPath = "/blog/how-we-run-growth-circuit-with-grok-bot";
 const title = "How We Run Growth Circuit With Grok Bot";
+
+/** `article:modified_time` and the visible Updated line both come from frontmatter `updatedDate`. */
+function blogPostUpdatedDate(slug: string) {
+  const source = readFileSync(new URL(`../../src/content/blog/${slug}.md`, import.meta.url), "utf8");
+  const { frontmatter } = parseFrontmatter(source);
+  const value = frontmatter.updatedDate;
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 10);
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  throw new Error(`Blog post "${slug}" is missing a YYYY-MM-DD updatedDate.`);
+}
+
+function formatBlogDate(isoDate: string) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(Date.UTC(year, month - 1, day));
+}
 
 test("the sidebar email CTA stays visible through the article on desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -226,7 +248,9 @@ test("the decision model evals post renders its charts, tools, byline, and FAQ",
   await expect(page).toHaveTitle(`${evalsTitle} | Growth Circuit`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(evalsTitle);
   await expect(page.locator(".blog-post-category")).toHaveText("Evals");
-  await expect(page.getByText("Updated December 24, 2026")).toBeVisible();
+  const evalsUpdatedDate = blogPostUpdatedDate("decision-model-evals-with-jev");
+  await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute("content", evalsUpdatedDate);
+  await expect(page.getByText(`Updated ${formatBlogDate(evalsUpdatedDate)}`)).toBeVisible();
   const authorBox = await page.locator(".blog-post-header .blog-author-list").boundingBox();
   const metaBox = await page.locator(".blog-post-header .blog-post-meta").boundingBox();
   const kickerBox = await page.locator(".blog-post-header .blog-post-kicker").boundingBox();
@@ -344,10 +368,11 @@ test("the weekly newsletter system post renders its images, tools, and byline", 
     "content",
     `https://growthcircuit.club/og${newsletterPath}.png`,
   );
-  await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute("content", "2026-12-14");
+  const newsletterUpdatedDate = blogPostUpdatedDate("how-our-weekly-newsletter-system-works");
+  await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute("content", newsletterUpdatedDate);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(newsletterTitle);
   await expect(page.locator(".blog-post-category")).toHaveText("Community ops");
-  await expect(page.getByText("Updated December 14, 2026")).toBeVisible();
+  await expect(page.getByText(`Updated ${formatBlogDate(newsletterUpdatedDate)}`)).toBeVisible();
 
   const authors = page.locator(".blog-post-header .blog-author");
   await expect(authors).toHaveCount(1);
@@ -421,11 +446,12 @@ test("the post renders the byline, formatting, and structured data", async ({ pa
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", `https://growthcircuit.club/og${postPath}.png`);
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
-  await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute("content", "2026-10-07");
+  const postUpdatedDate = blogPostUpdatedDate("how-we-run-growth-circuit-with-grok-bot");
+  await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute("content", postUpdatedDate);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
   await expect(page.locator(".blog-post-category")).toHaveText("Community ops");
-  await expect(page.getByText("Updated October 7, 2026")).toBeVisible();
+  await expect(page.getByText(`Updated ${formatBlogDate(postUpdatedDate)}`)).toBeVisible();
 
   const authors = page.locator(".blog-author");
   await expect(authors).toHaveCount(2);
@@ -495,7 +521,7 @@ test("the post renders the byline, formatting, and structured data", async ({ pa
   expect(article.author.map((person: { name: string }) => person.name)).toEqual(["Nick Lafferty", "Lucy Hoyle"]);
   expect(article.headline).toBe(title);
   expect(article.datePublished).toBe("2026-10-07");
-  expect(article.dateModified).toBe("2026-10-07");
+  expect(article.dateModified).toBe(postUpdatedDate);
   expect(article.publisher.name).toBe("Growth Circuit");
   expect(faq.mainEntity).toHaveLength(6);
   expect(faq.mainEntity[0]["@type"]).toBe("Question");
