@@ -2,7 +2,7 @@
 title: "How we use Jev to quickly source events for our NYC marketing events newsletter"
 description: "Every week hundreds of marketers get a list of the best NYC marketing events. Here's how we pull roughly 900 listings, score them with Jev, and narrow them down to 12."
 publishDate: 2026-12-14
-updatedDate: 2026-12-14
+updatedDate: 2026-12-29
 authors: [nick]
 featured: false
 category: Community ops
@@ -14,20 +14,20 @@ tools: [grok-bot, jev, notion, loops, luma]
 
 Every week Lucy and I send a short email to hundreds of marketers with the NYC events worth going to. The email itself is only a dozen links, ~6 events worth going to this week and ~6 next week, plus the best thing I read this week. Almost all of the work compiling the newsletter is filtering. There are thousands of events in NYC every week so the real job is filtering them down to a handful to include in the newsletter.
 
-This would take ages to do manually, but with decision models like [Jev](https://typesafe.ai/) they can be done quickly and for literal pennies.
+This would take ages to do manually, but with decision models like [Jev](https://typesafe.ai/) it's fast and cheap (literal pennies).
 
 ![End-to-end flow of the weekly Growth Circuit newsletter pipeline from Luma crawl and Jev scoring to Loops send and post-send automation](/blog/how-our-weekly-newsletter-system-works/img/newsletter-flow-diagram.png)
 
 ## Where the events come from
 
-Most good [marketing events in NYC](/blog/nyc-ai-marketing-event-calendars) end up on Luma, so that's where we start. Every Friday a script crawls 2,380 Luma calendars (hosts, communities, brands, and venues) and grabs everything upcoming. For Dec 14 that came to 2,439 raw listings, a truly inhuman task.
+Most good [marketing events in NYC](/blog/nyc-ai-marketing-event-calendars) end up on Luma, so that's where we start. Every Friday a script crawls 2,380 Luma calendars (hosts, communities, brands, and venues) and grabs everything upcoming. For Dec 14 that came to 2,439 raw listings, an inhuman task to sort through.
 
 I also pull in a few other sources I hand-selected:
 
 - The Luma NYC discover feed (57 events on Dec 14, 81 on Dec 7)
 - Partiful's NYC explore page (135 and 152)
 - I also curated a specific list of calendars I watch because I know they throw high quality events: GenAI NY, Girls in Growth, and our own Growth Circuit calendar
-- Anything people send me directly or put on my calendar
+- Anything people send me or put on my calendar
 
 From there we filter down to NYC and online events happening over the next five weeks (which feeds the "Coming up" section of the email) and dedupe the list. On Dec 14 that left 892 candidates, and on Dec 7 it was 1,190. Opening 892 Luma tabs on a Sunday afternoon isn't happening, so we filter them in two passes.
 
@@ -35,7 +35,7 @@ From there we filter down to NYC and online events happening over the next five 
 
 ## First pass: simple Python rules
 
-Before any model sees the list, a plain Python script handles the easy stuff:
+Before I send anything to Jev, a plain Python script handles the easy stuff:
 
 - Skip anything outside NYC (Jersey City, Hoboken, Stamford, etc.)
 - Skip Climate Week and climate-focused events (this came out of a rule I created)
@@ -45,7 +45,7 @@ Before any model sees the list, a plain Python script handles the easy stuff:
 
 On Dec 14th those rules cut 25 events right away, including a Blind Dinner Date in Jersey City, an RL Meetup, a Climate Cafe in Brooklyn, and a Kubernetes meetup.
 
-The rules are pretty blunt, so they occasionally misfire. On Dec 14 the "climate" rule caught a founders coworking day, and the "infrastructure" rule caught a women's longevity event about care infrastructure. The week before, the Ramp rule let through two Ramp events about raising capital and breaking into Ramp as a PM, which aren't really for marketers. That's fine with me because keyword rules are easy to debug, and the next pass catches almost everything that slips through.
+The rules are pretty blunt, so they occasionally misfire. On Dec 14 the "climate" rule caught a founders coworking day, and the "infrastructure" rule caught a women's longevity event about care infrastructure. The week before, the Ramp rule let through two Ramp events about raising capital and breaking into Ramp as a PM, which aren't for marketers. That's fine with me because keyword rules are easy to debug, and the next pass catches almost everything that slips through.
 
 ## Second pass: scoring with Jev
 
@@ -56,15 +56,15 @@ Jev scores each event on a 5-point scale across four questions:
 - How relevant is the host company to marketers?
 - How strong are the speakers?
 - Is the location convenient for someone in NYC?
-- How much is this actually built for marketers and GTM folks?
+- How much is this built for marketers and GTM folks?
 
-It also flags things our readers generally don't want: crypto and finance networking, art or lifestyle parties, nightlife, generic coworking, pitchy sales training, and founder pitch nights.
+It also flags things our readers don't want: crypto and finance networking, art or lifestyle parties, nightlife, generic coworking, pitchy sales training, and founder pitch nights.
 
-Jev only outputs scores. Our own code makes the include or skip call using thresholds I can easily read and adjust:
+Jev only outputs scores. Our own code makes the include or skip call using thresholds I can read and adjust:
 
 - The composite score is 45% audience, 20% host, 20% location, and 15% speakers
 - Auto-include at 0.62 or higher, as long as the audience score is at least 0.6
-- Auto-skip below 0.5, or whenever the audience clearly isn't marketers
+- Auto-skip below 0.5, or whenever the audience isn't marketers
 - Higher bar for online events, since there are way too many webinars
 - Anything borderline with low confidence goes into a review pile for me
 
@@ -72,22 +72,22 @@ Jev only outputs scores. Our own code makes the include or skip call using thres
 
 Those rows are straight from the Dec 14 run. A few examples of how it plays out:
 
-- **Slack AMA: The Superpath Team** scored 0.824 and went straight in. Superpath is a host marketers actually know.
+- **Slack AMA: The Superpath Team** scored 0.824 and went straight in. Superpath is a host marketers know.
 - **Clay in NYC: Mad Skills** went to the review pile. The host score was 0.93, but audience came in at 0.58 (just under the 0.6 floor), so it landed on my list to check.
 - **Roar: Creator Growth Training** scored 0.732 overall and still got skipped because Jev flagged it as pitchy sales training (0.8).
 - **New Year's Eve at Standard Biergarten** scored 0.206 and got tossed.
 
-Out of 892 events on Dec 14, we ended up with 14 includes, 19 for review, and 859 skips (about 96% cut). Eleven of the 14 includes were online, which tracks for a slow holiday week. The whole run took 867 model calls, roughly 1.4M input tokens and 180K output tokens, so it's cheap to run.
+Out of 892 events on Dec 14, we ended up with 14 includes, 19 for review, and 859 skips (about 96% cut). Eleven of the 14 includes were online, which tracks for a slow holiday week. The whole run took 867 model calls, ~1.4M input tokens and 180K output tokens, so it's cheap to run.
 
 ## The review pile
 
 The classifier gets things wrong sometimes, which is fine as long as I can see why.
 
-When we back-tested Jev on Dec 7 against 26 events I had picked myself, it agreed on 13, put 5 in review, and skipped 8. A few of those skips made sense (a happy hour and a gallery party), and a few I overruled. The bigger win was that it surfaced 20 events I had missed completely, several of which went into the email: Desis Who Listen, a ChatGPT ads webinar, Tactical Growth, and The 2027 AI Playbook.
+When we back-tested Jev on Dec 7 against 26 events I had picked myself, it agreed on 13, put 5 in review, and skipped 8. A few of those skips made sense (a happy hour and a gallery party), and a few I overruled. The bigger win was that it surfaced 20 events I had missed, several of which went into the email: Desis Who Listen, a ChatGPT ads webinar, Tactical Growth, and The 2027 AI Playbook.
 
-Something similar happened on Dec 14. Jev skipped the York Effect + All Things Advertising ugly sweater party as nightlife (0.73, just below our 0.75 override threshold). That's a good ad industry crowd, so I added it back.
+Something similar happened on Dec 14. Jev skipped the York Effect + All Things Advertising ugly sweater party as nightlife (0.73, below our 0.75 override threshold). That's a good ad industry crowd, so I added it back.
 
-Jev never writes to Loops or Notion. It just outputs a decisions file with a short plain-English reason next to every event. I scan the includes, go through the review list, and then we draft the email.
+Jev never writes to Loops or Notion. It outputs a decisions file with a short plain-English reason next to every event. I scan the includes, go through the review list, and then we draft the email.
 
 ## Writing and staging the draft
 
