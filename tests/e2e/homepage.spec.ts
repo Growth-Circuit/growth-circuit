@@ -50,7 +50,10 @@ test('both homepage forms submit through the newsletter API', async ({ page }) =
     const form = page.locator(`#${id}`);
     await form.getByRole('textbox', { name: 'Email address' }).fill('preview@example.com');
     await form.getByRole('textbox', { name: 'LinkedIn profile' }).fill('https://www.linkedin.com/in/preview');
-    await form.getByLabel('How did you hear about Growth Circuit?').fill('Friend');
+    const referral = form.getByPlaceholder('How did you hear about Growth Circuit?', { exact: true });
+    await expect(referral).toHaveValue('');
+    await referral.pressSequentially('Friend');
+    await expect(referral).toHaveValue('Friend');
     await form.getByRole('button', { name: 'Subscribe to Growth Circuit' }).click();
     await expect(form.getByRole('status')).toContainText('Check your inbox to confirm');
   }
