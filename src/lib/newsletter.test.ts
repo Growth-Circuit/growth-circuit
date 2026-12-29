@@ -11,7 +11,7 @@ const enteredLinkedIn = "http://uk.linkedin.com/in/reader-example/?trk=public#ab
 const normalizedLinkedIn = "https://www.linkedin.com/in/reader-example";
 const request = (path: string, body: object) => new Request(`https://crm.internal/newsletter/${path}`, { method: "POST", body: JSON.stringify(body) });
 async function signup() {
-  const response = await handleNewsletterObject(request("request", { email: "Reader@example.com", linkedin: enteredLinkedIn }), state, env);
+  const response = await handleNewsletterObject(request("request", { email: "Reader@example.com", linkedin: enteredLinkedIn, referralSource: "Friend" }), state, env);
   expect(response.status).toBe(200);
   const message = emailSend.mock.calls[0][0];
   const link = new URL(message.text.match(/https:\/\/\S+/)[0]);
@@ -42,7 +42,7 @@ describe("newsletter confirmation", () => {
     const token = await signup();
     const confirmed = await handleNewsletterObject(request("confirm", { token }), state, env);
     expect(confirmed.status).toBe(200);
-    expect(upsertNewsletterPersonUnlocked).toHaveBeenCalledWith("reader@example.com", env, normalizedLinkedIn);
+    expect(upsertNewsletterPersonUnlocked).toHaveBeenCalledWith("reader@example.com", env, normalizedLinkedIn, "Friend");
     const properties = JSON.parse(vi.mocked(fetch).mock.calls[2][1]!.body as string);
     expect(properties.welcomeEventUrl).toBe("https://luma.com/growth-circuit");
     expect(properties).not.toHaveProperty("mailingLists");

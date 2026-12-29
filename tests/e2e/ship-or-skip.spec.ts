@@ -132,7 +132,7 @@ test("rubric form handles submission", async ({ page }) => {
     submissions += 1;
     expect(route.request().postDataJSON()).toEqual({
       email: "test@example.com",
-      linkedin: "https://www.linkedin.com/in/test-example",
+      linkedin: "https://www.linkedin.com/in/test-example", referralSource: "Friend",
       consent: true,
       website: "",
     });
@@ -146,6 +146,7 @@ test("rubric form handles submission", async ({ page }) => {
   const form = page.locator(".sos-rubric-form");
   await form.getByRole("textbox", { name: "Email address" }).fill("test@example.com");
   await form.getByRole("textbox", { name: "LinkedIn profile" }).fill("https://www.linkedin.com/in/test-example");
+  await form.getByLabel("How did you hear about Growth Circuit?").fill("Friend");
   await expect(form.getByRole("checkbox")).toBeChecked();
   await form.getByRole("button", { name: "Subscribe to Growth Circuit" }).click();
 

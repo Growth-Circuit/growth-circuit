@@ -728,8 +728,9 @@ describe("verified newsletter consent", () => {
       .mockResolvedValueOnce(jsonResponse({ results: [{ id: "person-1", properties: { "LinkedIn profile": { url: null } } }] }))
       .mockResolvedValueOnce(jsonResponse({ id: "person-1", properties: {} }));
     vi.stubGlobal("fetch", fetchMock);
-    await upsertNewsletterPersonUnlocked("reader@example.com", notionEnv, "https://www.linkedin.com/in/reader");
+    await upsertNewsletterPersonUnlocked("reader@example.com", notionEnv, "https://www.linkedin.com/in/reader", "Friend");
     const properties = JSON.parse(fetchMock.mock.calls[1][1].body).properties;
+    expect(properties["Referral source"].rich_text[0].text.content).toBe("Friend");
     expect(properties["LinkedIn profile"]).toEqual({ url: "https://www.linkedin.com/in/reader" });
     expect(properties["LinkedIn source"]).toEqual({ select: { name: "Website form" } });
     expect(properties["Enrichment status"]).toEqual({ select: { name: "Pending" } });

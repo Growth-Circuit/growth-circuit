@@ -762,7 +762,7 @@ export async function createNotionSubmission(
 }
 
 // Called only after email verification, inside the existing same-email lock.
-export async function upsertNewsletterPersonUnlocked(email: string, env: NotionRuntimeEnv, linkedin?: string) {
+export async function upsertNewsletterPersonUnlocked(email: string, env: NotionRuntimeEnv, linkedin?: string, referralSource?: string) {
   const token = getNotionToken(env);
   const dataSourceId = getPeopleDataSourceId(env);
   if (!token || !dataSourceId) throw new Error("NOTION_NOT_CONFIGURED");
@@ -784,6 +784,9 @@ export async function upsertNewsletterPersonUnlocked(email: string, env: NotionR
     properties.Email = { email: normalizeEmailKey(email) };
     properties["Email key"] = { rich_text: notionRichText(normalizeEmailKey(email)) };
     properties.Lifecycle = { select: { name: "Broader community" } };
+  }
+  if (referralSource && !getPlainText(existing || {}, "Referral source", "rich_text")) {
+    properties["Referral source"] = { rich_text: notionRichText(referralSource) };
   }
   const linkedInProfile = linkedin?.trim();
   if (linkedInProfile && !readFlexibleProperty(existing || {}, "LinkedIn profile")) {

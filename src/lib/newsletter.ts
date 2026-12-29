@@ -8,7 +8,7 @@ export { inspectLinkedInProfile, linkedInSignupError, normalizeLinkedInProfile }
 export const NEWSLETTER_LIST_ID = "cmu760ltt0xkz0jzq7xomfx3m";
 const TTL = 24 * 60 * 60 * 1000;
 const LOOPS = "https://app.loops.so/api/v1";
-type Pending = { email: string; linkedin?: string; hash: string; expires: number; complete?: boolean };
+type Pending = { email: string; referralSource?: string; linkedin?: string; hash: string; expires: number; complete?: boolean };
 type Rate = { start: number; count: number };
 export function validNewsletterEmail(value: unknown): value is string {
   return typeof value === "string" && value.length <= 254 && /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(value);
@@ -46,7 +46,7 @@ async function loopsRequest(path: string, env: Env, method = "GET", body?: objec
 }
 export async function handleNewsletterObject(request: Request, state: DurableObjectState, env: Env) {
   const path = new URL(request.url).pathname;
-  const body = await request.json() as { email?: string; token?: string; linkedin?: string };
+  const body = await request.json() as { email?: string; token?: string; referralSource?: string; linkedin?: string };
   const now = Date.now();
   if (path === "/newsletter/rate") {
     const old = await state.storage.get<Rate>("newsletter-rate");
@@ -68,7 +68,7 @@ export async function handleNewsletterObject(request: Request, state: DurableObj
     if (previous && previous.expires > now) return newsletterJson({ ok: true });
     const email = normalizeEmailKey(body.email);
     const token = Array.from(crypto.getRandomValues(new Uint8Array(32))).map((b) => b.toString(16).padStart(2, "0")).join("");
-    const pending: Pending = { email, linkedin, hash: await digest(token), expires: now + TTL };
+    const pending: Pending = { email, linkedin, referralSource: body.referralSource, hash: await digest(token), expires: now + TTL };
     await state.storage.put("newsletter-pending", pending);
     await state.storage.setAlarm(pending.expires);
     const url = `https://growthcircuit.club/newsletter/confirm?id=${state.id.toString()}&token=${token}`;
@@ -98,7 +98,7 @@ export async function handleNewsletterObject(request: Request, state: DurableObj
   if (contacts.some((contact) => contact.subscribed === false)) {
     return newsletterJson({ error: "This address has unsubscribed from Growth Circuit. Use the preferences link in a previous email, or contact nick@growthcircuit.club for help." }, 409);
   }
-  const person = await upsertNewsletterPersonUnlocked(pending.email, env, pending.linkedin);
+  const person = await upsertNewsletterPersonUnlocked(pending.email, env, pending.linkedin, pending.referralSource);
   const eventProperties = await getWelcomeEventProperties();
   // Persist the snapshot before the separate list update can trigger the immediate welcome.
   const prepared = await (await loopsRequest("contacts/update", env, "PUT", {

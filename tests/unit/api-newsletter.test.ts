@@ -49,6 +49,9 @@ describe("POST /api/newsletter", () => {
     expect(honeypot.status).toBe(200);
     await expect(honeypot.json()).resolves.toEqual({ ok: true });
 
+    for (const referralSource of [undefined, "   ", 1, "a".repeat(251)]) {
+      expect((await post({ email: "reader@example.com", consent: true, linkedin: "https://www.linkedin.com/in/reader", referralSource })).status).toBe(422);
+    }
     const huge = await post({ email: "reader@example.com", consent: true, linkedin: `https://www.linkedin.com/in/${"a".repeat(3000)}` });
     expect(huge.status).toBe(400);
   });
@@ -70,6 +73,7 @@ describe("POST /api/newsletter", () => {
       email: "Reader@example.com",
       consent: true,
       linkedin: "http://uk.linkedin.com/in/reader-example/?trk=public#about",
+      referralSource: " Friend ",
       website: "",
     });
     expect(response.status).toBe(200);
@@ -79,6 +83,7 @@ describe("POST /api/newsletter", () => {
       body: JSON.stringify({
         email: "reader@example.com",
         linkedin: "https://www.linkedin.com/in/reader-example",
+        referralSource: "Friend",
       }),
     });
   });

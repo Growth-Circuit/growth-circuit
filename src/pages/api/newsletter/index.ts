@@ -14,12 +14,14 @@ export const POST: APIRoute = async ({ request, url }) => {
   if (linkedInError) return newsletterJson({ error: linkedInError }, 422);
   const linkedin = normalizeLinkedInProfile(body.linkedin);
   if (!linkedin) return newsletterJson({ error: "Add your LinkedIn profile URL." }, 422);
+  const referralSource = typeof body.referralSource === "string" ? body.referralSource.trim() : "";
+  if (!referralSource || referralSource.length > 250) return newsletterJson({ error: "Tell us how you heard about Growth Circuit in 250 characters or fewer." }, 422);
   try {
     const ip = request.headers.get("cf-connecting-ip") || "local";
     const rate = await env.CRM_PERSON_LOCK.getByName(`newsletter-ip:${ip}`).fetch("https://crm.internal/newsletter/rate", { method: "POST", body: "{}" });
     if (!rate.ok) return new Response(rate.body, { status: rate.status, headers: new Headers(rate.headers) });
     const response = await env.CRM_PERSON_LOCK.getByName(normalizeEmailKey(body.email)).fetch("https://crm.internal/newsletter/request", {
-      method: "POST", body: JSON.stringify({ email: normalizeEmailKey(body.email), linkedin }),
+      method: "POST", body: JSON.stringify({ email: normalizeEmailKey(body.email), linkedin, referralSource }),
     });
     return new Response(response.body, { status: response.status, headers: new Headers(response.headers) });
   } catch { return newsletterJson({ error: "We couldn’t send your confirmation email. Please try again shortly." }, 503); }

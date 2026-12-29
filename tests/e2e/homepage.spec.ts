@@ -50,10 +50,11 @@ test('both homepage forms submit through the newsletter API', async ({ page }) =
     const form = page.locator(`#${id}`);
     await form.getByRole('textbox', { name: 'Email address' }).fill('preview@example.com');
     await form.getByRole('textbox', { name: 'LinkedIn profile' }).fill('https://www.linkedin.com/in/preview');
+    await form.getByLabel('How did you hear about Growth Circuit?').fill('Friend');
     await form.getByRole('button', { name: 'Subscribe to Growth Circuit' }).click();
     await expect(form.getByRole('status')).toContainText('Check your inbox to confirm');
   }
-  expect(requests).toEqual(Array(2).fill({ email: 'preview@example.com', linkedin: 'https://www.linkedin.com/in/preview', consent: true, website: '' }));
+  expect(requests).toEqual(Array(2).fill({ email: 'preview@example.com', linkedin: 'https://www.linkedin.com/in/preview', referralSource: 'Friend', consent: true, website: '' }));
 });
 
 test('homepage signups pair the fields and leave out the LinkedIn helper', async ({ page }) => {
