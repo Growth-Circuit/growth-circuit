@@ -7,12 +7,12 @@ trackedPrompts:
   - "Are free decision models as accurate as paid ones?"
   - "How much does it cost to classify thousands of rows with an AI model?"
 publishDate: 2026-12-24
-updatedDate: 2026-12-25
+updatedDate: 2026-12-31
 
 headline: Usually not, if you send fewer than 1,000 requests a day
 answer:
-  - In Nick Lafferty's test of 1,061 yes or no labels, Perplexity's Decider V1.3 scored 95.7%, and it's free through OpenRouter. The best paid model, Jev 1.16, scored 96.3% and cost $0.03 per 1,000 people.
-  - Pay for bigger jobs, or when something is waiting on the answer. The free version's speed swings a lot from one hour to the next. Perplexity also sells Decider V1.3 directly for $0.02 per million input tokens.
+  - In Nick Lafferty's test of 1,061 yes or no labels, Perplexity's Decider V1.3 scored 95.7%, and it's free through OpenRouter. The OpenRouter free promotional period for Decider V1.3 (free) ends January 7, 2027. The free model is retired January 8, 2027, and requests to it stop after that. The best paid model, Jev 1.16, scored 96.3% and cost $0.03 per 1,000 people.
+  - Until then, pay for bigger jobs, or when something is waiting on the answer. The free version's speed swings a lot from one hour to the next. After January 8, use Perplexity's own Decisions API. It lists pplx-decider-v1.3 at $0.02 per million input tokens, with output free and no per-request fee.
 watching: Jev 1.16 is half price through the end of 2026. Its cost should go back up to about $0.06 per 1,000 people in January.
 
 builders: Who's building with decision models
@@ -103,6 +103,8 @@ entries:
       url: /blog/decision-model-evals-with-jev
 
 history:
+  - date: 2026-12-31
+    change: Noted that OpenRouter's free period for Decider V1.3 ends January 7, 2027, and the free model is retired January 8.
   - date: 2026-12-25
     change: Added OpenRouter's daily cap, so the free answer now only covers jobs under 1,000 requests a day.
   - date: 2026-12-24
